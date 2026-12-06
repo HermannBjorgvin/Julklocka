@@ -12,7 +12,7 @@
 //     has not come to, and it is black behind him.
 //   - What he steals goes up and out of the top of its tube, and what he brings back comes down the same way. The
 //     tree goes last and comes back first.
-//   - On the hilltop: black. Then the song begins without a word from the narrator: one stroke, one rose light.
+//   - On the hilltop: black. Then the song begins without a word from the narrator: one very small light, hers.
 //     Its light climbs the hill, and when it reaches him his heart answers. The heart's light then grows from his
 //     tube out over the city, as the green of his idea once did, and the tubes reach full brightness for the first
 //     time.
@@ -61,7 +61,15 @@ void robbing(int k) {  // he is in house k: an ember still glows under those he 
     else if (i > k) led(i, dimmed(FLAME, 26 + int(12 * flutter(i + 30, 500))));
   }
 }
-void talk() { led(3, dimmed(COAT, 80)); led(4, dimmed(PINK, 110)); }
+void atTree(int k = 4) {  // in the house with the tree: he at 4, the tree at 5
+  robbing(k);
+  fxLed[5] = dimmed(FIR, 70);
+}
+void talk(int who) {  // the two of them at the tree; who speaks has the light: 0 she, 1 he, 2 both
+  atTree();
+  fxLed[4] = dimmed(COAT, who == 0 ? 45 : 115);
+  led(3, dimmed(PINK, who == 1 ? 55 : 150));
+}
 void sung(int share) {  // the song's light, where the people are
   for (int i = TOWN; i < DIGITS; ++i) led(i, dimmed(HEART, share * (70 + int(30 * flutter(i + 80, 450))) / 100));
 }
@@ -133,48 +141,49 @@ void descent(int t, int len, bool) {  // down to the sleeping city
   robbing(1);
   sleighAt(t * 9 / len, 170);
 }
-void hung(int t, int, bool) {  // what hangs by every fire: he comes along the row, and one after the other it goes up
+void hung(int t, int, bool) {  // what hangs by every fire goes up, one after the other; the embers stay
+  robbing(2);
   for (int i = TOWN; i < DIGITS; ++i) {
-    int x = t - 600 - (i - TOWN) * 380;  // since he got to it
-    if (x < 0) { seg(i, FESTOON, 130); led(i, dimmed(FLAME, 45)); }
+    int x = t - 600 - (i - TOWN) * 380;
+    if (x < 0) seg(i, FESTOON, 130);
     else if (x < 140) seg(i, 0x23, 130);
     else if (x < 280) seg(i, TOP, 130);
-    if (x >= -150 && x < 330) fxLed[i] = dimmed(COAT, 150);
   }
 }
 void loot(int t, int, bool) {  // the parcels, from the far end back, faster now
+  robbing(3);
   for (int i = TOWN; i < DIGITS; ++i) {
     int x = t - 500 - (DIGITS - 1 - i) * 300;
-    if (x < 0) { seg(i, SACK | (i & 1 ? 0 : SEG_DP), 130); led(i, dimmed(FLAME, 36)); }
+    if (x < 0) seg(i, SACK | (i & 1 ? 0 : SEG_DP), 130);
     else if (x < 110) seg(i, SACK_UP, 130);
     else if (x < 220) seg(i, TOP, 130);
-    if (x >= -120 && x < 260) fxLed[i] = dimmed(COAT, 150);
   }
 }
-void crust(int t, int, bool) {  // one crust left in a dark house; a red light comes over it, and it is gone
+void crust(int t, int, bool) {  // one crust left in the house he is in; his light comes down on it, and it is gone
   town(40, 0);
-  if (t < 1500) seg(5, SEG_DP, 95);
-  if (t > 800) led(5, dimmed(COAT, t < 1500 ? (t - 800) * 140 / 700 : mix(140, 0, t - 1500, 500)));
+  robbing(3);
+  if (t < 1500) seg(3, SEG_DP, 95);
+  if (t > 800) fxLed[3] = dimmed(COAT, t < 1500 ? 95 + (t - 800) * 100 / 700 : mix(195, 95, t - 1500, 500));
 }
-void cindy(int t, int len, bool) {  // caught at the tree: a very small light beside him
+void cindy(int t, int len, bool) {  // caught at the tree: behind him, a very small light
   int v = swell(t, len, 500, 300), she = swell(t - 900, len, 500, 0) * v / 255;
   seg(5, TREE, 120 * v / 255);
   led(5, dimmed(FIR, 80 * v / 255));
-  he(3, t, 140 * v / 255, COAT, 130 * v / 255);
-  if (t > 900) { seg(4, SEG_DP, 170 * she / 255); led(4, dimmed(PINK, 150 * she / 255)); }
+  he(4, t, 140 * v / 255, COAT, 130 * v / 255);
+  if (t > 900) { seg(3, SEG_DP, 170 * she / 255); led(3, dimmed(PINK, 150 * she / 255)); }
 }
-void toBed(int t, int len, bool) {  // she goes; and as her light goes out, his heart beats once, aloud
+void toBed(int t, int len, bool) {  // she goes, into the dark he has left; and as her light goes out, his heart beats once, aloud
   constexpr int T_BEAT = 1900;
-  int at = 4 + min(3, t / 450), v = mix(255, 0, t - 900, 800);
+  int at = 3 - min(1, t / 600), v = mix(255, 0, t - 900, 800);
   float e = t < T_BEAT ? 0.0f : lubDub(t - T_BEAT, 100000);
-  seg(3, HIM, 120);
-  led(3, dimmed(COAT, 100));
+  seg(4, HIM, 120);
+  led(4, dimmed(COAT, 100));
   seg(5, TREE, 110);
   led(5, dimmed(FIR, 70));
-  if (at != 5) seg(at, SEG_DP, 160 * v / 255);
+  seg(at, SEG_DP, 160 * v / 255);
   led(at, dimmed(PINK, 140 * v / 255));
-  if (e > 0.05f) { seg(3, SEG_DP, 120); fxLed[3] = blend(dimmed(COAT, 100), dimmed(HEART, 230), int(255 * e)); }
-  else faint(3, SEG_DP, 46);
+  if (e > 0.05f) { seg(4, SEG_DP, 120); fxLed[4] = blend(dimmed(COAT, 100), dimmed(HEART, 230), int(255 * e)); }
+  else faint(4, SEG_DP, 46);
 }
 void treeGoes(int t, int, bool) {
   he(4, t, 140, COAT, 130);
@@ -183,12 +192,15 @@ void treeGoes(int t, int, bool) {
   else if (t < 1100) seg(5, TOP, 120);
   led(5, dimmed(FIR, mix(80, 0, t - 300, 800)));
 }
-void sweep(int t, int, bool) {  // house after house: the embers go out along the row, and the houses after them
+// House after house: the embers that are left (from the house the story has reached) go out along the row, and the
+// houses fade after them, all of them.
+void sweep(int t, int, bool) {
   for (int i = TOWN; i < DIGITS; ++i) {
     int x = t - 400 - (i - TOWN) * 520;
     int walls = x < 0 ? 52 : mix(52, 0, x - 500, 1800);
     if (walls >= 7) faint(i, house(i), walls);
-    if (x < 0) led(i, dimmed(FLAME, 30 + int(12 * flutter(i + 30, 500))));
+    if (i < 5) continue;
+    if (x < 0) led(i, dimmed(FLAME, 26 + int(12 * flutter(i + 30, 500))));
     else if (x < 300) fxLed[i] = dimmed(COAT, 150 * (300 - x) / 300);
   }
 }
@@ -204,20 +216,23 @@ void listen(int t, int len, bool) {  // on the top, a hand to his ear. Nothing, 
   he(0, t, 105 * v / 255, COAT, 80 * v / 255);
   seg(1, SACK_UP, 70 * v / 255);
 }
-// The song. first: only its beginning, unannounced: one of them comes out into the dark, and one light. Then they
-// come out one after the other and stand in a row, and the song goes along them as light. No window is lit: the
-// light is the song's, and it is the colour of his heart.
+// The song. first: only its beginning, unannounced: one very small light comes out into the dark, in the place and
+// the colour that were Cindy Lou's. Then the others come out round her, one after the other, and the song goes
+// along them as light. No window is lit: the light is the song's, and it is the colour of his heart.
 void song(int t, int len, bool first) {
-  int v = swell(t, len, 0, first ? 0 : 600);
+  int v = swell(t, len, 0, first ? 0 : 700), she = first ? min(255, max(0, t - 600) * 255 / 900) : 255;
+  seg(3, SEG_DP, 190 * she / 255 * v / 255);
+  led(3, dimmed(PINK, (130 + int(50 * sinf(t / 270.0f))) * she / 255 * v / 255));
+  if (first) return;
   for (int i = TOWN; i < DIGITS; ++i) {
-    int x = first ? (i == 4 ? t - 600 : -1) : t + 2200 - (i < 4 ? 3 - i : i - 4) * 550;  // from the middle outwards
-    if (x < 0) continue;
+    int x = t - abs(i - 3) * 600;
+    if (i == 3 || x < 0) continue;
     float w = 0.5f + 0.5f * sinf(2 * PI * (t / 1700.0f - i / 7.0f));
     int in = min(255, x * 255 / 900) * v / 255;
     seg(i, FOLK[i], (75 + int(95 * w)) * in / 255);
     led(i, dimmed(HEART, (45 + int(120 * w)) * in / 255));
   }
-  if (!first) he(0, t, 95 * v / 255, COAT, 60 * v / 255);
+  he(0, t, 95 * v / 255, COAT, 60 * v / 255);
 }
 // He stands in the frost and does not move. The song's light comes up the hill: under the dog's tube, then under
 // his; and when it is there, his heart answers it.
@@ -254,12 +269,16 @@ void rideDown(int t, int, bool) {  // into the city with the horn going: his own
   sleighAt(at, 200);
   if (at < DIGITS) fxLed[at] = dimmed(hueColour(hash(millis() / 90, 7) % 360), 255);
 }
-void treeBack(int t, int len, bool) {  // first of all the tree, down the way it went; and beside it, a very small light
-  int v = swell(t, len, 0, 400);
-  he(3, t, 190 * v / 255, COAT, 140 * v / 255);
+// First of all the tree, down the way it went. Behind him, the very small light; and his heart beats aloud again.
+void treeBack(int t, int len, bool) {
+  constexpr int T_SHE = 1700;
+  int v = swell(t, len, 0, 500);
+  float e = t < T_SHE + 400 ? 0.0f : lubDub(t - T_SHE - 400, 100000);
+  seg(4, HIM | SEG_DP, 190 * v / 255);
+  led(4, blend(dimmed(COAT, 140 * v / 255), dimmed(HEART, 240 * v / 255), int(255 * e)));
   if (t >= 500) seg(5, t < 800 ? TOP : t < 1100 ? 0x23 : TREE, 190 * v / 255);
   led(5, dimmed(FIR, mix(0, 150, t - 500, 900) * v / 255));
-  if (t > 1500) { seg(4, SEG_DP, 200 * v / 255); led(4, dimmed(PINK, mix(0, 190, t - 1500, 500) * v / 255)); }
+  if (t > T_SHE) { seg(3, SEG_DP, 200 * v / 255); led(3, dimmed(PINK, mix(0, 190, t - T_SHE, 500) * v / 255)); }
 }
 void givesBack(int t, int, bool) {  // it all comes down again, the way it went
   for (int i = TOWN; i < DIGITS; ++i) {
@@ -286,13 +305,15 @@ void feast(int t, int len, bool) {
   seg(0, HIM | SEG_DP, 255 * v / 255);
   led(0, dimmed(HEART, (110 + int(145 * e)) * v / 255));
 }
-// The seconds left until Christmas, each one a beat of his heart.
+// The seconds left until Christmas, each one a beat of his heart: it beats as the number changes.
 void ending(int t, int len, bool enter) {
+  static uint8_t lastS;
+  static int tickAt;
+  if (enter) { lastS = ss; tickAt = -100000; }
+  if (ss != lastS) { lastS = ss; tickAt = t; }
   counting(t, len, enter, christmasNow() ? -1 : secondsToChristmas(), HEART);
-  if (t < len - 4000) {
-    float e = lubDub(t, 1000);
-    for (int i = 0; i < DIGITS; ++i) led(i, dimmed(HEART, int(150 * e)));
-  }
+  if (t < len - 4000)
+    for (int i = 0; i < DIGITS; ++i) led(i, dimmed(HEART, int(170 * lubDub(t - tickAt, 100000))));
 }
 
 #define SAY(text, peak, ...) {[](int t, int d, bool) { tell(t, d, text, peak); __VA_ARGS__; }, tellMs(text)}
@@ -306,7 +327,7 @@ const Scene SCENES[] = {
   SAY("alone but for his dog", 125, aloft()),
   {hill, 3600},
   SAY("He is green he is sour", 130, aloft(130)),
-  SAY("and his heart is far too little", 125, aloft(40), heart(t, 0, 60, 1500, false)),
+  SAY("and his heart is far too little", 125, led(1, dimmed(CAVE, 44)), heart(t, 0, 70, 1500, false)),
   {tooLittle, 3200},
   SAY("In the city the people adore Christmas", 140, below(mix(40, 130, t, d))),
   SAY("The Grinch can not stand it", 130, aloft(110)),
@@ -328,49 +349,49 @@ const Scene SCENES[] = {
   {descent, 2700},
   // the theft: the red light is in the house he is in
   SAY("Not a pane is lit", 110, robbing(1)),
+  SAY("In each hearth a last coal", 110, robbing(1)),
   SAY("Up on the first roof and in by the flue", 115, robbing(2)),
   SAY("First the things hung by the fire", 115, robbing(2)),
   {hung, 3300},
   SAY("then the gifts the dolls the trains the toy horns", 115, robbing(3)),
   {loot, 3000},
-  SAY("He strips the larder bare", 110, robbing(4)),
-  SAY("the pudding the roast the last tin of beans", 110, robbing(4)),
-  SAY("Not a single crust is left", 105, robbing(5)),
+  SAY("He strips the larder bare", 110, robbing(3)),
+  SAY("the pudding the roast the last tin of beans", 110, robbing(3)),
+  SAY("Not a single crust is left", 105, robbing(3)),
   {crust, 2400},
-  SAY("Last of all the tree", 115, robbing(5), led(5, dimmed(FIR, 70))),
-  SAY("A tiny sound behind the thief", 110, led(3, dimmed(COAT, 60)), led(4, dimmed(PINK, mix(0, 90, t - 2500, 1500)))),
-  SAY("It is little Cindy Lou", 135, talk()),
+  SAY("Last of all the tree", 115, atTree()),
+  SAY("A tiny sound behind the thief", 110, atTree(), led(3, dimmed(PINK, mix(0, 90, t - 2500, 1500)))),
+  SAY("It is little Cindy Lou", 135, talk(0)),
   {cindy, 3400},
-  SAY("Santa she says is that not our tree", 140, talk()),
-  SAY("The old liar is fast", 120, talk()),
-  SAY("A light on it is out dear child", 135, talk()),
-  SAY("I shall repair it up north and bring it right again", 135, talk()),
-  SAY("He pats her head fills her cup and sends her to bed", 130, talk()),
+  SAY("Santa she says is that not our tree", 140, talk(0)),
+  SAY("The old liar is fast", 120, talk(1)),
+  SAY("A light on it is out dear child", 135, talk(1)),
+  SAY("I shall repair it up north and bring it right again", 135, talk(1)),
+  SAY("He pats her head fills her cup and sends her to bed", 130, talk(2)),
   {toBed, 3400},
-  SAY("Then up the flue goes the tree", 115, robbing(5), led(5, dimmed(FIR, 70))),
+  SAY("Then up the flue goes the tree", 115, atTree()),
   {treeGoes, 1700},
-  SAY("In the hearth only cold ashes", 105, robbing(6)),
-  SAY("House after house he does it again", 110, robbing(7)),
+  SAY("In the hearth only cold ashes", 105, robbing(4)),
+  SAY("House after house he does it again", 110, robbing(5)),
   {sweep, 5200},
   {dark, 2200},
   // the top of the hill
   {climb, 3700},
-  SAY("At first light he is at the top to tip it all off the cliff", 125, thief(110), wash(FIRSTLIGHT, 30)),
+  SAY("Up here he shall tip it all off the cliff", 125, thief(110), wash(FIRSTLIGHT, 30)),
   SAY("First he listens", 115, thief(90)),
   SAY("Soon they shall all cry and he can gloat", 125, thief(120)),
   {listen, 4800},
   {dark, 900},
   {[](int t, int d, bool) { song(t, d, true); }, 3200},
-  SAY("It is not crying", 125, led(4, dimmed(HEART, 120))),
+  SAY("It is not crying", 125, led(3, dimmed(PINK, 150))),
   SAY("It is singing", 150, sung(mix(40, 110, t, d))),
-  {[](int t, int d, bool) { song(t, d, false); }, 6000},
+  {[](int t, int d, bool) { song(t, d, false); }, 7200},
   SAY("All of the people hand in hand", 150, sung(110)),
   SAY("No gifts no feast no tree and still they sing", 150, sung(110)),
   SAY("He has not stopped Christmas", 135, thief(90), sung(70)),
   SAY("For hours the Grinch stands in the frost pondering", 125, thief(70), sung(50)),
   {ponder, 5600},
-  SAY("Perhaps Christmas is not a thing one can steal", 140, sung(50), heart(t, 0, 110, 1100, false)),
-  SAY("His heart that is far too little", 150, heart(t, 0, 130, 1000, false)),
+  SAY("His heart that is far too little", 150, heart(t, 0, 130, 1000, false), led(1, dimmed(HEART, 60)), sung(40)),
   {[](int t, int, bool) { heart(t, 0, 150, 1000); }, 1900},
   SAY("gets bigger", 170, heart(t, 1, 150, 900, false)),
   {[](int t, int, bool) { heart(t, 1, 175, 900); }, 1900},
@@ -385,8 +406,8 @@ const Scene SCENES[] = {
   SAY("the loudest horn of all", 200, led(0, dimmed(hueColour(hash(millis() / 90, 7) % 360), 230)), below(60)),
   {rideDown, 3000},
   SAY("First of all the tree", 200, soft(PANE, 110), led(5, dimmed(FIR, 150))),
-  {treeBack, 3200},
-  SAY("right again as the old liar said", 200, soft(PANE, 110), led(4, dimmed(PINK, 190))),
+  {treeBack, 4400},
+  SAY("right again as the old liar said", 200, soft(PANE, 110), led(3, dimmed(PINK, 190))),
   SAY("He brings it all in again", 200, soft(PANE, 130)),
   SAY("the toys the food the things hung by the fire", 200, holly(140)),
   {givesBack, 3600},

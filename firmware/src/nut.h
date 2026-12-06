@@ -1,5 +1,5 @@
 // The Nutcracker: the Christmas ballet (Hoffmann's tale, Tchaikovsky's music) told in sentences, pictures and, since
-// the clock has no voice, music played as light. Ten and a half minutes. Included by main.cpp inside namespace acts, after
+// the clock has no voice, music played as light. Ten minutes. Included by main.cpp inside namespace acts, after
 // grinch.h.
 //
 // The music. The eight tubes are a keyboard: a tune's lowest key is the bottom bar of the left tube, its highest the
@@ -7,7 +7,7 @@
 // the note being played is bright, the ones still dying away are faint. Three tunes are played note for note, in
 // their own time: the March, the Dance of the Sugar Plum Fairy (the celesta's first strain) and the Waltz of the
 // Flowers (the horns' theme, the clarinet's answer, the strings' tune). The other dances are their rhythm, their
-// register and a colour each: Spanish, Arabian, Chinese, Russian, the reed pipes, the flurries' waltz.
+// register and a colour each: Spanish, Arabian, Chinese, Russian, the flurries' waltz.
 // Notes are the level bars; the uprights are left for dancers. Under the March a rank of tin soldiers steps in time;
 // the Sugar Plum Fairy is one small bright stroke that stands on whichever key is sounding; under the Waltz the
 // flowers sway in three, and when the strings come in they are bright.
@@ -17,7 +17,7 @@
 // as she is, and gold as a prince. Her godfather is a wide dark shape in violet, and his light is there again at
 // twelve. Rats are faint, low, and have a red point for an eye; soldiers are bright and upright. The clock plays
 // the clock at twelve, and the story ends on the seconds left until it strikes twelve again.
-// The night runs out: from the reed pipes on, morning comes in under the right-hand tubes, one more with every
+// The night runs out: from the Russian dance on, morning comes in under the right-hand tubes, one more with every
 // number. The tubes reach full brightness once, when the strings come in in the Waltz of the Flowers, and the morning
 // after it is the dimmest light in the show. What was said of the gift ("a little painted soldier") is said again of
 // what lies in her lap; what she threw is what is missing.
@@ -85,12 +85,12 @@ void march(int t, int, bool) {
 }
 
 // The Dance of the Sugar Plum Fairy (E minor, 2/4): two bars of plucked strings, the celesta's phrase, the bass
-// clarinet's run down, the second phrase, the run.
+// clarinet's run down, the second phrase, the run, and one last note of hers.
 #define PLUM_1 {REST, 6}, {67, 3}, {64, 3}, {67, 6}, {66, 6}, {63, 6}, {64, 6}, {62, 3}, {62, 3}, {62, 6}, \
                {61, 3}, {61, 3}, {61, 6}, {60, 3}, {60, 3}, {60, 6}, {59, 3}, {64, 3}, {60, 3}, {64, 3}, {59, 6}, {REST, 6}
 #define PLUM_2 {60, 6}, {59, 6}, {67, 3}, {67, 3}, {67, 6}, {66, 3}, {66, 3}, {66, 6}, {64, 3}, {64, 3}, {64, 6}, \
                {63, 3}, {66, 3}, {64, 3}, {66, 3}, {63, 6}, {REST, 6}
-constexpr Note PLUM[] = {{REST, 48}, PLUM_1, {REST, 24}, PLUM_2, {REST, 24}};
+constexpr Note PLUM[] = {{REST, 48}, PLUM_1, {REST, 24}, PLUM_2, {REST, 24}, {64, 12}};
 constexpr int PLUM_TICK = 75, PLUM_BAR = 24 * PLUM_TICK, PLUM_MS = ticks(PLUM) * PLUM_TICK + 900;
 const uint32_t PLUM_COLOURS[] = {SILVER};
 void nightEnds(int tubes);
@@ -229,7 +229,8 @@ void midnight(int t, int, bool) {
   led(0, dimmed(VIOLET, 120));  // somebody is in the room
 }
 // The tree rises: bars and uprights from the bottom of each tube to its top, from the middle outwards, in the six
-// tubes round the two of them. As it passes her she is small; then the toy beside her is as tall as she is.
+// tubes round the two of them. As it passes her she is small; then the toy beside her is as tall as she is, and
+// still faint.
 void treeGrows(int t, int len, bool) {
   static const uint8_t UPTO[6] = {0, BASE, BASE | LOW_L | LOW_R, 0x5C, 0x7E, 0x7F};
   constexpr int T_SHE = 2300, T_HE = 3600;
@@ -244,9 +245,18 @@ void treeGrows(int t, int len, bool) {
   }
   seg(CLARA, t < T_SHE ? TALL : SMALL, 160 * out / 255);
   led(CLARA, dimmed(ROSY, 130 * out / 255));
-  if (t < T_HE) faint(HE, TOY, 90 * out / 255);
-  else seg(HE, NUT, 150 * out / 255);
-  led(HE, dimmed(REDCOAT, (t < T_HE ? 70 : 150) * out / 255));
+  faint(HE, t < T_HE ? TOY : NUT, 90 * out / 255);  // tall now, and still a toy
+  led(HE, dimmed(REDCOAT, 70 * out / 255));
+}
+void alive(int t, int len, bool) {  // the toy is not a toy: he is bright, and his coat is red
+  int v = swell(t, len, 0, 300);
+  float e = pulse(t - 500, 350.0f);
+  moonlit(14);
+  seg(CLARA, SMALL, 150 * v / 255);
+  led(CLARA, dimmed(ROSY, 120 * v / 255));
+  if (t < 500) { faint(HE, NUT, 90); led(HE, dimmed(REDCOAT, 70)); return; }
+  seg(HE, NUT, (170 + int(40 * e)) * v / 255);
+  led(HE, dimmed(blend(REDCOAT, 0xFFE0A0, int(200 * e)), 230 * v / 255));
 }
 void eyes(int t, int len, bool) {  // in the dark, from the right: red points, one after the other, and low shapes under them
   int v = swell(t, len, 0, 400);
@@ -265,36 +275,41 @@ void lord(int t, int len, bool) {  // seven heads, one after the other, each und
     int x = t - 300 - (DIGITS - 1 - i) * 300;
     if (x < 0) continue;
     seg(i, HEAD | SEG_DP, min(165, 60 + x / 3) * v / 255);
-    led(i, dimmed(blend(VIOLET, RATEYE, 90), 130 * v / 255));
+    led(i, dimmed(RATEYE, 115 * v / 255));  // red: violet is the godfather's
     if (hash(millis() / 140, i + 40) % 5 == 0) led(i, dimmed(X_GOLD, 190 * v / 255));
   }
 }
-// The battle. Soldiers from the left, bright and upright, stepping; rats from the right, faint and low. The line
-// between them sways and is pushed back. A cannon goes off at the line; the bugle is the March's rhythm in gold.
+// The battle. Soldiers from the left, bright and upright, stepping, the Nutcracker at their front in his red; rats
+// from the right, faint and low. The line between them sways and is pushed back until he stands almost alone. A
+// cannon goes off behind him; the bugle is the March's fanfare again, faster, over the soldiers' end.
 void battle(int t, int len, bool) {
   int v = swell(t, len, 300, 500);
   uint32_t n = millis();
-  float line = 4.6f - 2.6f * t / len + 1.1f * sinf(t / 520.0f);  // the first tube the rats hold
-  int shot = t % 760;
+  float line = 4.6f - 3.4f * t / len + 1.0f * sinf(t / 520.0f) * (len - t) / len;  // the first tube the rats hold
+  int shot = t % 760, front = constrain(int(ceilf(line)) - 1, 0, DIGITS - 2);
   bool step = n / 190 & 1;
   for (int i = 0; i < DIGITS; ++i) {
-    if (i < line) {
-      seg(i, (i & 1) ^ step ? UP_L | LOW_L : UP_R | LOW_R, 190 * v / 255);
-      led(i, dimmed(i & 1 ? REDCOAT : X_GOLD, 95 * v / 255));
+    if (i == front) {
+      seg(i, NUT, 200 * v / 255);
+      led(i, dimmed(REDCOAT, 230 * v / 255));
+    } else if (i < front) {
+      seg(i, (i & 1) ^ step ? UP_L | LOW_L : UP_R | LOW_R, 170 * v / 255);
+      led(i, dimmed(X_GOLD, 80 * v / 255));
     } else {
       faint(i, (n / 160 + i) & 1 ? RAT : 0x54, 66 * v / 255);
       seg(i, SEG_DP, 120 * v / 255);
       led(i, dimmed(RATEYE, 62 * v / 255));
     }
   }
-  int gun = constrain(int(line) - 1, 0, DIGITS - 1);
+  static constexpr Note BUGLE[] = {FANFARE, FANFARE};
+  keys(t - 200, BUGLE, sizeof BUGLE / sizeof *BUGLE, 30, 62, 77, MARCH_COLOURS, 120, true, 200 * v / 255);
+  if (t < 1700 || front < 1) return;  // the cannon waits for the bugle, and needs a man to fire it
+  int gun = front - 1;
   if (shot < 70) { seg(gun, 0x7F, 200 * v / 255); fxLed[gun] = dimmed(0xFFFFFF, 255 * v / 255); }
   else if (shot < 360) {  // the ball
-    int at = gun + 1 + (shot - 70) / 75;
+    int at = front + 1 + (shot - 70) / 75;
     if (at < DIGITS) { seg(at, TOP, 200 * v / 255); led(at, dimmed(0xFFD060, 150 * v / 255)); }
   }
-  static constexpr Note BUGLE[] = {FANFARE, FANFARE};  // the March again, faster, over the soldiers' end
-  keys(t - 300, BUGLE, sizeof BUGLE / sizeof *BUGLE, 24, 62, 84, MARCH_COLOURS, 120, true, 200 * v / 255);
 }
 // Clara's shoe: from her, at the left end, up and over the Nutcracker to the rat lord's heads. They go out.
 void shoe(int t, int len, bool) {
@@ -306,7 +321,7 @@ void shoe(int t, int len, bool) {
   led(2, dimmed(REDCOAT, 120 * v / 255));
   for (int i = 4; i < DIGITS; ++i) {
     int x = t - T_HIT - (i - 4) * 170;  // since this head went out
-    if (x < 0) { seg(i, HEAD | SEG_DP, 160 * v / 255); led(i, dimmed(blend(VIOLET, RATEYE, 90), 130 * v / 255)); }
+    if (x < 0) { seg(i, HEAD | SEG_DP, 160 * v / 255); led(i, dimmed(RATEYE, 115 * v / 255)); }
     else led(i, dimmed(0xFFFFFF, int(255 * pulse(x, 160.0f))));
   }
   if (t >= T_THROW && t < T_HIT) {
@@ -404,6 +419,7 @@ void tea(int t, int len, bool) {
 // Candy canes, Russian: the trepak's stamp, faster and faster: STAMP ta-ta STAMP ta-ta, STAMP STAMP STAMP, the
 // dancers squatting and leaping by turns.
 void trepak(int t, int len, bool) {
+  nightEnds(1);
   static const uint8_t KIND[16] = {2, 0, 1, 1, 2, 0, 1, 1, 2, 0, 2, 0, 2, 0, 0, 0};  // stamp, nothing, tap, in semiquavers
   int v = swell(t, len, 100, 300);
   float beats = t / 150.0f + float(t) * t / (len * 260.0f);  // semiquavers so far: it speeds up
@@ -421,21 +437,6 @@ void trepak(int t, int len, bool) {
       faint(i, up ? TOP : BASE, 105 * v / 255);
       led(i, dimmed(0xFF1010, int(90 * e) * v / 255));
     }
-  }
-}
-// The reed pipes: three flutes together, a third apart, stepping about in short notes.
-void pipes(int t, int len, bool) {
-  nightEnds(1);
-  static const int8_t GO[8] = {1, 3, 2, 4, 3, 5, 4, 2};
-  static const uint8_t BAR3[3] = {BASE, SEG_G, TOP};
-  constexpr int NOTE = 230;
-  int v = swell(t, len, 200, 400), k = t / NOTE, x = t % NOTE;
-  bool quick = k % 4 == 2;  // two short ones in the third place
-  bool on = quick ? x % (NOTE / 2) < 75 : x < 140;
-  for (int j = 0; j < 3; ++j) {
-    int i = GO[k % 8] + j;
-    if (on) seg(i, BAR3[(j + k) % 3], 220 * v / 255);
-    led(i, dimmed(j == 1 ? LILAC : MINT, (on ? 190 : 60) * v / 255));
   }
 }
 // The parting: what happened to him in gold happens backwards. The gold goes out of the room and out of his coat,
@@ -503,27 +504,26 @@ const Scene SCENES[] = {
   SAY("higher and higher", 150, wash(FIR, 60)),
   {treeGrows, 6000},
   SAY("or is it Clara getting little", 130, moonlit(), led(CLARA, dimmed(ROSY, 110))),
-  SAY("She is no taller than the Nutcracker", 130, moonlit(), led(CLARA, dimmed(ROSY, 110)), led(HE, dimmed(REDCOAT, 130))),
+  SAY("She is no taller than the Nutcracker", 130, moonlit(), led(CLARA, dimmed(ROSY, 110)), led(HE, dimmed(REDCOAT, 70))),
   SAY("In the night a rustling", 105, moonlit(14)),
   SAY("and red eyes", 110, peril()),
   {eyes, 4200},
   SAY("Rats led by a lord of 7 heads", 120, peril()),
   {lord, 3400},
   // the battle
-  SAY("The Nutcracker springs to life", 170, moonlit(), led(HE, dimmed(REDCOAT, mix(60, 230, t, 1200)))),
+  SAY("The Nutcracker springs to life", 150, peril(), led(HE, dimmed(REDCOAT, 70))),
+  {alive, 2200},
   SAY("He calls up the tin soldiers", 165, moonlit(), holly(mix(0, 90, t, d))),
   SAY("The cannons roar", 185, moonlit(), wash(0xFFFFFF, int(255 * pulse(t % 900, 100.0f)))),
   {battle, 7000},
   SAY("The gingerbread soldiers are eaten", 135, peril()),
-  SAY("The rat lord has the Nutcracker cornered", 130, peril(), led(HE, dimmed(REDCOAT, 70))),
-  SAY("Clara pulls off her shoe", 150, moonlit(), led(0, dimmed(ROSY, 170))),
+  SAY("Clara pulls off her shoe", 150, peril(), led(0, dimmed(ROSY, 170)), led(2, dimmed(REDCOAT, 110))),
   SAY("and hurls it at the rat", 165, moonlit(), led(0, dimmed(ROSY, 170))),
   {shoe, 3600},
   SAY("The rats flee", 150, moonlit(30), led(CLARA, dimmed(ROSY, 130)), led(HE, dimmed(REDCOAT, 130))),
   {prince, 5200},
   SAY("and the Nutcracker is a Nutcracker no longer", 170, soft(X_GOLD, 110)),
   SAY("Before her stands a prince", 185, soft(X_GOLD, 120), led(CLARA, dimmed(ROSY, 150))),
-  SAY("Clara has ended the spell he says", 180, soft(X_GOLD, 120)),
   // the journey
   SAY("He leads her out into the night", 160, moonlit(40)),
   SAY("through a forest of firs glittering in frost", 160, wash(FROST, 50), glints(25)),
@@ -532,8 +532,8 @@ const Scene SCENES[] = {
   SAY("and on to the Land of Sugar", 175, sugar(mix(0, 130, t, d))),
   SAY("Its castle is spun candy", 180, sugar(140)),
   {castle, 3800},
-  SAY("The Sugar Plum Fairy greets the children", 185, sugar(120), led(3, dimmed(SILVER, 200)), led(4, dimmed(SILVER, 200))),
-  SAY("She seats the pair on a throne of sugar", 185, sugar(130)),
+  SAY("The Sugar Plum Fairy greets the children", 185, sugar(110), fxLed[6] = fxLed[7] = dimmed(SILVER, 220),
+      fxLed[CLARA] = dimmed(ROSY, 150), fxLed[HE] = dimmed(X_GOLD, 170)),
   SAY("For Clara's courage a feast of dances", 190, sugar(140)),
   {[](int t, int d, bool) { card(t, d, "COCOA", 195); soft(0xFF2010, 110); }, 1400},
   {chocolate, 5400},
@@ -541,10 +541,8 @@ const Scene SCENES[] = {
   {coffee, 7000},
   {[](int t, int d, bool) { card(t, d, "tEA", 190); soft(JADE, 90); }, 1300},
   {tea, 4960},
-  {[](int t, int d, bool) { card(t, d, "CAndY", 200); holly(140); }, 1300},
+  {[](int t, int d, bool) { card(t, d, "CAndY", 200); holly(140); nightEnds(1); }, 1300},
   {trepak, 6400},
-  {[](int t, int d, bool) { card(t, d, "PIPES", 185); sugar(120); nightEnds(1); }, 1300},
-  {pipes, 5520},
   SAY("Then the Fairy herself", 170, wash(SILVER, mix(20, 70, t, d)), nightEnds(2)),
   SAY("light as sugar on bells of glass", 170, wash(SILVER, 60), glints(25), nightEnds(2)),
   {sugarPlum, PLUM_MS},
@@ -552,14 +550,13 @@ const Scene SCENES[] = {
   {flowers, FLOWERS_MS},
   // morning
   SAY("But the night is nearly done", 120, nightEnds(4), led(HE, dimmed(X_GOLD, 150)), led(CLARA, dimmed(ROSY, 110))),
-  SAY("The gold goes out of his coat", 115, nightEnds(5), led(HE, dimmed(blend(X_GOLD, REDCOAT, t * 255 / d), 140)),
-      led(CLARA, dimmed(ROSY, 110))),
+  SAY("The gold goes out of his coat", 115, nightEnds(5), led(HE, dimmed(X_GOLD, 150)), led(CLARA, dimmed(ROSY, 110))),
   {parting, 5200},
   SAY("At sunrise Clara lies under the tree", 105, wash(MORNING, 42), led(CLARA, dimmed(ROSY, 90))),
   SAY("in her lap a little painted soldier", 105, wash(MORNING, 42), led(CLARA, dimmed(ROSY, 90)), led(HE, dimmed(REDCOAT, 80))),
   {dawn, 4400},
   SAY("Had it been real", 110, wash(MORNING, 42)),
-  SAY("One of her shoes is gone", 175, wash(MORNING, 42), soft(X_GOLD, mix(0, 130, t - 1500, 2500)), glints(t > 2500 ? 30 : 0)),
+  SAY("One of her shoes is gone", 175, wash(MORNING, 42), soft(X_GOLD, mix(0, 130, t - 3000, 2000)), glints(t > 4000 ? 30 : 0)),
   SAY("Seconds until the old bell tolls 12", 160, soft(X_GOLD, 110)),
   {untilTwelve, 12000},
 };

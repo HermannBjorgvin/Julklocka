@@ -238,18 +238,19 @@ a sour green light that turns red once he has cut his coat, and in his own tube,
 is a faint point beating twice. While he robs, an ember glows under each house he has not come to and it is black
 behind him; everything goes up and out of the top of its tube, the tree last. Cindy Lou is a very small rose light,
 and as it goes out his heart beats once, aloud. On the hilltop he listens until the display is black. Then, with no
-word from the narrator, one of the people comes out, and one rose light; the song goes along them as light, climbs
+word from the narrator, one very small light comes out, hers; the others gather round it, the song goes along them
+as light, climbs
 the hill, and when it reaches him his heart answers. Its light grows from his tube out over the city, and the tubes
 reach full brightness for the first time. He rides down blasting a toy horn; the tree comes back first, with the
-small light beside it; at the feast his dog and Cindy Lou sit next to him. "This year it has to stop" returns as "No
+small light behind him and his heart beating aloud again; at the feast his dog and Cindy Lou sit next to him. "This year it has to stop" returns as "No
 one can stop it", over the seconds left until Christmas. No K, V, W, X or Z in any sentence.
 
 **The Nutcracker** (the page that opens with `nUt.CrACK`, or `P 21`; ten minutes) is the ballet. Clara is an upright
 stroke in a rose light, the gift a small faint one in a red coat. At twelve the clock plays the clock (23-59-57 to
 00-00-00) and counts its strokes; the tree rises round the two of them, she becomes small, and the toy is as tall as
-she is. Red eyes in the dark, the battle with the March's fanfare over the soldiers and a cannon going off, her
-shoe; then, unannounced, the rose of her ribbon flares under him and his red turns to gold. The flurries waltz in
-three, and in the Land of Sugar each dance has a card (`COCOA`, `COFFEE`, `tEA`, `CAndY`, `PIPES`). From the pipes
+she is, and still a toy. Red eyes in the dark; he comes alive and fights at the front of the line, with the March's
+fanfare over the soldiers, and is pushed back until he stands almost alone; her shoe; then, unannounced, the rose of her ribbon flares under him and his red turns to gold. The flurries waltz in
+three, and in the Land of Sugar each dance has a card (`COCOA`, `COFFEE`, `tEA`, `CAndY`). From the Russian dance
 on, morning comes in under the right-hand tubes, one more with every number. The gold goes out of his coat; she
 wakes in the plainest light of the show with "a little painted soldier" in her lap, as the gift was first called,
 and one of her shoes is gone. It ends on the seconds left until the bell tolls twelve again.
