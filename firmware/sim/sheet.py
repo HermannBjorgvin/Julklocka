@@ -27,8 +27,8 @@ def steps(share, level=9):  # half ticks lit, as applyBrightness() works it out 
     return (10 * 2 * share + 127) // 255
 
 rows_in = [l.rstrip("\n").split("\t") for l in sys.stdin if l.strip()]
-frames = [(int(r[0]), [int(x, 16) for x in r[1].split()], [int(x, 16) for x in r[2].split()],
-           [int(x, 16) for x in r[3].split()]) for r in rows_in]
+hexes = lambda r, k: [int(x, 16) for x in r[k].split()] if len(r) > k else [0] * 8
+frames = [(int(r[0]), hexes(r, 1), hexes(r, 2), hexes(r, 3), hexes(r, 4), hexes(r, 5)) for r in rows_in]
 prefix = sys.argv[1]
 every = int(sys.argv[2]) if len(sys.argv) > 2 else 150
 cols = int(sys.argv[3]) if len(sys.argv) > 3 else 6
@@ -40,19 +40,20 @@ SEGS = {0: (6, 3, 20, 3), 1: (22, 5, 22, 20), 2: (22, 26, 22, 41), 3: (6, 43, 20
         5: (4, 5, 4, 20), 6: (6, 23, 20, 23)}
 
 def draw(d, x0, y0, fr):
-    ms, seg, br, led = fr
+    ms, seg, br, led, faint, fbr = fr
     d.text((x0 + 2, y0 + 16), f"{ms / 1000:6.2f}", fill=(120, 120, 120))
     for i in range(8):
         x, y = x0 + LABEL + i * TW, y0
         r, g, b = led[i] >> 16 & 255, led[i] >> 8 & 255, led[i] & 255
         lit = tuple(int(255 * (c / 255) ** 0.45) for c in (r, g, b))  # lifted, so dim lights can be judged
         d.rounded_rectangle((x + 3, y + TH + 3, x + TW - 5, y + TH + 11), 3, fill=lit)
-        k = steps(br[i]) / 20
-        on = tuple(int(c * k ** 0.6) for c in (110, 255, 215)) if k else None
+        # a segment is lit for the longer of the times of the sets it is in (the frame's, the fainter one's)
+        def colour(bit):
+            k = max(steps(br[i]) if seg[i] >> bit & 1 else 0, steps(fbr[i]) if faint[i] >> bit & 1 else 0) / 20
+            return tuple(int(c * k ** 0.6) for c in (110, 255, 215)) if k else (22, 26, 26)
         for s, (ax, ay, bx, by) in SEGS.items():
-            colour = on if (seg[i] >> s & 1 and on) else (22, 26, 26)
-            d.line((x + ax, y + ay, x + bx, y + by), fill=colour, width=3)
-        d.ellipse((x + 24, y + 41, x + 28, y + 45), fill=on if (seg[i] & 0x80 and on) else (22, 26, 26))
+            d.line((x + ax, y + ay, x + bx, y + by), fill=colour(s), width=3)
+        d.ellipse((x + 24, y + 41, x + 28, y + 45), fill=colour(7))
 
 picked = [fr for fr in frames if fr[0] % every < (frames[1][0] - frames[0][0])]
 per = cols * rows
@@ -63,9 +64,13 @@ for n in range(0, len(picked), per):
     for k, fr in enumerate(part): draw(d, PAD + (k % cols) * FW, PAD + (k // cols) * FH, fr)
     im.save(f"{prefix}-{n // per + 1:02d}.png")
 with open(prefix + ".txt", "w") as out:
-    for ms, seg, br, led in frames:
+    for ms, seg, br, led, faint, fbr in frames:
         if ms % 100 >= (frames[1][0] - frames[0][0]): continue
         text = "".join(char(v) + ("." if v & 0x80 else " ") for v in seg)
         level = "".join("0123456789abcdefghijk"[steps(b)] if s else "." for s, b in zip(seg, br))
-        out.write(f"{ms / 1000:7.1f}  [{text}]  {level}  " + " ".join(f"{c:06X}" for c in led) + "\n")
+        more = ""
+        if any(faint):  # the fainter set: its segments (hex) and their level
+            more = "  faint " + " ".join(f"{v:02X}" if v else "--" for v in faint) + "  " + \
+                   "".join("0123456789abcdefghijk"[steps(b)] if s else "." for s, b in zip(faint, fbr))
+        out.write(f"{ms / 1000:7.1f}  [{text}]  {level}  " + " ".join(f"{c:06X}" for c in led) + more + "\n")
 print(f"{len(picked)} frames on {(len(picked) + per - 1) // per} sheets, transcript in {prefix}.txt")

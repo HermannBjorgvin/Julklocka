@@ -149,6 +149,11 @@ A short press on SET steps through the pages; UP / DOWN act on the page that is 
 | `24 H` | 12- or 24-hour display (12-hour: no leading zero, the last decimal point is PM) | switch |
 | `dSt AUtO` | summer time: by the zone's rule, off, on | switch |
 | effects | light show, sparkle, fireworks, wave, rain, snake, slots, the grand show, the Christmas show, A Christmas Carol, The Little Match Girl | in the shows: skip 10 s forwards / back |
+| `HEArtH` | a fire; the time glows in its embers as each minute turns | throw a log on / look at the embers |
+| `SnO.GLObE` | snow that settles in the shape of the time | shake it |
+| `CAndLES` | the Advent candles, and the time by their light | light one more / put one out |
+| `FrOSt` | the time behind a pane that frosts over | thaw it |
+| `SLEIGH` | a sleigh over a street of eight houses | |
 
 The first three are the faces: the one in use is saved and comes back at power-on and after a setting page has been
 left alone for 30 s. Settings are saved 2 s after the last change.
@@ -193,7 +198,7 @@ the prize bird, Bob late by the clock, the small light back in its place, `GOd` 
 seconds left until Christmas, counting down. The sentences use no V, W, X or Z (Fred is "his sister's son", Want is
 Need). The scenes and what each motif stands for are in `firmware/src/carol.h`.
 
-**The Little Match Girl** (the last page on SET, which opens with `MAtCH.GrL`, or `P 19`; ten minutes) is Andersen's
+**The Little Match Girl** (the page that opens with `MAtCH.GrL`, or `P 19`; ten minutes) is Andersen's
 tale told the same way, nearly all of it, in sixty sentences. The street is dim and frost-blue, with snow falling
 through the segments; she is a small upright stroke who walks in from the left, loses her slippers to two coaches,
 is passed by people who do not stop, and sits in the one unlit place between houses whose windows glow. Each match
@@ -229,6 +234,32 @@ Defaults: tube brightness 9, 70 V, lights 15 at hue 141; why, the brightness lim
 drawn on seven segments are in [TUNING.md](TUNING.md). The tubes can rest at night: `N 1 6` switches them off from 01:00 to 06:00 (`N 0 0` = never,
 the default); during those hours the first button press only wakes the display for 30 s. Until the time has been set once (or after the coin
 cell is removed with USB unplugged) the display blinks.
+
+**The five Christmas pages** (the last five on SET, `P 20` to `P 24`) have no end; each stays until SET. They are
+drawn in two brightnesses per tube: the firmware loads a tube a second time within its slot, so some of its segments
+go out early and are fainter than the rest (`ghost[]` in `main.cpp`, `faint()` in the shows). That gives a picture a
+near and a far.
+
+- `HEArtH`: a fire, highest in the middle, with bright roots, faint tongues and sparks over a bed of coals, and its
+  light under the tubes. It keeps the minutes. As each one turns the flames sink and the time glows in the embers,
+  every tube breathing by itself; then a new log lands with a thud and a burst of sparks, catches, blazes, and burns
+  down again. UP throws a log on, DOWN looks at the embers.
+- `SnO.GLObE`: faint snow falls through all eight tubes. Where it settles it turns bright and stays, and it only
+  settles in the shape of the hours and minutes, each digit building from the bottom up. When a digit changes, its
+  snow slides off and the new one snows in. UP or DOWN shakes the globe, and so does the full hour.
+- `CAndLES`: the four Advent candles on the end tubes, wax faint and flame bright, as many burning as the calendar
+  says: one from the first Sunday of Advent, one more each Sunday, all four from the fourth and for the rest of the
+  year. Those that have burned on three Sundays are short. The time stands between them and is only as bright as the
+  candlelight that reaches it, so it is dim and lopsided with one candle and bright with four. A draught bends the
+  flames now and then. UP lights one more, DOWN puts one out, with a wisp of smoke.
+- `FrOSt`: the time behind a window pane. Ferns of frost creep in from both ends, crystal by crystal, while the
+  digits behind them dim and disappear; as the minute turns, a warm coin is pressed to the glass, as Kay and Gerda
+  do in The Snow Queen, and the pane thaws from the middle with a copper light and a drop of meltwater on each
+  decimal point. UP or DOWN presses the coin.
+- `SLEIGH`: a street of eight houses, every other one with a chimney, a lit window under each. The windows go dark
+  one by one; stars; a sleigh and two reindeer cross the roofs behind a red light, gold dust after them, and
+  something drops down every chimney and lies by the door. Dawn, and the street wakes in red, green and gold. 46 s,
+  round and round.
 
 ## When the boards arrive (bring-up checklist)
 

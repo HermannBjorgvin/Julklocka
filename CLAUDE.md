@@ -29,7 +29,8 @@ colours, text on seven segments). This file is the rules.
 - A show can be watched without the clock: `firmware/sim/` builds the firmware itself against stand-ins for the
   hardware and steps its clock by hand. `g++ -std=gnu++17 -w -Ifirmware/sim/stubs -o sim firmware/sim/sim.cpp`, then
   `./sim carol | python3 firmware/sim/sheet.py out/carol` writes contact sheets (a frame every 150 ms: segments, each
-  tube's brightness, the lights) and a transcript.
+  tube's brightness, the lights) and a transcript. The pages without an end take a length and a clock:
+  `./sim fireside 20 78 52` runs the hearth for 78 s from second 52 of a minute (the usage is at the top of `sim.cpp`).
 - The limits in the code are there for the parts: the tubes' duty and supply voltage (the comments at `LEVEL_TICKS`
   and the tube supply), the lights' ceiling (`LED_MAX`, `LED_CAP`). Read [TUNING.md](TUNING.md) before moving any of
   them.

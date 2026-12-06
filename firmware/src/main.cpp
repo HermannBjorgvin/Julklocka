@@ -4,7 +4,8 @@
 // HVOUT2-9 = segments a..g, dp; HVOUT19..12 = grids of tubes 1..8), TPS61170 boost + charge-pump tripler (up to
 // 70 V, the top of the IV-3A's 50-70 V pulsed-drive range; set by PWM on HV_EN, default 70 V),
 // filament return switch FIL_EN, RX8130CE RTC with CR2032 backup on I2C. Brightness is the lit share of each
-// digit's slot (BLANK), set per tube in half ticks, so effects can fade single tubes.
+// digit's slot (BLANK), set per tube in half ticks, so effects can fade single tubes. A tube can also be loaded a
+// second time within its slot, which gives it two brightnesses at once (ghost[]).
 //
 // Buttons (right-hand end, rear to front SET / UP / DOWN). A short press on SET steps through the pages:
 //   faces (the one in use is saved and comes back at power-on)
@@ -32,7 +33,16 @@
 //                    and light, ending on the seconds left until Christmas; see carol.h
 //     match girl     "MAtCH.GrL", then The Little Match Girl (10 min): Andersen's tale told the same way, ending on the
 //                    seconds left of the old year; see match.h
-//   In the four shows UP and DOWN skip ten seconds forwards and back (hold to keep going).
+//     hearth         "HEArtH": a fire that burns down through every minute; as the minute turns the time glows in
+//                    its embers and a new log lands. UP throws a log on, DOWN looks at the embers
+//     snow globe     "SnO.GLObE": snow falls and settles in the shape of the time. UP / DOWN shake it
+//     candles        "CAndLES": the Advent candles, as many burning as the calendar says, and the time by their
+//                    light. UP lights one more, DOWN puts one out
+//     frost          "FrOSt": the time behind a pane that frosts over and is thawed as each minute turns. UP / DOWN
+//                    thaw it
+//     sleigh         "SLEIGH": night over a street of eight houses, a sleigh, Christmas morning; 46 s, round and round
+//   In the four shows UP and DOWN skip ten seconds forwards and back (hold to keep going). The five Christmas pages
+//   (yule.h) have no end: they stay until SET.
 // Christmas (Christmas Eve 18:00 to the end of the second day; in the USA zone Christmas Day): red and green lights
 //   and snow in the decimal points on the time and datetime faces, a Christmas scene every five minutes, the whole
 //   Christmas show on the hour in place of the strike, and the scenes in a loop on the countdown face.
@@ -59,12 +69,14 @@
 //   "F t r g b s" flashes tube t's light in that colour for s seconds (a simple notification hook),
 //   "C n" sets when the clock strikes: 0 never, 1 on the hour, 2 every minute (to show it off); saved,
 //   "W n" sets the power-on show: 0 none, 1 the ceremony, 2 the grand show; saved,
-//   "R" prints what the tubes show right now (one hex byte a tube, left to right), the lights and each tube's
-//   share of the brightness,
+//   "R" prints what the tubes show right now (one hex byte a tube, left to right), the lights, each tube's
+//   share of the brightness, and the fainter second set of segments with its share,
 //   "X hh" lights the segments in hex byte hh (bit 0 = a ... bit 6 = g, bit 7 = decimal point) on all tubes for 5 s,
 //   "P n" jumps to page n (0 time, 1 datetime, 2 countdown, 3 tube brightness, 4 volts, 5 light brightness, 6 hue,
 //   7 hour format, 8 summer time, 9 light show, 10 sparkle, 11 fireworks, 12 wave, 13 rain, 14 snake, 15 slots,
-//   16 the grand show, 17 the Christmas show, 18 A Christmas Carol, 19 The Little Match Girl),
+//   16 the grand show, 17 the Christmas show, 18 A Christmas Carol, 19 The Little Match Girl, 20 the hearth,
+//   21 the snow globe, 22 the Advent candles, 23 the frosted pane, 24 the sleigh),
+//   "K 1" / "K -1" act as a press of UP / DOWN on the page that is showing,
 //   "J 1" makes the clock behave as if it were Christmas until the next power-on ("J 0" ends it).
 //
 // RGB LEDs: one SK6812-EC20 in each tube ring, chained right to left on IO20 (through a 5 V buffer), so the first
@@ -98,11 +110,17 @@ const uint8_t FONT[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 
 const uint8_t LEVEL_TICKS[10] = {0, 1, 2, 3, 4, 5, 6, 8, 9, 10};
 
 static volatile uint8_t frame[DIGITS];
+// A second set of segments for each tube, lit for a time of its own (ghostQ, in half ticks like onQ): two
+// brightnesses within one tube, so falling snow can be fainter than the digit it falls past. The interrupt lights
+// both sets and, when the shorter one's time is up, loads the tube again with the other alone, so a segment in both
+// sets is lit for the longer of the two times. Effects fill fxFaint[] / fxFaintBright[]; applyBrightness() hands them over.
+static volatile uint8_t ghost[DIGITS], ghostQ[DIGITS];
 // lit time of each tube's slot in half ticks (0..20); an odd half alternates between 0 and 1 tick from frame to frame
 static volatile uint8_t onQ[DIGITS] = {20, 20, 20, 20, 20, 20, 20, 20};
 static volatile bool tubesOn = true;  // false: everything blanked (night-off window)
 uint8_t level = 9;
 uint8_t fxBright[DIGITS] = {255, 255, 255, 255, 255, 255, 255, 255};  // an effect's share of the level, per tube
+uint8_t fxFaint[DIGITS], fxFaintBright[DIGITS];  // an effect's second set of segments, and its share of the level
 static hw_timer_t *timer = nullptr;
 
 static inline void IRAM_ATTR pinHi(int p) { REG_WRITE(GPIO_OUT_W1TS_REG, 1u << p); }
@@ -133,17 +151,32 @@ static void IRAM_ATTR shiftOut20(uint32_t word) {
 }
 
 static void IRAM_ATTR onTick() {
-  static uint8_t t = 0, d = 0, fr = 0, lim = 0;
+  static uint8_t t = 0, d = 0, fr = 0, lim = 0, cut = 0;
+  static uint32_t rest = 0;
   // display is blanked here: load the next digit, then light it. A digit with no segments stays dark (a grid lit with
-  // nothing to land on takes all the electron current and wears the tube).
+  // nothing to land on takes all the electron current and wears the tube). a: the frame's segments, lit for la ticks;
+  // b: the fainter set, lit for lb. Both are lit at first; at the shorter time (cut) the tube is loaded again with
+  // the longer-lit set alone (rest), and at the longer one (lim) it is blanked. Without a second set this is what it
+  // always was: cut = 0, lim = la.
   if (t == 0) {
-    lim = (onQ[d] + ((fr + d) & 1)) >> 1;
-    if (tubesOn && frame[d] && lim) {
-      shiftOut20(segWord(frame[d]) | (1u << GRID_OUT[d]));
+    uint8_t odd = (fr + d) & 1, a = frame[d], b = ghost[d];
+    uint8_t la = a ? (onQ[d] + odd) >> 1 : 0, lb = b ? (ghostQ[d] + odd) >> 1 : 0;
+    if (!la) a = 0;
+    if (!lb) b = 0;
+    if (la >= lb && !(b & ~a)) lb = 0;       // the second set adds nothing
+    else if (lb >= la && !(a & ~b)) la = 0;  // nor does the first
+    lim = la > lb ? la : lb;
+    cut = la < lb ? la : lb;
+    rest = segWord(la > lb ? a : b) | (1u << GRID_OUT[d]);
+    if (tubesOn && lim) {
+      shiftOut20(segWord(a | b) | (1u << GRID_OUT[d]));
       pinLo(pin::BLANK);
+    } else {
+      lim = 0;
     }
   }
   if (t >= lim) pinHi(pin::BLANK);
+  else if (t && t == cut) shiftOut20(rest);
   if (++t >= SLOT_TICKS) {
     t = 0;
     if (++d >= DIGITS) { d = 0; ++fr; }
@@ -461,15 +494,18 @@ Button bSet{pin::SET}, bUp{pin::UP}, bDown{pin::DOWN};
 enum class Mode { Run, Set };
 Mode mode = Mode::Run;
 // What the display and UP / DOWN do while the clock runs; a short press on SET goes to the next one. The first three
-// are the faces (the last one used is saved and comes back at power-on), then the settings, then the effects.
+// are the faces (the last one used is saved and comes back at power-on), then the settings, then the effects, the
+// shows and the Christmas pages.
 enum class Page : uint8_t { Time, DateTime, Countdown, TubeBright, Volts, LedBright, LedHue, Hours, Dst,
-                            LightShow, Sparkle, Fireworks, Wave, Rain, Snake, Slots, Show, Xmas, Carol, Match, Count };
+                            LightShow, Sparkle, Fireworks, Wave, Rain, Snake, Slots, Show, Xmas, Carol, Match,
+                            Fireside, SnowGlobe, Advent, Pane, Sleigh, Count };
 Page page = Page::Time;
 uint8_t face = 0;        // the face to come back to: Time, DateTime or Countdown; saved
 uint32_t pageSince = 0;  // millis() when the page was opened (labels, the countdown's scroll)
 uint8_t rawSeg = 0;      // "X hh": these segments on every tube ...
 uint32_t rawUntil = 0;   // ... until then
 bool forceXmas = false;  // "J 1": behave as if it were Christmas (not saved)
+int8_t serialPress = 0;  // "K 1" / "K -1": a press of UP / DOWN, for the page that is showing
 uint8_t xmasPlay = 0;    // on a face at Christmas: 1 the Christmas show is playing, 2 an interlude
 uint8_t xmasScene = 0;   // which interlude
 bool booting = true;  // the power-on show is running
@@ -586,7 +622,11 @@ void updateLeds(uint32_t now) {
 }
 
 void applyBrightness() {
-  for (int d = 0; d < DIGITS; ++d) onQ[d] = (LEVEL_TICKS[level] * 2 * fxBright[d] + 127) / 255;
+  for (int d = 0; d < DIGITS; ++d) {
+    onQ[d] = (LEVEL_TICKS[level] * 2 * fxBright[d] + 127) / 255;
+    ghostQ[d] = (LEVEL_TICKS[level] * 2 * fxFaintBright[d] + 127) / 255;
+    ghost[d] = fxFaint[d];
+  }
 }
 void setBrightness(int l) {
   level = constrain(l, 1, 9);
@@ -941,6 +981,7 @@ uint32_t twinkleAt = 0;
 uint8_t tw[DIGITS], tw2[DIGITS];  // fresh random numbers every few tens of ms
 bool lit[DIGITS];                 // true three times out of four
 uint8_t f[DIGITS], bright[DIGITS];
+uint8_t faintSeg[DIGITS], faintB[DIGITS];  // a second, fainter set of segments in each tube, with a brightness of its own
 
 float pulse(int x, float tau = 130.0f) { return x < 0 ? 0.0f : expf(-x / tau); }
 uint32_t hash(uint32_t a, uint32_t b) {
@@ -955,6 +996,10 @@ void led(int i, uint32_t c) {  // add a light: in each channel the brighter one 
 void seg(int i, uint8_t sg, int b) {  // add segments to a tube: the brighter contribution sets its brightness
   f[i] |= sg;
   bright[i] = max<int>(bright[i], constrain(b, 0, 255));
+}
+void faint(int i, uint8_t sg, int b) {  // the same in the tube's fainter set
+  faintSeg[i] |= sg;
+  faintB[i] = max<int>(faintB[i], constrain(b, 0, 255));
 }
 void flicker(int i, int b, int ledShare) {  // a tube trying to start: a few segments, some of the time
   if (!lit[i] || b <= 0) return;
@@ -1363,6 +1408,22 @@ constexpr int N_XMAS = sizeof XMAS / sizeof *XMAS, N_INTERLUDE = N_XMAS - 1;
 
 #include "carol.h"  // A Christmas Carol: carol::SCENES, and the storyteller's tools
 #include "match.h"  // The Little Match Girl: girl::SCENES
+#include "yule.h"   // the fireside, the snow globe, the Advent candles, the frosted pane, the sleigh: yule::PAGES
+
+void wipe() {  // an empty picture to draw on
+  memset(f, 0, sizeof f);
+  memset(bright, 0, sizeof bright);
+  memset(faintSeg, 0, sizeof faintSeg);
+  memset(faintB, 0, sizeof faintB);
+  fxLedOn = true;
+  for (auto &c : fxLed) c = 0;
+}
+void hang() {  // and on to the tubes with it
+  memcpy(fxBright, bright, sizeof bright);
+  memcpy(fxFaint, faintSeg, sizeof faintSeg);
+  memcpy(fxFaintBright, faintB, sizeof faintB);
+  setFrame(f);
+}
 
 // plays a list of scenes from its start; false once it is over
 int lastScene = -1;
@@ -1378,14 +1439,18 @@ bool playScenes(uint32_t now, const Scene *sc, int n) {
     twinkleAt = now + (sc[k].run == embers ? 140 : (sc[k].run == race || sc[k].run == fireworks) ? 35 : 55);
     for (int i = 0; i < DIGITS; ++i) { tw[i] = random(128); tw2[i] = random(128); lit[i] = random(4) != 0; }
   }
-  memset(f, 0, sizeof f);
-  memset(bright, 0, sizeof bright);
-  fxLedOn = true;
-  for (auto &c : fxLed) c = 0;
+  wipe();
   sc[k].run(t, sc[k].dur, enter);
-  memcpy(fxBright, bright, sizeof bright);
-  setFrame(f);
+  hang();
   return true;
+}
+// A page that has no end. run draws what it shows t ms after it was opened; poke: UP (1) or DOWN (-1) was pressed.
+void ambient(uint32_t now, yule::Run run, int poke) {
+  bool enter = !t0;
+  if (enter) t0 = now | 1;
+  wipe();
+  run(now - t0 + 1, enter, poke);  // t0 is now or, to keep it from being 0, the millisecond after
+  hang();
 }
 // moves the running show ms forwards (or back, to its beginning at most); the scene it lands in starts its own
 // bookkeeping afresh
@@ -1564,13 +1629,21 @@ void handleSerial() {
     } else if (int jx; sscanf(line.c_str(), "J %d", &jx) == 1 && (jx == 0 || jx == 1)) {
       forceXmas = jx;
       Serial.println(jx ? "behaving as if it were Christmas until the next power-on" : "Christmas by the calendar");
+    } else if (int kp; sscanf(line.c_str(), "K %d", &kp) == 1 && (kp == 1 || kp == -1)) {
+      serialPress = kp;
+      Serial.println(kp > 0 ? "UP" : "DOWN");
     } else if (line == "R") {  // what the tubes show right now, left to right, one hex byte a tube (bit 0 = a ... bit 7 = point)
       for (int k = 0; k < DIGITS; ++k) Serial.printf("%02X ", frame[k]);
       Serial.print("| lights");
       for (int k = 0; k < DIGITS; ++k) Serial.printf(" %06X", unsigned(fxLedOn ? fxLed[k] : glow[k]));
       Serial.print(" | bright");  // each tube's share of the brightness (FF = full)
       for (int k = 0; k < DIGITS; ++k) Serial.printf(" %02X", fxBright[k]);
-      Serial.println(fxLedOn ? " (effect)" : " (glow)");
+      Serial.print(fxLedOn ? " (effect)" : " (glow)");
+      Serial.print(" | faint");  // the second, fainter set of segments and its share of the brightness
+      for (int k = 0; k < DIGITS; ++k) Serial.printf(" %02X", fxFaint[k]);
+      Serial.print(" at");
+      for (int k = 0; k < DIGITS; ++k) Serial.printf(" %02X", fxFaintBright[k]);
+      Serial.println();
     } else if (unsigned hx; sscanf(line.c_str(), "X %x", &hx) == 1 && hx <= 0xFF) {
       rawSeg = hx;
       rawUntil = (millis() + 5000) | 1;
@@ -1609,7 +1682,7 @@ void handleSerial() {
                     dstMode == 0 ? "by rule" : dstMode == 1 ? "off" : "on", dstAt(stdNow) ? "on" : "off", hours12 ? 12 : 24, face);
     } else if (line.length()) {
       Serial.println("commands: T hh:mm:ss | B 1..9 | V volts | N from to | G 0..25 | H 0..359 | L tube r g b | "
-                     "F tube r g b seconds | C 0..2 | W 0..2 | P 0..19 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
+                     "F tube r g b seconds | C 0..2 | W 0..2 | P 0..24 | K 1/-1 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
     }
     line = "";
     return;  // one command per loop pass, so pasted lines can't add up past the watchdog
@@ -1676,7 +1749,7 @@ void setup() {
 
   enableLoopWDT();  // 5 s; the longest legitimate block is setTime (~1.3 s); a stuck bus costs one 1 s stall (busFree)
   Serial.println("IV-3A clock ready. Commands: T hh:mm:ss | B 1..9 | V volts | N from to | G 0..25 | H 0..359 | L tube r g b | "
-                 "F tube r g b seconds | C 0..2 | W 0..2 | P 0..19 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
+                 "F tube r g b seconds | C 0..2 | W 0..2 | P 0..24 | K 1/-1 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
 }
 
 void loop() {
@@ -1726,6 +1799,8 @@ void loop() {
 
   fxLedOn = false;  // an effect page sets these again below
   memset(fxBright, 255, sizeof fxBright);
+  memset(fxFaint, 0, sizeof fxFaint);
+  memset(fxFaintBright, 0, sizeof fxFaintBright);
   switch (mode) {
     case Mode::Run: {
       // label: show the face's name for a moment (when the SET button brought us here, not on the way back by itself)
@@ -1746,7 +1821,8 @@ void loop() {
         break;
       }
       if (bSet.released && !bSet.longFired) open(Page((int(page) + 1) % int(Page::Count)));
-      int step = (bUp.pressed || bUp.repeat) ? 1 : (bDown.pressed || bDown.repeat) ? -1 : 0;
+      int step = (bUp.pressed || bUp.repeat) ? 1 : (bDown.pressed || bDown.repeat) ? -1 : serialPress;
+      serialPress = 0;
       if (step) lastInput = now;
       bool setting = page >= Page::TubeBright && page <= Page::Dst;
       if (setting && !(lastInput && now - lastInput < 30000)) open(Page(face), false);
@@ -1835,6 +1911,22 @@ void loop() {
           if (step) acts::skip(now, step * 10000);
           if (!(page == Page::Carol ? carolShow(now) : matchShow(now))) open(Page(face), false);
           break;
+        case Page::Fireside:
+        case Page::SnowGlobe:
+        case Page::Advent:
+        case Page::Pane:
+        case Page::Sleigh: {  // the Christmas pages: their name, then they run until SET
+          static const char *const NAME[] = {"HEArtH", "SnOGLObE", "CAndLES", "FrOSt", "SLEIGH"};
+          int k = int(page) - int(Page::Fireside);
+          if (now - pageSince < 1200) {
+            textFrame(f, NAME[k]);
+            if (page == Page::SnowGlobe) f[2] |= SEG_DP;  // "Sno.Globe"
+            setFrame(f);
+            break;
+          }
+          acts::ambient(now, acts::yule::PAGES[k], step);
+          break;
+        }
         default: showClock(now);  // LightShow
       }
       break;
@@ -1872,7 +1964,7 @@ void loop() {
   if (!awake) lastInput = 0;  // so it can't come back into the window when millis() wraps after 49.7 days
   applyPower(!(timeValid && mode == Mode::Run && isNight(hh)) || awake);
   if (rawUntil) {
-    if (int32_t(rawUntil - now) > 0) { for (int k = 0; k < DIGITS; ++k) frame[k] = rawSeg; memset(fxBright, 255, sizeof fxBright); }
+    if (int32_t(rawUntil - now) > 0) { for (int k = 0; k < DIGITS; ++k) frame[k] = rawSeg; memset(fxBright, 255, sizeof fxBright); memset(fxFaint, 0, sizeof fxFaint); }
     else rawUntil = 0;
   }
   applyBrightness();
