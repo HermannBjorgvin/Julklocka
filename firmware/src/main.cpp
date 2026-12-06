@@ -28,6 +28,7 @@
 //     slots          the time; every ten seconds the digits spin and lock in from the left
 //     show           the grand show (92 s), once, then back to the face
 //     christmas      the Christmas show (43 s): snow, candles, "Merry Christmas", candy cane, the tree, fireworks, the time
+//     carol          A Christmas Carol (2 min 20 s): Dickens's story in pictures, light and a few words; see carol.h
 // Christmas (Christmas Eve 18:00 to the end of the second day; in the USA zone Christmas Day): red and green lights
 //   and snow in the decimal points on the time and datetime faces, a Christmas scene every five minutes, the whole
 //   Christmas show on the hour in place of the strike, and the scenes in a loop on the countdown face.
@@ -59,7 +60,7 @@
 //   "X hh" lights the segments in hex byte hh (bit 0 = a ... bit 6 = g, bit 7 = decimal point) on all tubes for 5 s,
 //   "P n" jumps to page n (0 time, 1 datetime, 2 countdown, 3 tube brightness, 4 volts, 5 light brightness, 6 hue,
 //   7 hour format, 8 summer time, 9 light show, 10 sparkle, 11 fireworks, 12 wave, 13 rain, 14 snake, 15 slots,
-//   16 the grand show, 17 the Christmas show),
+//   16 the grand show, 17 the Christmas show, 18 A Christmas Carol),
 //   "J 1" makes the clock behave as if it were Christmas until the next power-on ("J 0" ends it).
 //
 // RGB LEDs: one SK6812-EC20 in each tube ring, chained right to left on IO20 (through a 5 V buffer), so the first
@@ -458,7 +459,7 @@ Mode mode = Mode::Run;
 // What the display and UP / DOWN do while the clock runs; a short press on SET goes to the next one. The first three
 // are the faces (the last one used is saved and comes back at power-on), then the settings, then the effects.
 enum class Page : uint8_t { Time, DateTime, Countdown, TubeBright, Volts, LedBright, LedHue, Hours, Dst,
-                            LightShow, Sparkle, Fireworks, Wave, Rain, Snake, Slots, Show, Xmas, Count };
+                            LightShow, Sparkle, Fireworks, Wave, Rain, Snake, Slots, Show, Xmas, Carol, Count };
 Page page = Page::Time;
 uint8_t face = 0;        // the face to come back to: Time, DateTime or Countdown; saved
 uint32_t pageSince = 0;  // millis() when the page was opened (labels, the countdown's scroll)
@@ -1344,6 +1345,8 @@ const Scene XMAS[] = {{snow, 7000}, {candles, 4500}, {greeting, 5750}, {candy, 4
                       {finale, 8000}};
 constexpr int N_XMAS = sizeof XMAS / sizeof *XMAS, N_INTERLUDE = N_XMAS - 1;
 
+#include "carol.h"  // A Christmas Carol: carol::SCENES
+
 // plays a list of scenes from its start; false once it is over
 bool playScenes(uint32_t now, const Scene *sc, int n) {
   static int last = -1;
@@ -1386,6 +1389,7 @@ bool christmasNow() {
 bool christmasShow(uint32_t now) { return acts::playScenes(now, acts::XMAS, acts::N_XMAS); }
 bool christmasInterlude(uint32_t now, int k) { return acts::playScenes(now, &acts::XMAS[k % acts::N_INTERLUDE], 1); }
 void christmasLoop(uint32_t now) { acts::playScenes(now, acts::XMAS, acts::N_INTERLUDE); }  // starts again by itself
+bool carolShow(uint32_t now) { return acts::playScenes(now, acts::carol::SCENES, acts::carol::N); }
 // red and green lights and snow in the decimal points, over whatever the face shows
 void christmasDress(uint32_t now) {
   fxLedOn = true;
@@ -1579,7 +1583,7 @@ void handleSerial() {
                     dstMode == 0 ? "by rule" : dstMode == 1 ? "off" : "on", dstAt(stdNow) ? "on" : "off", hours12 ? 12 : 24, face);
     } else if (line.length()) {
       Serial.println("commands: T hh:mm:ss | B 1..9 | V volts | N from to | G 0..25 | H 0..359 | L tube r g b | "
-                     "F tube r g b seconds | C 0..2 | W 0..2 | P 0..17 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
+                     "F tube r g b seconds | C 0..2 | W 0..2 | P 0..18 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
     }
     line = "";
     return;  // one command per loop pass, so pasted lines can't add up past the watchdog
@@ -1646,7 +1650,7 @@ void setup() {
 
   enableLoopWDT();  // 5 s; the longest legitimate block is setTime (~1.3 s); a stuck bus costs one 1 s stall (busFree)
   Serial.println("IV-3A clock ready. Commands: T hh:mm:ss | B 1..9 | V volts | N from to | G 0..25 | H 0..359 | L tube r g b | "
-                 "F tube r g b seconds | C 0..2 | W 0..2 | P 0..17 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
+                 "F tube r g b seconds | C 0..2 | W 0..2 | P 0..18 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
 }
 
 void loop() {
@@ -1790,6 +1794,9 @@ void loop() {
           break;
         case Page::Xmas:
           if (!christmasShow(now)) open(Page(face), false);
+          break;
+        case Page::Carol:
+          if (!carolShow(now)) open(Page(face), false);
           break;
         default: showClock(now);  // LightShow
       }

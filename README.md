@@ -148,7 +148,7 @@ A short press on SET steps through the pages; UP / DOWN act on the page that is 
 | `H 141` | hue of the lights, 0–359 | 2° a step |
 | `24 H` | 12- or 24-hour display (12-hour: no leading zero, the last decimal point is PM) | switch |
 | `dSt AUtO` | summer time: by the zone's rule, off, on | switch |
-| effects | light show, sparkle, fireworks, wave, rain, snake, slots, the grand show, the Christmas show | |
+| effects | light show, sparkle, fireworks, wave, rain, snake, slots, the grand show, the Christmas show, A Christmas Carol | |
 
 The first three are the faces: the one in use is saved and comes back at power-on and after a setting page has been
 left alone for 30 s. Settings are saved 2 s after the last change.
@@ -174,6 +174,18 @@ a tree with baubles and a star, fireworks, then the time. In between, the time a
 lights with a gold twinkle and snow in the decimal points, and every five minutes one of the scenes plays for a few
 seconds. The countdown face plays the scenes in a loop, then aims at the next year. `J 1` makes the clock behave as
 if it were Christmas until the next power-on (with a scene every minute), `P 17` plays the show once.
+
+**A Christmas Carol** (the last page on SET, or `P 18`; 2 min 21 s) tells Dickens's story the way a magic lantern
+would: pictures made of segments and light, with a few words between them like the title cards of a silent film. A
+match is struck and lights the two candles at the ends; `SCrOOGE` counts his piles of coins in the cold and answers
+the carollers' red and green with `bAH`; Marley drags his chain in under blue candles (`3 GHOStS`, `At OnE`). The
+clock then plays the clock: it shows 00-59-58, 00-59-59, 01-00-00 and strikes. One stroke brings the `PASt` (a dance,
+`bELLE`, `HE CHOSE` `GOLd`, her name going out letter by letter), two the `PrESEnt` (holly, the fire, the eight
+Cratchits as eight upright strokes, Tiny Tim a decimal point over one gold light), three, each fainter, the `FUtUrE`,
+where the spirit is the darkness itself coming in from the right, Tim's place is empty, and a name is cut into a
+stone. `tOO LAtE` gutters out; after the longest dark of the show comes `nOt` `tOO LAtE` at the first full brightness
+of the evening, bells, `HA HA HA`, the small light back in its place, `GOd` `bLESS US` `EVErYOnE`, and the time. The
+scenes and what each motif stands for are in `firmware/src/carol.h`.
 
 At power-on a 30-second ceremony runs: an ember beats under the middle tubes, three attempts to catch (the third
 holds), the glow spreads outwards, a spin-up that accelerates into racing digits, black, then the time in a flash of
