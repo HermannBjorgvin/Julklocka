@@ -148,7 +148,7 @@ A short press on SET steps through the pages; UP / DOWN act on the page that is 
 | `H 141` | hue of the lights, 0–359 | 2° a step |
 | `24 H` | 12- or 24-hour display (12-hour: no leading zero, the last decimal point is PM) | switch |
 | `dSt AUtO` | summer time: by the zone's rule, off, on | switch |
-| effects | light show, sparkle, fireworks, wave, rain, snake, slots, the grand show, the Christmas show, A Christmas Carol | |
+| effects | light show, sparkle, fireworks, wave, rain, snake, slots, the grand show, the Christmas show, A Christmas Carol, The Little Match Girl | in the shows: skip 10 s forwards / back |
 
 The first three are the faces: the one in use is saved and comes back at power-on and after a setting page has been
 left alone for 30 s. Settings are saved 2 s after the last change.
@@ -175,7 +175,7 @@ lights with a gold twinkle and snow in the decimal points, and every five minute
 seconds. The countdown face plays the scenes in a loop, then aims at the next year. `J 1` makes the clock behave as
 if it were Christmas until the next power-on (with a scene every minute), `P 17` plays the show once.
 
-**A Christmas Carol** (the last page on SET, or `P 18`; four minutes) tells Dickens's story the way a magic lantern
+**A Christmas Carol** (the page that opens with `CHr.CArOL`, or `P 18`; four minutes) tells Dickens's story the way a magic lantern
 would. A narrator's sentences pass through the tubes ("Old Scrooge sits alone", "counting his gold", "That night a
 chain on the stair", "I forged this chain in life", "Three ghosts shall call" ...); between them stand pictures made
 of segments and light, and what is said aloud stands still as a title card (`bAH`, `HE CHOSE` `GOLd`, `bLESS US`).
@@ -188,6 +188,23 @@ empty, a name cut into a stone, `tOO LAtE` guttering out. After the longest dark
 `nOt` `tOO LAtE` at the first full brightness of the evening, bells, `HA HA HA`, "A huge bird for Bob", the small
 light back in its place, "and Tiny Tim did not die", `GOd` `bLESS US` `EVErYOnE`, and the time. The sentences avoid
 K, V, W and X. The scenes and what each motif stands for are in `firmware/src/carol.h`.
+
+**The Little Match Girl** (the last page on SET, which opens with `MAtCH.GrL`, or `P 19`; ten minutes) is Andersen's
+tale told the same way, nearly all of it, in sixty sentences. The street is dim and frost-blue, with snow falling
+through the segments; she is a small upright stroke who walks in from the left, loses her slippers to two coaches,
+is passed by people who do not stop, and sits in the one unlit place between houses whose windows glow. Each match
+is struck with Andersen's own `rItSCH` and a white flare under the two middle tubes, and whatever is on the tubes
+while it burns is seen by its light: bright in the middle, dim towards the ends, flickering, drawing in as the match
+burns down. In that light come the iron hearth, the roast goose (a 2, which hops off its dish and comes to her), the
+Christmas tree; its candles rise up through the tubes the way the snow fell and stay at the top as stars, and one
+falls across the whole display. The fourth match shows her grandmother, a tall stroke beside the small one; she
+lights the whole bundle, the lights turn white and the tubes reach full brightness for the only time, and the two
+strokes rise out of the top of the display. A grey morning, people standing round, and last, what no one saw. The
+sentences use no K, V, W, X or Z, so the grandmother is Granny and nothing is "warm" or "dark". See
+`firmware/src/match.h`.
+
+In all four shows (the grand show, the Christmas show and the two stories) UP and DOWN skip ten seconds forwards and
+back; holding one keeps going.
 
 At power-on a 30-second ceremony runs: an ember beats under the middle tubes, three attempts to catch (the third
 holds), the glow spreads outwards, a spin-up that accelerates into racing digits, black, then the time in a flash of

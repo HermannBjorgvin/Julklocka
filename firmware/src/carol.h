@@ -347,12 +347,13 @@ void blaze(int t, int, bool) {
 }
 // The fire in the grate: a bed of embers along the bottom, and up each side of every tube a tongue of flame that
 // rises, stands, tears off at the top and is gone, each in its own time; highest in the middle. flames = false: only
-// its light.
-void hearth(int level, bool flames = true) {
+// its light. share: how much of it each tube gets (0..1), for a fire seen by another light.
+void hearth(int level, bool flames = true, float (*share)(int) = nullptr) {
   static const uint8_t TALL[DIGITS] = {1, 2, 3, 4, 4, 3, 2, 1};
   for (int i = 0; i < DIGITS; ++i) {
     float fl = flutter(i + 100, 110);
-    led(i, dimmed(blend(0xFF3000, 0xFFA020, int(255 * fl)), (70 + int(130 * fl)) * (40 + 15 * TALL[i]) / 100 * level / 255));
+    int lv = share ? int(level * share(i)) : level;
+    led(i, dimmed(blend(0xFF3000, 0xFFA020, int(255 * fl)), (70 + int(130 * fl)) * (40 + 15 * TALL[i]) / 100 * lv / 255));
     if (!flames) continue;
     uint8_t sg = 0x08;
     for (int side = 0; side < 2; ++side) {
@@ -363,7 +364,7 @@ void hearth(int level, bool flames = true) {
       if (age >= 1 && age <= 3 && top >= 2) sg |= up;
       if (age == 4 && top >= 3) sg |= 0x01;  // the spark it leaves
     }
-    seg(i, sg, (100 + int(105 * fl)) * level / 255);
+    seg(i, sg, (100 + int(105 * fl)) * lv / 255);
   }
 }
 // The Cratchits by the fire. They come in from both sides, the children first, Bob last; then Tiny Tim beside him:
@@ -506,9 +507,10 @@ void flames(int t, int level) {  // every light a candle flame, lit from the end
   for (int i = 0; i < DIGITS; ++i)
     led(i, dimmed(FLAME, int(constrain((t - fromEnd(i) * 240) * 255 / 400, 0, 255) * level / 255 * (0.6f + 0.4f * flutter(i)))));
 }
-// The time comes back under the eight flames. The next seconds beat in the tubes and the light, each more softly
-// than the last; the flames turn into the clock's own glow, and a little snow falls in the decimal points.
-void home(int t, int len, bool enter) {
+// The time comes back under the eight flames (or under a steady light). The next seconds beat in the tubes and the
+// light, each more softly than the last; the light turns into the clock's own glow, and a little snow falls in the
+// decimal points.
+void home(int t, int len, bool enter, uint32_t light = FLAME, bool flame = true) {
   static uint8_t lastS;
   static int tickAt, ticks;
   constexpr int T_IN = 1500, T_TURN = 2500, TURN = 4000;
@@ -523,8 +525,8 @@ void home(int t, int len, bool enter) {
   memset(bright, base + int((255 - base) * tick), sizeof bright);
   int own = 255 * ledN * ledN / (LED_CAP * LED_CAP);  // the saved glow, as a share of LED_CAP
   for (int i = 0; i < DIGITS; ++i) {
-    uint32_t flame = dimmed(FLAME, int(215 * (0.6f + 0.4f * flutter(i))));
-    uint32_t c = blend(flame, dimmed(glow[i], own), (t - T_TURN) * 255 / TURN);
+    uint32_t from = dimmed(light, flame ? int(215 * (0.6f + 0.4f * flutter(i))) : 170);
+    uint32_t c = blend(from, dimmed(glow[i], own), (t - T_TURN) * 255 / TURN);
     fxLed[i] = blend(c, 0xFFC060, int(110 * tick));
     bool pm = hours12 && i == DIGITS - 1;  // that point means PM
     if (t > 3000 && t < len - 700 && !pm && hash(millis() / 450, i + 40) % 6 == 0) f[i] |= SEG_DP;
@@ -619,8 +621,7 @@ const Scene SCENES[] = {
   {[](int t, int d, bool) { card(t, d, "GOd", 230); flames(100000, 200); }, 1500},
   {[](int t, int d, bool) { card(t, d, "bLESS US", 245); flames(100000, 210); }, 2000},
   {[](int t, int d, bool) { card(t, d, "EVErYOnE", 255, -1, 300, 600); flames(100000, 225); }, 2600},
-  {home, 8000},
+  {[](int t, int d, bool enter) { home(t, d, enter); }, 8000},
 };
-#undef SAY
 constexpr int N = sizeof SCENES / sizeof *SCENES;
 }  // namespace carol

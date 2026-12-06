@@ -28,7 +28,10 @@
 //     slots          the time; every ten seconds the digits spin and lock in from the left
 //     show           the grand show (92 s), once, then back to the face
 //     christmas      the Christmas show (43 s): snow, candles, "Merry Christmas", candy cane, the tree, fireworks, the time
-//     carol          A Christmas Carol (4 min): Dickens's story told in scrolling sentences, pictures and light; see carol.h
+//     carol          "CHr.CArOL", then A Christmas Carol (4 min): Dickens's story told in scrolling sentences, pictures
+//                    and light; see carol.h
+//     match girl     "MAtCH.GrL", then The Little Match Girl (10 min): Andersen's tale told the same way; see match.h
+//   In the four shows UP and DOWN skip ten seconds forwards and back (hold to keep going).
 // Christmas (Christmas Eve 18:00 to the end of the second day; in the USA zone Christmas Day): red and green lights
 //   and snow in the decimal points on the time and datetime faces, a Christmas scene every five minutes, the whole
 //   Christmas show on the hour in place of the strike, and the scenes in a loop on the countdown face.
@@ -60,7 +63,7 @@
 //   "X hh" lights the segments in hex byte hh (bit 0 = a ... bit 6 = g, bit 7 = decimal point) on all tubes for 5 s,
 //   "P n" jumps to page n (0 time, 1 datetime, 2 countdown, 3 tube brightness, 4 volts, 5 light brightness, 6 hue,
 //   7 hour format, 8 summer time, 9 light show, 10 sparkle, 11 fireworks, 12 wave, 13 rain, 14 snake, 15 slots,
-//   16 the grand show, 17 the Christmas show, 18 A Christmas Carol),
+//   16 the grand show, 17 the Christmas show, 18 A Christmas Carol, 19 The Little Match Girl),
 //   "J 1" makes the clock behave as if it were Christmas until the next power-on ("J 0" ends it).
 //
 // RGB LEDs: one SK6812-EC20 in each tube ring, chained right to left on IO20 (through a 5 V buffer), so the first
@@ -459,7 +462,7 @@ Mode mode = Mode::Run;
 // What the display and UP / DOWN do while the clock runs; a short press on SET goes to the next one. The first three
 // are the faces (the last one used is saved and comes back at power-on), then the settings, then the effects.
 enum class Page : uint8_t { Time, DateTime, Countdown, TubeBright, Volts, LedBright, LedHue, Hours, Dst,
-                            LightShow, Sparkle, Fireworks, Wave, Rain, Snake, Slots, Show, Xmas, Carol, Count };
+                            LightShow, Sparkle, Fireworks, Wave, Rain, Snake, Slots, Show, Xmas, Carol, Match, Count };
 Page page = Page::Time;
 uint8_t face = 0;        // the face to come back to: Time, DateTime or Countdown; saved
 uint32_t pageSince = 0;  // millis() when the page was opened (labels, the countdown's scroll)
@@ -1345,11 +1348,13 @@ const Scene XMAS[] = {{snow, 7000}, {candles, 4500}, {greeting, 5750}, {candy, 4
                       {finale, 8000}};
 constexpr int N_XMAS = sizeof XMAS / sizeof *XMAS, N_INTERLUDE = N_XMAS - 1;
 
-#include "carol.h"  // A Christmas Carol: carol::SCENES
+#include "carol.h"  // A Christmas Carol: carol::SCENES, and the storyteller's tools
+#include "match.h"  // The Little Match Girl: girl::SCENES
 
 // plays a list of scenes from its start; false once it is over
+int lastScene = -1;
 bool playScenes(uint32_t now, const Scene *sc, int n) {
-  static int last = -1;
+  int &last = lastScene;
   if (!t0) { t0 = now | 1; last = -1; }
   int t = int(now - t0), k = 0;
   while (k < n && t >= sc[k].dur) t -= sc[k++].dur;
@@ -1368,6 +1373,13 @@ bool playScenes(uint32_t now, const Scene *sc, int n) {
   memcpy(fxBright, bright, sizeof bright);
   setFrame(f);
   return true;
+}
+// moves the running show ms forwards (or back, to its beginning at most); the scene it lands in starts its own
+// bookkeeping afresh
+void skip(uint32_t now, int ms) {
+  if (!t0) return;
+  t0 = (now - max<int32_t>(int32_t(now - t0) + ms, 0)) | 1;
+  lastScene = -1;
 }
 // the ceremony or the grand show
 bool play(uint32_t now, bool grand) {
@@ -1390,6 +1402,7 @@ bool christmasShow(uint32_t now) { return acts::playScenes(now, acts::XMAS, acts
 bool christmasInterlude(uint32_t now, int k) { return acts::playScenes(now, &acts::XMAS[k % acts::N_INTERLUDE], 1); }
 void christmasLoop(uint32_t now) { acts::playScenes(now, acts::XMAS, acts::N_INTERLUDE); }  // starts again by itself
 bool carolShow(uint32_t now) { return acts::playScenes(now, acts::carol::SCENES, acts::carol::N); }
+bool matchShow(uint32_t now) { return acts::playScenes(now, acts::girl::SCENES, acts::girl::N); }
 // red and green lights and snow in the decimal points, over whatever the face shows
 void christmasDress(uint32_t now) {
   fxLedOn = true;
@@ -1583,7 +1596,7 @@ void handleSerial() {
                     dstMode == 0 ? "by rule" : dstMode == 1 ? "off" : "on", dstAt(stdNow) ? "on" : "off", hours12 ? 12 : 24, face);
     } else if (line.length()) {
       Serial.println("commands: T hh:mm:ss | B 1..9 | V volts | N from to | G 0..25 | H 0..359 | L tube r g b | "
-                     "F tube r g b seconds | C 0..2 | W 0..2 | P 0..18 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
+                     "F tube r g b seconds | C 0..2 | W 0..2 | P 0..19 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
     }
     line = "";
     return;  // one command per loop pass, so pasted lines can't add up past the watchdog
@@ -1650,7 +1663,7 @@ void setup() {
 
   enableLoopWDT();  // 5 s; the longest legitimate block is setTime (~1.3 s); a stuck bus costs one 1 s stall (busFree)
   Serial.println("IV-3A clock ready. Commands: T hh:mm:ss | B 1..9 | V volts | N from to | G 0..25 | H 0..359 | L tube r g b | "
-                 "F tube r g b seconds | C 0..2 | W 0..2 | P 0..18 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
+                 "F tube r g b seconds | C 0..2 | W 0..2 | P 0..19 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
 }
 
 void loop() {
@@ -1789,14 +1802,25 @@ void loop() {
         case Page::Rain: rain(now); break;
         case Page::Snake: snake(now); break;
         case Page::Slots: slots(now); break;
+        // the shows: UP / DOWN skip ten seconds forwards or back
         case Page::Show:
+          if (step) acts::skip(now, step * 10000);
           if (!acts::play(now, true)) open(Page(face), false);
           break;
         case Page::Xmas:
+          if (step) acts::skip(now, step * 10000);
           if (!christmasShow(now)) open(Page(face), false);
           break;
         case Page::Carol:
-          if (!carolShow(now)) open(Page(face), false);
+        case Page::Match:
+          if (now - pageSince < 1200) {  // the story's name, for a moment: "Chr.Carol", "Match.Grl"
+            textFrame(f, page == Page::Carol ? "CHrCArOL" : "MAtCHGrL");
+            f[page == Page::Carol ? 2 : 4] |= SEG_DP;
+            setFrame(f);
+            break;
+          }
+          if (step) acts::skip(now, step * 10000);
+          if (!(page == Page::Carol ? carolShow(now) : matchShow(now))) open(Page(face), false);
           break;
         default: showClock(now);  // LightShow
       }
