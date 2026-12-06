@@ -148,7 +148,7 @@ A short press on SET steps through the pages; UP / DOWN act on the page that is 
 | `H 141` | hue of the lights, 0–359 | 2° a step |
 | `24 H` | 12- or 24-hour display (12-hour: no leading zero, the last decimal point is PM) | switch |
 | `dSt AUtO` | summer time: by the zone's rule, off, on | switch |
-| effects | light show, sparkle, fireworks, wave, rain, snake, slots, the grand show, the Christmas show, A Christmas Carol, The Little Match Girl | in the shows: skip 10 s forwards / back |
+| effects | light show, sparkle, fireworks, wave, rain, snake, slots, the grand show, the Christmas show, A Christmas Carol, The Little Match Girl, The Grinch, The Nutcracker | in the shows: skip 10 s forwards / back |
 | `HEArtH` | a fire; the time glows in its embers as each minute turns | throw a log on / look at the embers |
 | `SnO.GLObE` | snow that settles in the shape of the time | shake it |
 | `CAndLES` | the Advent candles, and the time by their light | light one more / put one out |
@@ -235,7 +235,28 @@ drawn on seven segments are in [TUNING.md](TUNING.md). The tubes can rest at nig
 the default); during those hours the first button press only wakes the display for 30 s. Until the time has been set once (or after the coin
 cell is removed with USB unplugged) the display blinks.
 
-**The five Christmas pages** (the last five on SET, `P 20` to `P 24`) have no end; each stays until SET. They are
+**The Grinch** (the page that opens with `GrInCH`, or `P 20`; nine and a half minutes) retells Dr. Seuss's story of
+the Grinch who stole Christmas in the clock's own plain words, with none of the book's verse. The hill is the two
+tubes on the left, cold blue; the city is the six on the right, faint houses with a gold window under each. The
+Grinch is a tall stooped figure in a sour green light that turns red once he has cut his coat. His heart is a red
+point that beats twice, like a heart. Everything he steals goes up and out of the top of its tube, house after house,
+until the display is black; Cindy Lou is a very small light beside him. On the hilltop there is a long silence, and
+then the people come out one by one and their singing goes along them as light. The heart grows from a point to a
+small ring to a ring to a ring two tubes wide, and only then do the tubes reach full brightness. The load slips over
+the edge bar by bar and is hauled back; he rides down, every window he passes lights up, and it all comes down again
+the way it went. The story ends on the time, in the heart's light. No K, V, W, X or Z in any sentence.
+
+**The Nutcracker** (the page that opens with `nUt.CrACK`, or `P 21`; ten minutes) is the ballet: the party, the
+godfather's gift, twelve o'clock (the clock plays the clock, 23-59-57 to 00-00-00, and counts its strokes), the tree
+rising until it fills the display, red eyes in the dark, the battle of soldiers and rats with a cannon going off,
+Clara's shoe, the prince, the flurries waltzing in three, the Land of Sugar and its dances, and morning under the
+tree. The clock has no voice, so the music is played as light. The eight tubes are a keyboard, three keys to a tube
+on its bottom, middle and top bar; the note being played is bright with a light under it, and the notes still
+ringing are faint. The March, the Dance of the Sugar Plum Fairy and the Waltz of the Flowers are played note for
+note in their own time; the Spanish, Arabian, Chinese and Russian dances and the reed pipes are their rhythm, their
+register and a colour each. The music is in `firmware/src/nut.h` as lists of notes.
+
+**The five Christmas pages** (the last five on SET, `P 22` to `P 26`) have no end; each stays until SET. They are
 drawn in two brightnesses per tube: the firmware loads a tube a second time within its slot, so some of its segments
 go out early and are fainter than the rest (`ghost[]` in `main.cpp`, `faint()` in the shows). That gives a picture a
 near and a far.

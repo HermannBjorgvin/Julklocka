@@ -33,6 +33,9 @@
 //                    and light, ending on the seconds left until Christmas; see carol.h
 //     match girl     "MAtCH.GrL", then The Little Match Girl (10 min): Andersen's tale told the same way, ending on the
 //                    seconds left of the old year; see match.h
+//     grinch         "GrInCH", then The Grinch (9 min): the story of the Grinch who stole Christmas, retold; see
+//                    grinch.h
+//     nutcracker     "nUt.CrACK", then The Nutcracker (10 min): the ballet, its music played as light; see nut.h
 //     hearth         "HEArtH": a fire that burns down through every minute; as the minute turns the time glows in
 //                    its embers and a new log lands. UP throws a log on, DOWN looks at the embers
 //     snow globe     "SnO.GLObE": snow falls and settles in the shape of the time. UP / DOWN shake it
@@ -41,7 +44,7 @@
 //     frost          "FrOSt": the time behind a pane that frosts over and is thawed as each minute turns. UP / DOWN
 //                    thaw it
 //     sleigh         "SLEIGH": night over a street of eight houses, a sleigh, Christmas morning; 46 s, round and round
-//   In the four shows UP and DOWN skip ten seconds forwards and back (hold to keep going). The five Christmas pages
+//   In the six shows UP and DOWN skip ten seconds forwards and back (hold to keep going). The five Christmas pages
 //   (yule.h) have no end: they stay until SET.
 // Christmas (Christmas Eve 18:00 to the end of the second day; in the USA zone Christmas Day): red and green lights
 //   and snow in the decimal points on the time and datetime faces, a Christmas scene every five minutes, the whole
@@ -74,8 +77,8 @@
 //   "X hh" lights the segments in hex byte hh (bit 0 = a ... bit 6 = g, bit 7 = decimal point) on all tubes for 5 s,
 //   "P n" jumps to page n (0 time, 1 datetime, 2 countdown, 3 tube brightness, 4 volts, 5 light brightness, 6 hue,
 //   7 hour format, 8 summer time, 9 light show, 10 sparkle, 11 fireworks, 12 wave, 13 rain, 14 snake, 15 slots,
-//   16 the grand show, 17 the Christmas show, 18 A Christmas Carol, 19 The Little Match Girl, 20 the hearth,
-//   21 the snow globe, 22 the Advent candles, 23 the frosted pane, 24 the sleigh),
+//   16 the grand show, 17 the Christmas show, 18 A Christmas Carol, 19 The Little Match Girl, 20 The Grinch,
+//   21 The Nutcracker, 22 the hearth, 23 the snow globe, 24 the Advent candles, 25 the frosted pane, 26 the sleigh),
 //   "K 1" / "K -1" act as a press of UP / DOWN on the page that is showing,
 //   "J 1" makes the clock behave as if it were Christmas until the next power-on ("J 0" ends it).
 //
@@ -498,7 +501,7 @@ Mode mode = Mode::Run;
 // shows and the Christmas pages.
 enum class Page : uint8_t { Time, DateTime, Countdown, TubeBright, Volts, LedBright, LedHue, Hours, Dst,
                             LightShow, Sparkle, Fireworks, Wave, Rain, Snake, Slots, Show, Xmas, Carol, Match,
-                            Fireside, SnowGlobe, Advent, Pane, Sleigh, Count };
+                            Grinch, Nutcracker, Fireside, SnowGlobe, Advent, Pane, Sleigh, Count };
 Page page = Page::Time;
 uint8_t face = 0;        // the face to come back to: Time, DateTime or Countdown; saved
 uint32_t pageSince = 0;  // millis() when the page was opened (labels, the countdown's scroll)
@@ -1408,6 +1411,8 @@ constexpr int N_XMAS = sizeof XMAS / sizeof *XMAS, N_INTERLUDE = N_XMAS - 1;
 
 #include "carol.h"  // A Christmas Carol: carol::SCENES, and the storyteller's tools
 #include "match.h"  // The Little Match Girl: girl::SCENES
+#include "grinch.h" // The Grinch: grinch::SCENES
+#include "nut.h"    // The Nutcracker: nut::SCENES, and music played as light
 #include "yule.h"   // the fireside, the snow globe, the Advent candles, the frosted pane, the sleigh: yule::PAGES
 
 void wipe() {  // an empty picture to draw on
@@ -1481,6 +1486,8 @@ bool christmasInterlude(uint32_t now, int k) { return acts::playScenes(now, &act
 void christmasLoop(uint32_t now) { acts::playScenes(now, acts::XMAS, acts::N_INTERLUDE); }  // starts again by itself
 bool carolShow(uint32_t now) { return acts::playScenes(now, acts::carol::SCENES, acts::carol::N); }
 bool matchShow(uint32_t now) { return acts::playScenes(now, acts::girl::SCENES, acts::girl::N); }
+bool grinchShow(uint32_t now) { return acts::playScenes(now, acts::grinch::SCENES, acts::grinch::N); }
+bool nutShow(uint32_t now) { return acts::playScenes(now, acts::nut::SCENES, acts::nut::N); }
 // red and green lights and snow in the decimal points, over whatever the face shows
 void christmasDress(uint32_t now) {
   fxLedOn = true;
@@ -1682,7 +1689,7 @@ void handleSerial() {
                     dstMode == 0 ? "by rule" : dstMode == 1 ? "off" : "on", dstAt(stdNow) ? "on" : "off", hours12 ? 12 : 24, face);
     } else if (line.length()) {
       Serial.println("commands: T hh:mm:ss | B 1..9 | V volts | N from to | G 0..25 | H 0..359 | L tube r g b | "
-                     "F tube r g b seconds | C 0..2 | W 0..2 | P 0..24 | K 1/-1 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
+                     "F tube r g b seconds | C 0..2 | W 0..2 | P 0..26 | K 1/-1 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
     }
     line = "";
     return;  // one command per loop pass, so pasted lines can't add up past the watchdog
@@ -1749,7 +1756,7 @@ void setup() {
 
   enableLoopWDT();  // 5 s; the longest legitimate block is setTime (~1.3 s); a stuck bus costs one 1 s stall (busFree)
   Serial.println("IV-3A clock ready. Commands: T hh:mm:ss | B 1..9 | V volts | N from to | G 0..25 | H 0..359 | L tube r g b | "
-                 "F tube r g b seconds | C 0..2 | W 0..2 | P 0..24 | K 1/-1 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
+                 "F tube r g b seconds | C 0..2 | W 0..2 | P 0..26 | K 1/-1 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
 }
 
 void loop() {
@@ -1902,15 +1909,21 @@ void loop() {
           break;
         case Page::Carol:
         case Page::Match:
-          if (now - pageSince < 1200) {  // the story's name, for a moment: "Chr.Carol", "Match.Grl"
-            textFrame(f, page == Page::Carol ? "CHrCArOL" : "MAtCHGrL");
-            f[page == Page::Carol ? 2 : 4] |= SEG_DP;
+        case Page::Grinch:
+        case Page::Nutcracker: {  // the stories: their name for a moment ("Chr.Carol", "Match.Grl", "Grinch", "Nut.Crack")
+          static const struct { const char *name; int8_t point; bool (*show)(uint32_t); } STORY[] = {
+            {"CHrCArOL", 2, carolShow}, {"MAtCHGrL", 4, matchShow}, {"GrInCH", -1, grinchShow}, {"nUtCrACK", 2, nutShow}};
+          const auto &story = STORY[int(page) - int(Page::Carol)];
+          if (now - pageSince < 1200) {
+            textFrame(f, story.name);
+            if (story.point >= 0) f[story.point] |= SEG_DP;
             setFrame(f);
             break;
           }
           if (step) acts::skip(now, step * 10000);
-          if (!(page == Page::Carol ? carolShow(now) : matchShow(now))) open(Page(face), false);
+          if (!story.show(now)) open(Page(face), false);
           break;
+        }
         case Page::Fireside:
         case Page::SnowGlobe:
         case Page::Advent:

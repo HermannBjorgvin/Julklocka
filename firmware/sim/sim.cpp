@@ -2,7 +2,7 @@
 // hand. Prints what the tubes and the lights would show: one line per step, tab separated:
 //   ms   8 x segments (hex)   8 x tube brightness share (hex)   8 x light (hex RRGGBB, FF = the lights' cap)
 //        8 x the fainter set of segments (hex)   8 x its brightness share (hex)
-// usage: sim [carol|match|christmas|grand|ceremony] [step ms, default 20]      (sheet.py turns the output into pictures)
+// usage: sim [carol|match|grinch|nut|christmas|grand|ceremony] [step ms, default 20]      (sheet.py turns the output into pictures)
 //        sim [fireside|snowglobe|advent|pane|sleigh] [step ms] [seconds] [start second] [day of December] [pokes]
 #include <Arduino.h>
 #include <Preferences.h>
@@ -63,6 +63,8 @@ int main(int argc, char **argv) {
   const acts::Scene *sc = acts::carol::SCENES;
   int n = acts::carol::N;
   if (which == "match") { sc = acts::girl::SCENES; n = acts::girl::N; }
+  if (which == "grinch") { sc = acts::grinch::SCENES; n = acts::grinch::N; }
+  if (which == "nut") { sc = acts::nut::SCENES; n = acts::nut::N; }
   if (which == "christmas") { sc = acts::XMAS; n = acts::N_XMAS; }
   if (which == "grand") { sc = acts::GRAND; n = sizeof acts::GRAND / sizeof *acts::GRAND; }
   if (which == "ceremony") { sc = acts::CEREMONY; n = sizeof acts::CEREMONY / sizeof *acts::CEREMONY; }
@@ -77,6 +79,9 @@ int main(int argc, char **argv) {
     printFrame(now - start);
   }
   int total = 0;
-  for (int k = 0; k < n; ++k) total += sc[k].dur;
+  for (int k = 0; k < n; ++k) {
+    if (getenv("SCENES")) fprintf(stderr, "%d %d %d\n", k, total, sc[k].dur);  // SCENES=1: where each scene begins
+    total += sc[k].dur;
+  }
   fprintf(stderr, "%s: %d scenes, %d.%d s\n", which.c_str(), n, total / 1000, total % 1000 / 100);
 }
