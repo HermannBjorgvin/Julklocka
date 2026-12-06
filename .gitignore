@@ -1,0 +1,22 @@
+# build output and caches
+firmware/.pio/
+.pio/
+__pycache__/
+*.pyc
+.vscode/
+
+# KiCad's local state and backups
+hardware/.history/
+*.kicad_prl
+*-backups/
+fp-info-cache
+*.lck
+
+# autorouter iterations (the final iv3-clock.dsn / .ses are kept)
+hardware/route/r*/
+hardware/route/v[A-Z]/
+hardware/route/fr.log
+
+# caches, and downloads that are not ours to redistribute
+manual/cad/cache*/
+tools/freerouting/*.jar

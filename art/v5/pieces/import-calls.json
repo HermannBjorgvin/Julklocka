@@ -1,0 +1,774 @@
+[
+[
+"load_toolset",
+{
+"name": [
+"pcb_board",
+"project"
+]
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-00.svg",
+"width_mm": 11.0034,
+"x": 93.4425,
+"y": 55.3529,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-01.svg",
+"width_mm": 1.2759,
+"x": 106.6125,
+"y": 69.3201,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-02.svg",
+"width_mm": 1.1309,
+"x": 105.1771,
+"y": 69.2838,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-03.svg",
+"width_mm": 0.8358,
+"x": 104.0076,
+"y": 69.6949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-04.svg",
+"width_mm": 0.3594,
+"x": 103.4695,
+"y": 69.7219,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-05.svg",
+"width_mm": 0.3594,
+"x": 103.4695,
+"y": 69.2838,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-06.svg",
+"width_mm": 1.0207,
+"x": 102.1694,
+"y": 69.6949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-07.svg",
+"width_mm": 0.9095,
+"x": 101.1356,
+"y": 69.4024,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-08.svg",
+"width_mm": 1.8105,
+"x": 99.1074,
+"y": 69.6949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-09.svg",
+"width_mm": 1.1383,
+"x": 97.718,
+"y": 69.6949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-10.svg",
+"width_mm": 1.0207,
+"x": 96.4292,
+"y": 69.6949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-11.svg",
+"width_mm": 1.0901,
+"x": 94.3627,
+"y": 69.3201,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-12.svg",
+"width_mm": 1.2348,
+"x": 92.8508,
+"y": 69.3201,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-13.svg",
+"width_mm": 1.0901,
+"x": 91.4997,
+"y": 69.3201,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-14.svg",
+"width_mm": 1.1933,
+"x": 90.0,
+"y": 69.322,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-15.svg",
+"width_mm": 1.0435,
+"x": 106.7151,
+"y": 73.2471,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-16.svg",
+"width_mm": 0.8358,
+"x": 105.6648,
+"y": 73.5949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-17.svg",
+"width_mm": 1.2367,
+"x": 104.3339,
+"y": 73.5949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-18.svg",
+"width_mm": 1.8105,
+"x": 102.2643,
+"y": 73.5949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-19.svg",
+"width_mm": 0.3626,
+"x": 101.5088,
+"y": 73.6219,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-20.svg",
+"width_mm": 0.3626,
+"x": 101.5088,
+"y": 74.3584,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-21.svg",
+"width_mm": 1.3441,
+"x": 99.0296,
+"y": 73.2471,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-22.svg",
+"width_mm": 1.2075,
+"x": 97.545,
+"y": 73.5949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-23.svg",
+"width_mm": 0.8358,
+"x": 96.4366,
+"y": 73.5949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-24.svg",
+"width_mm": 1.8105,
+"x": 94.4495,
+"y": 73.5949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-25.svg",
+"width_mm": 1.1383,
+"x": 93.0601,
+"y": 73.5949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-26.svg",
+"width_mm": 1.1309,
+"x": 91.5945,
+"y": 73.5949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/gift-27.svg",
+"width_mm": 1.1309,
+"x": 90.1299,
+"y": 73.5949,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-00.svg",
+"width_mm": 1.129,
+"x": 152.3789,
+"y": 71.75,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-01.svg",
+"width_mm": 0.966,
+"x": 151.2561,
+"y": 72.0283,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-02.svg",
+"width_mm": 0.8165,
+"x": 150.2747,
+"y": 72.0283,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-03.svg",
+"width_mm": 0.2875,
+"x": 149.7709,
+"y": 72.0499,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-04.svg",
+"width_mm": 0.2875,
+"x": 149.7709,
+"y": 71.6993,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-05.svg",
+"width_mm": 0.966,
+"x": 148.5925,
+"y": 72.0298,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-06.svg",
+"width_mm": 0.9048,
+"x": 147.4113,
+"y": 72.0283,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-07.svg",
+"width_mm": 0.966,
+"x": 146.246,
+"y": 72.0283,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-08.svg",
+"width_mm": 0.966,
+"x": 145.1262,
+"y": 71.6993,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-09.svg",
+"width_mm": 0.6993,
+"x": 143.6845,
+"y": 71.6993,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-10.svg",
+"width_mm": 0.9894,
+"x": 142.639,
+"y": 72.0283,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-11.svg",
+"width_mm": 0.6687,
+"x": 141.7613,
+"y": 72.0283,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-12.svg",
+"width_mm": 0.3094,
+"x": 140.723,
+"y": 71.75,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-13.svg",
+"width_mm": 1.2579,
+"x": 139.3055,
+"y": 71.75,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-14.svg",
+"width_mm": 0.5046,
+"x": 138.8235,
+"y": 72.3593,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-15.svg",
+"width_mm": 0.9042,
+"x": 137.72,
+"y": 71.7284,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-16.svg",
+"width_mm": 1.2579,
+"x": 136.3232,
+"y": 71.75,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-17.svg",
+"width_mm": 1.2579,
+"x": 134.4764,
+"y": 71.75,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-18.svg",
+"width_mm": 0.8348,
+"x": 133.4824,
+"y": 71.75,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-19.svg",
+"width_mm": 1.129,
+"x": 132.0638,
+"y": 71.75,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-20.svg",
+"width_mm": 0.7276,
+"x": 130.6555,
+"y": 71.7942,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-21.svg",
+"width_mm": 0.905,
+"x": 129.5843,
+"y": 72.0499,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-22.svg",
+"width_mm": 0.966,
+"x": 128.3419,
+"y": 71.6993,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-23.svg",
+"width_mm": 0.966,
+"x": 127.2314,
+"y": 72.0283,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-24.svg",
+"width_mm": 0.8165,
+"x": 126.25,
+"y": 72.0283,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-25.svg",
+"width_mm": 0.823,
+"x": 146.7683,
+"y": 73.95,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-26.svg",
+"width_mm": 0.8245,
+"x": 145.8285,
+"y": 74.1819,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-27.svg",
+"width_mm": 1.1715,
+"x": 144.5499,
+"y": 74.1999,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-28.svg",
+"width_mm": 0.805,
+"x": 143.6384,
+"y": 74.1819,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-29.svg",
+"width_mm": 0.5572,
+"x": 142.8994,
+"y": 74.1819,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-30.svg",
+"width_mm": 0.2417,
+"x": 142.5004,
+"y": 74.1999,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-31.svg",
+"width_mm": 0.2417,
+"x": 142.5004,
+"y": 74.6909,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-32.svg",
+"width_mm": 0.8618,
+"x": 140.8819,
+"y": 73.95,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-33.svg",
+"width_mm": 0.7891,
+"x": 139.8684,
+"y": 73.932,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-34.svg",
+"width_mm": 0.823,
+"x": 138.8191,
+"y": 73.95,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-35.svg",
+"width_mm": 0.4205,
+"x": 138.2278,
+"y": 74.4577,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-36.svg",
+"width_mm": 0.8506,
+"x": 137.2344,
+"y": 73.932,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-37.svg",
+"width_mm": 0.7527,
+"x": 135.8107,
+"y": 73.95,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-38.svg",
+"width_mm": 1.0482,
+"x": 134.6601,
+"y": 73.95,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-39.svg",
+"width_mm": 0.7053,
+"x": 133.3159,
+"y": 73.95,
+"layer": "B.SilkS"
+}
+],
+[
+"import_svg_logo",
+{
+"board": "/home/hermann/Documents/iv3-clock/hardware/iv3-clock.kicad_pcb",
+"svg": "/home/hermann/Documents/iv3-clock/art/v5/pieces/info-40.svg",
+"width_mm": 1.0482,
+"x": 132.1667,
+"y": 73.95,
+"layer": "B.SilkS"
+}
+],
+[
+"save_project",
+{}
+]
+]

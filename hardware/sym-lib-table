@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+
+  (lib (name "iv3-clock") (type "KiCad") (uri "${KIPRJMOD}/lib/iv3-clock.kicad_sym") (options "") (descr "")))
