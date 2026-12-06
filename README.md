@@ -233,25 +233,33 @@ cell is removed with USB unplugged) the display blinks.
 
 **The Grinch** (the page that opens with `GrInCH`, or `P 20`; nine and a half minutes) retells Dr. Seuss's story of
 the Grinch who stole Christmas in the clock's own plain words, with none of the book's verse. The hill is the two
-tubes on the left, cold blue; the city is the six on the right, faint houses with a gold window under each. The
-Grinch is a tall stooped figure in a sour green light that turns red once he has cut his coat. His heart is a red
-point that beats twice, like a heart. Everything he steals goes up and out of the top of its tube, house after house,
-until the display is black; Cindy Lou is a very small light beside him. On the hilltop there is a long silence, and
-then the people come out one by one and their singing goes along them as light. The heart grows from a point to a
-small ring to a ring to a ring two tubes wide, and only then do the tubes reach full brightness. The load slips over
-the edge bar by bar and is hauled back; he rides down, every window he passes lights up, and it all comes down again
-the way it went. The story ends on the time, in the heart's light. No K, V, W, X or Z in any sentence.
+tubes on the left, cold blue; the city is the six on the right, faint houses. The Grinch is a tall stooped figure in
+a sour green light that turns red once he has cut his coat, and in his own tube, in every picture of him, his heart
+is a faint point beating twice. While he robs, an ember glows under each house he has not come to and it is black
+behind him; everything goes up and out of the top of its tube, the tree last. Cindy Lou is a very small rose light,
+and as it goes out his heart beats once, aloud. On the hilltop he listens until the display is black. Then, with no
+word from the narrator, one of the people comes out, and one rose light; the song goes along them as light, climbs
+the hill, and when it reaches him his heart answers. Its light grows from his tube out over the city, and the tubes
+reach full brightness for the first time. He rides down blasting a toy horn; the tree comes back first, with the
+small light beside it; at the feast his dog and Cindy Lou sit next to him. "This year it has to stop" returns as "No
+one can stop it", over the seconds left until Christmas. No K, V, W, X or Z in any sentence.
 
-**The Nutcracker** (the page that opens with `nUt.CrACK`, or `P 21`; eleven minutes) is the ballet: the party, the
-godfather's gift, twelve o'clock (the clock plays the clock, 23-59-57 to 00-00-00, and counts its strokes), the tree
-rising until it fills the display, red eyes in the dark, the battle of soldiers and rats with a cannon going off,
-Clara's shoe, the prince, the flurries waltzing in three, the Land of Sugar and its dances, and morning under the
-tree. The clock has no voice, so the music is played as light. The eight tubes are a keyboard, three keys to a tube
-on its bottom, middle and top bar; the note being played is bright with a light under it, and the notes still
-ringing are faint. Notes are the level bars, which leaves the uprights for dancers: a rank of tin soldiers steps
-under the March, the Fairy is one small stroke standing on whichever key is sounding, and the flowers sway in three. The March, the Dance of the Sugar Plum Fairy and the Waltz of the Flowers are played note for
-note in their own time; the Spanish, Arabian, Chinese and Russian dances and the reed pipes are their rhythm, their
-register and a colour each. The music is in `firmware/src/nut.h` as lists of notes.
+**The Nutcracker** (the page that opens with `nUt.CrACK`, or `P 21`; ten minutes) is the ballet. Clara is an upright
+stroke in a rose light, the gift a small faint one in a red coat. At twelve the clock plays the clock (23-59-57 to
+00-00-00) and counts its strokes; the tree rises round the two of them, she becomes small, and the toy is as tall as
+she is. Red eyes in the dark, the battle with the March's fanfare over the soldiers and a cannon going off, her
+shoe; then, unannounced, the rose of her ribbon flares under him and his red turns to gold. The flurries waltz in
+three, and in the Land of Sugar each dance has a card (`COCOA`, `COFFEE`, `tEA`, `CAndY`, `PIPES`). From the pipes
+on, morning comes in under the right-hand tubes, one more with every number. The gold goes out of his coat; she
+wakes in the plainest light of the show with "a little painted soldier" in her lap, as the gift was first called,
+and one of her shoes is gone. It ends on the seconds left until the bell tolls twelve again.
+The clock has no voice, so the music is played as light. The eight tubes are a keyboard, three keys to a tube on
+its bottom, middle and top bar; the note being played is bright with a light under it, and the notes still ringing
+are faint. Notes are the level bars, which leaves the uprights for dancers: tin soldiers step under the March, the
+Fairy is one small stroke standing on whichever key is sounding, and the flowers sway in three. The March, the Dance
+of the Sugar Plum Fairy and the Waltz of the Flowers are played note for note in their own time (the tubes are at
+full brightness only once, when the strings come in); the other dances are their rhythm, their register and a
+colour each. The music is in `firmware/src/nut.h` as lists of notes.
 
 **The five Christmas pages** (the last five on SET, `P 22` to `P 26`) have no end; each stays until SET. They are
 drawn in two brightnesses per tube: the firmware loads a tube a second time within its slot, so some of its segments
