@@ -246,13 +246,14 @@ small ring to a ring to a ring two tubes wide, and only then do the tubes reach 
 the edge bar by bar and is hauled back; he rides down, every window he passes lights up, and it all comes down again
 the way it went. The story ends on the time, in the heart's light. No K, V, W, X or Z in any sentence.
 
-**The Nutcracker** (the page that opens with `nUt.CrACK`, or `P 21`; ten minutes) is the ballet: the party, the
+**The Nutcracker** (the page that opens with `nUt.CrACK`, or `P 21`; eleven minutes) is the ballet: the party, the
 godfather's gift, twelve o'clock (the clock plays the clock, 23-59-57 to 00-00-00, and counts its strokes), the tree
 rising until it fills the display, red eyes in the dark, the battle of soldiers and rats with a cannon going off,
 Clara's shoe, the prince, the flurries waltzing in three, the Land of Sugar and its dances, and morning under the
 tree. The clock has no voice, so the music is played as light. The eight tubes are a keyboard, three keys to a tube
 on its bottom, middle and top bar; the note being played is bright with a light under it, and the notes still
-ringing are faint. The March, the Dance of the Sugar Plum Fairy and the Waltz of the Flowers are played note for
+ringing are faint. Notes are the level bars, which leaves the uprights for dancers: a rank of tin soldiers steps
+under the March, the Fairy is one small stroke standing on whichever key is sounding, and the flowers sway in three. The March, the Dance of the Sugar Plum Fairy and the Waltz of the Flowers are played note for
 note in their own time; the Spanish, Arabian, Chinese and Russian dances and the reed pipes are their rhythm, their
 register and a colour each. The music is in `firmware/src/nut.h` as lists of notes.
 

@@ -1,5 +1,5 @@
 // The Nutcracker: the Christmas ballet (Hoffmann's tale, Tchaikovsky's music) told in sentences, pictures and, since
-// the clock has no voice, music played as light. Ten minutes. Included by main.cpp inside namespace acts, after
+// the clock has no voice, music played as light. Eleven minutes. Included by main.cpp inside namespace acts, after
 // grinch.h.
 //
 // The music. The eight tubes are a keyboard: a tune's lowest key is the bottom bar of the left tube, its highest the
@@ -8,6 +8,9 @@
 // their own time: the March, the Dance of the Sugar Plum Fairy (the celesta's first strain) and the Waltz of the
 // Flowers (the horns' theme, the clarinet's answer, the strings' tune). The other dances are their rhythm, their
 // register and a colour each: Spanish, Arabian, Chinese, Russian, the reed pipes, the flurries' waltz.
+// Notes are the level bars; the uprights are left for dancers. Under the March a rank of tin soldiers steps in time;
+// the Sugar Plum Fairy is one small bright stroke that stands on whichever key is sounding; under the Waltz the
+// flowers sway in three, and when the strings come in they are bright.
 //
 // What things are: Clara is a small upright stroke in a rose light, the Nutcracker a tall one with a hat in a red
 // light (gold once he is a prince), her godfather a wide dark shape in violet. Rats are faint, low, and have a red
@@ -33,9 +36,12 @@ template <int N> constexpr int ticks(const Note (&n)[N]) {
 // Plays n from its beginning, t ms in. tick: ms per tick. lo, hi: the keys at the two ends of the tubes. colour:
 // one for each voice. ring: how long a struck note rings, ms. held: notes sound for their whole length (wind and
 // strings) instead of dying away from the stroke (bells, plucked strings).
+int keyTube = -1, keyNote = 0;  // where the note being played is (-1: none yet), and which one it is
+uint8_t keyBar = 0;
 void keys(int t, const Note *n, int count, int tick, int lo, int hi, const uint32_t *colour, int ring, bool held,
           int peak = 235) {
   int at = 0, latest = -1;
+  keyTube = -1;
   for (int k = 0; k < count && at * tick <= t; at += n[k++].len)
     if (n[k].p != REST) latest = k;
   at = 0;
@@ -48,7 +54,7 @@ void keys(int t, const Note *n, int count, int tick, int lo, int hi, const uint3
     if (e < 0.04f) continue;
     int pos = constrain((n[k].p - lo) * 23 / max(hi - lo, 1), 0, 23), tube = pos / 3;
     uint8_t bar = pos % 3 == 0 ? BASE : pos % 3 == 1 ? SEG_G : TOP;
-    if (k == latest) seg(tube, bar, int(peak * (0.45f + 0.55f * e)));
+    if (k == latest) { seg(tube, bar, int(peak * (0.45f + 0.55f * e))); keyTube = tube; keyBar = bar; keyNote = k; }
     else faint(tube, bar, int(125 * e));
     led(tube, dimmed(colour[n[k].v], int(255 * e)));
   }
@@ -62,7 +68,11 @@ constexpr Note MARCH[] = {FANFARE, ANSWER_1, FANFARE, ANSWER_2, FANFARE, ANSWER_
 constexpr int MARCH_TICK = 33, MARCH_MS = ticks(MARCH) * MARCH_TICK + 700;
 const uint32_t MARCH_COLOURS[] = {BRASS, STRINGS};
 void march(int t, int, bool) {
-  for (int i = 0; i < DIGITS; ++i) led(i, hollyAt(i, 34));
+  int step = t / (12 * MARCH_TICK);  // a rank of tin soldiers, a step to the beat
+  for (int i = 0; i < DIGITS; ++i) {
+    led(i, hollyAt(i, 34));
+    faint(i, (i + step) & 1 ? UP_L | LOW_L : UP_R | LOW_R, 58);
+  }
   keys(t, MARCH, sizeof MARCH / sizeof *MARCH, MARCH_TICK, 51, 67, MARCH_COLOURS, 140, true);
 }
 
@@ -86,6 +96,8 @@ void sugarPlum(int t, int, bool) {
     if (at >= 0) { faint(at, BASE, 115); led(at, dimmed(0x2040FF, 150)); }
   }
   keys(t, PLUM, sizeof PLUM / sizeof *PLUM, PLUM_TICK, 59, 67, PLUM_COLOURS, 300, false);
+  if (keyTube >= 0)  // the Fairy: on the key that is sounding, on the other foot each time
+    seg(keyTube, keyBar == BASE ? (keyNote & 1 ? LOW_L : LOW_R) : (keyNote & 1 ? UP_L : UP_R), 0);
 }
 
 // The Waltz of the Flowers (3/4; here in G): the four horns' theme, the clarinet's answer, the theme again and the
@@ -110,6 +122,9 @@ void flowers(int t, int len, bool) {
   for (int i = 0; i < DIGITS; ++i) {  // one-two-three under it all, and once the strings sing, every light in flower
     uint32_t petal = away(i) & 1 ? 0xFF5090 : 0xFFB040;
     led(i, dimmed(petal, ((beat ? 16 : 34) * int(100 * e) / 100 + bloom * (60 + int(50 * flutter(i + 70, 500))) / 255) * out / 255));
+    uint8_t stem = (i + t / (12 * FLOWERS_TICK)) & 1 ? UP_L | LOW_R : UP_R | LOW_L;  // the flowers, swaying
+    if (bloom > 120) seg(i, stem, (150 + 105 * (bloom - 120) / 135) * out / 255);
+    else faint(i, stem, (46 + bloom / 3) * out / 255);
   }
   keys(t, FLOWERS, sizeof FLOWERS / sizeof *FLOWERS, FLOWERS_TICK, 50, 72, FLOWERS_COLOURS, 260, true,
        (bloom > 0 ? 255 : 215) * out / 255);
@@ -415,6 +430,7 @@ const Scene SCENES[] = {
   SAY("At the door stands a tall figure in a long cape", 130, candles(90), led(0, dimmed(VIOLET, mix(0, 130, t, d)))),
   {godfather, 2600},
   SAY("It is her godfather the old toy builder", 140, parlour(110), led(0, dimmed(VIOLET, 120))),
+  SAY("He has one eye and a head full of springs", 140, parlour(110), led(0, dimmed(VIOLET, 120))),
   SAY("He can build things that dance", 145, parlour(120)),
   SAY("He has brought a gift for Clara", 150, parlour(130), led(CLARA, dimmed(ROSY, 120))),
   SAY("a little painted soldier", 150, parlour(130), led(HE, dimmed(REDCOAT, 150))),
@@ -437,6 +453,7 @@ const Scene SCENES[] = {
   SAY("The tree begins to rise", 135, moonlit(), wash(FIR, mix(0, 50, t, d))),
   SAY("higher and higher", 150, wash(FIR, 60)),
   {treeGrows, 5600},
+  SAY("The toys in the cupboard stir", 125, moonlit(), glints(15)),
   SAY("or is it Clara getting little", 130, moonlit(), led(CLARA, dimmed(ROSY, 90))),
   SAY("She is no taller than the Nutcracker", 130, moonlit(), led(CLARA, dimmed(ROSY, 90)), led(HE, dimmed(REDCOAT, 110))),
   SAY("In the night a rustling", 105, moonlit(14)),
@@ -460,6 +477,7 @@ const Scene SCENES[] = {
   SAY("and the Nutcracker is a Nutcracker no longer", 160, moonlit(), led(HE, dimmed(blend(REDCOAT, X_GOLD, t * 255 / d), 190))),
   SAY("Before her stands a prince", 185, soft(X_GOLD, 110)),
   {prince, 4200},
+  SAY("Clara has ended the spell he says", 180, soft(X_GOLD, 120)),
   // the journey
   SAY("He leads her out into the night", 160, moonlit(40)),
   SAY("through a forest of firs glittering in frost", 160, wash(FROST, 50), glints(25)),
@@ -468,7 +486,9 @@ const Scene SCENES[] = {
   SAY("and on to the Land of Sugar", 175, sugar(mix(0, 130, t, d))),
   SAY("Its castle is spun candy", 180, sugar(140)),
   {castle, 3400},
+  SAY("Its fountains run orange and its paths are sugar", 180, sugar(140), glints(20)),
   SAY("The Sugar Plum Fairy greets the children", 185, sugar(120), led(3, dimmed(SILVER, 200)), led(4, dimmed(SILVER, 200))),
+  SAY("She seats the pair on a throne of sugar", 185, sugar(130)),
   SAY("For Clara's courage a feast of dances", 190, sugar(140)),
   SAY("Chocolate dances Spanish", 195, soft(0xFF2010, 110)),
   {chocolate, 5400},
