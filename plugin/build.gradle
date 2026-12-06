@@ -1,0 +1,71 @@
+plugins {
+	id 'java'
+}
+
+repositories {
+	mavenLocal()
+	maven {
+		url = 'https://repo.runelite.net'
+		content {
+			includeGroupByRegex("net\\.runelite.*")
+		}
+	}
+	mavenCentral()
+}
+
+def runeLiteVersion = 'latest.release'
+
+// 'latest.release' is looked up again at every start. Gradle would otherwise remember it for a day, and the day after
+// a game update the old client would start and not be let into the game.
+configurations.configureEach {
+	resolutionStrategy.cacheDynamicVersionsFor 0, 'seconds'
+}
+
+dependencies {
+	compileOnly group: 'net.runelite', name: 'client', version: runeLiteVersion
+
+	compileOnly 'org.projectlombok:lombok:1.18.30'
+	annotationProcessor 'org.projectlombok:lombok:1.18.30'
+
+	// USB serial port of the clock (native code inside: fine for a private plugin, not allowed on the Plugin Hub)
+	implementation 'com.fazecast:jSerialComm:2.11.0'
+
+	testImplementation 'junit:junit:4.12'
+	testImplementation group: 'net.runelite', name: 'client', version: runeLiteVersion
+	testImplementation group: 'net.runelite', name: 'jshell', version: runeLiteVersion
+}
+
+group = 'tubeclock'
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release.set(11)
+}
+
+// RuneLite with the plugin loaded:  ./gradlew run
+tasks.register('run', JavaExec) {
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'tubeclock.TubeClockPluginTest'
+
+	jvmArgs "-ea"
+	args "--developer-mode"
+	// ./gradlew run -Pcharacter="Name"   picks that character of a Jagex account straight away
+	if (project.hasProperty('character')) {
+		args '--character', project.property('character')
+	}
+}
+
+// The clock without the game:  ./gradlew simulate            a short training session
+//                              ./gradlew simulate --args="99 Woodcutting"
+//                              ./gradlew simulate --args="O E PET"     (any line of the protocol)
+// The side panel as a picture, without RuneLite:  ./gradlew panel --args="panel.png"   (add "off" for not connected)
+tasks.register('panel', JavaExec) {
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'tubeclock.PanelPreview'
+	jvmArgs "-Djava.awt.headless=true"
+}
+
+tasks.register('simulate', JavaExec) {
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'tubeclock.Simulator'
+}

@@ -12,6 +12,21 @@ What looked right on the first finished clock (2026-12-05), so nobody has to fin
   one digit lit, unlit segments must stay dark. If they glow, step the voltage down on the `U` page.
 - At power-on the digits take a little under a second to reach full brightness while the filaments warm up. Normal.
 
+- A 9 is an 8 without its lower left segment. Fireworks drew random sparks over the tubes that were flashing the
+  level, and every spark that landed on that one segment turned a 9 into a dim 8: "99" read "88". It looked like
+  ghosting in the tube and was the software. In a show about a number, sparks on a tube use only the segments of
+  that tube's digit (`acts::spark()`).
+
+## Dim lights and flicker
+
+The lights run at a few counts of the LED's 255, so a dim colour is often less than one count on some channel. That
+fraction is made by switching the last count on for one, two or three frames in four (`updateLeds()`). With a frame
+every 5 ms the pattern repeated 50 times a second and dim colours (a black cape's body, the faint part of an effect)
+visibly flickered. The frames now come as fast as the main loop turns, about 640 a second, so the pattern repeats
+about 160 times a second; `?` prints the measured rate. The LED's own PWM is inside the LED and cannot be changed.
+If a colour still flickers: take the `delay(1)` out of `loop()` (about 1000 frames a second), or keep that colour at
+whole counts.
+
 ## Tube life
 
 - Catalogue data for the IV-3A give a minimum operating life of 10,000 h (eandc.ru and rudatasheet.ru, citing
@@ -68,10 +83,12 @@ Identical shapes: U = V, H = X, S = 5, Z = 2, O = 0, I = l, g = 9, and small m =
 `glyph()` picks the better case by itself for g, l, e, a, R, N, Q, m and w, whatever the source text says, so a
 sentence written normally ("Hello Falador") comes out as `HELLO FALAdor`.
 
-**Choosing words.** The clock's own words (the names of its faces and pages) are picked from letters graded 7 and
-up. A word with K, M, V, W or X is replaced by one without where a natural one exists: the face labels were `tIME`
-and `dAtEtIME` and are `HOUrS` and `dAtE`. What stays as it is: names and greetings (`MErrY CHrIStMAS`), which
-cannot be reworded.
+**Choosing words.** The clock's own words (labels, alerts, tags) are picked from letters graded 7 and up:
+`HOUrS`, `dAtE`, `tO GO`, `tOtAL`, `EtA`, `SLAYEr`, `bAG FULL`, `HUSH`, `GrAtS`, `Only 10 left`. A word with K, M,
+V, W or X is replaced by one without where a natural one exists: `tIME` became `HOUrS`, `tASK` `SLAYEr`, `QUIEt`
+`HUSH`, `Gz` `GrAtS`, `XP WAStE` `0 PEr HOUr`, "more to go" "left", "complete" "done". What stays as it is: names
+(the skills, places, bosses, Christmas), lines quoted from the game, and `LEVEL`, which every seven-segment display
+spells `LEUEL` and everybody reads.
 
 - Case picks the shape, so mixed case is deliberate: c, h, n, o, r, u read better small; A, E, F, H, L, P, U as
   capitals.
@@ -82,3 +99,7 @@ cannot be reworded.
 - A sentence reads better than a lone word with a weak letter in it: the eye gets a run-up.
 - `R` on the serial port prints the eight bytes on the tubes, which is how texts are checked without watching the
   clock.
+- A 9 is an 8 without its lower left segment. Fireworks drew random sparks over the tubes that were flashing the
+  level, and every spark that landed on that one segment turned a 9 into a dim 8: "99" read "88". It looked like
+  ghosting in the tube and was the software. In a show about a number, sparks on a tube use only the segments of
+  that tube's digit (`acts::spark()`).

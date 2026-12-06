@@ -56,9 +56,11 @@ class String {
   void trim() {}
   const char *c_str() const { return s.c_str(); }
   bool operator==(const char *o) const { return s == o; }
+  bool startsWith(const char *o) const { return s.rfind(o, 0) == 0; }
 };
 struct SerialStub {
   void begin(int) {}
+  void setRxBufferSize(int) {}
   int available() { return 0; }
   int read() { return -1; }
   void printf(const char *, ...) {}

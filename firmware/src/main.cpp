@@ -81,6 +81,8 @@
 //   "K 1" / "K -1" act as a press of UP / DOWN on the page that is showing,
 //   "J 1" makes the clock behave as if it were Christmas until the next power-on ("J 0" ends it).
 //
+// Old School RuneScape: lines starting with "O " come from the RuneLite plugin; see osrs.h.
+//
 // RGB LEDs: one SK6812-EC20 in each tube ring, chained right to left on IO20 (through a 5 V buffer), so the first
 // light on the line sits under the right-hand tube. In set mode the lights under the field being set blink blue.
 
@@ -119,10 +121,14 @@ static volatile uint8_t frame[DIGITS];
 static volatile uint8_t ghost[DIGITS], ghostQ[DIGITS];
 // lit time of each tube's slot in half ticks (0..20); an odd half alternates between 0 and 1 tick from frame to frame
 static volatile uint8_t onQ[DIGITS] = {20, 20, 20, 20, 20, 20, 20, 20};
+// lit time of each tube's decimal point, in the same half ticks: it can go out before the tube's other segments do,
+// which makes a point dimmer than the digit it sits beside
+static volatile uint8_t dotQ[DIGITS] = {20, 20, 20, 20, 20, 20, 20, 20};
 static volatile bool tubesOn = true;  // false: everything blanked (night-off window)
 uint8_t level = 9;
 uint8_t fxBright[DIGITS] = {255, 255, 255, 255, 255, 255, 255, 255};  // an effect's share of the level, per tube
 uint8_t fxFaint[DIGITS], fxFaintBright[DIGITS];  // an effect's second set of segments, and its share of the level
+uint8_t fxDot[DIGITS] = {255, 255, 255, 255, 255, 255, 255, 255};     // the decimal point's share of its tube's brightness
 static hw_timer_t *timer = nullptr;
 
 static inline void IRAM_ATTR pinHi(int p) { REG_WRITE(GPIO_OUT_W1TS_REG, 1u << p); }
@@ -161,8 +167,13 @@ static void IRAM_ATTR onTick() {
   // the longer-lit set alone (rest), and at the longer one (lim) it is blanked. Without a second set this is what it
   // always was: cut = 0, lim = la.
   if (t == 0) {
-    uint8_t odd = (fr + d) & 1, a = frame[d], b = ghost[d];
-    uint8_t la = a ? (onQ[d] + odd) >> 1 : 0, lb = b ? (ghostQ[d] + odd) >> 1 : 0;
+    uint8_t odd = (fr + d) & 1, a = frame[d], b = ghost[d], bq = ghostQ[d];
+    if ((a & SEG_DP) && !b && dotQ[d] < onQ[d]) {  // a dimmer decimal point is a second set of one
+      a &= 0x7F;
+      b = SEG_DP;
+      bq = dotQ[d];
+    }
+    uint8_t la = a ? (onQ[d] + odd) >> 1 : 0, lb = b ? (bq + odd) >> 1 : 0;
     if (!la) a = 0;
     if (!lb) b = 0;
     if (la >= lb && !(b & ~a)) lb = 0;       // the second set adds nothing
@@ -630,6 +641,7 @@ void applyBrightness() {
     onQ[d] = (LEVEL_TICKS[level] * 2 * fxBright[d] + 127) / 255;
     ghostQ[d] = (LEVEL_TICKS[level] * 2 * fxFaintBright[d] + 127) / 255;
     ghost[d] = fxFaint[d];
+    dotQ[d] = (onQ[d] * fxDot[d] + 127) / 255;
   }
 }
 void setBrightness(int l) {
@@ -676,11 +688,18 @@ uint8_t glyph(char c) {
   return c >= 32 && uint8_t(c) < 128 ? SEG7_ASCII[c - 32] : 0;
 }
 void setFrame(const uint8_t *f) { for (int k = 0; k < DIGITS; ++k) frame[k] = f[k]; }
-// text centred on the tubes (up to eight characters)
+// text centred on the tubes (up to eight characters). A full stop after a character lights that tube's decimal
+// point instead of taking a tube of its own: "1.43" is three tubes.
 void textFrame(uint8_t *f, const char *t) {
-  int n = strlen(t), at = max(0, (DIGITS - n) / 2);
+  uint8_t g[DIGITS];
+  int n = 0;
+  for (; *t && n <= DIGITS; ++t) {
+    if (*t == '.' && n > 0 && !(g[n - 1] & SEG_DP)) { g[n - 1] |= SEG_DP; continue; }
+    if (n == DIGITS) break;
+    g[n++] = glyph(*t);
+  }
   memset(f, 0, DIGITS);
-  for (int k = 0; k < n && at + k < DIGITS; ++k) f[at + k] = glyph(t[k]);
+  memcpy(f + (DIGITS - n) / 2, g, n);
 }
 // A text longer than the tubes. Its beginning stands still first, long enough for the eyes to find it and start
 // reading; then it moves one tube per step until its end is on the tubes, which stands still again. ms = time since
@@ -990,6 +1009,16 @@ uint8_t f[DIGITS], bright[DIGITS];
 uint8_t faintSeg[DIGITS], faintB[DIGITS];  // a second, fainter set of segments in each tube, with a brightness of its own
 
 float pulse(int x, float tau = 130.0f) { return x < 0 ? 0.0f : expf(-x / tau); }
+// A tube flashed "full". Normally every segment (an 8); while a show is about a number (stamp: a level, 1..99) the
+// tubes flash that number instead, tens on the even tubes and ones on the odd ones: 99999999, 51515151.
+int stamp = -1;
+uint8_t full(int i) {
+  if (stamp < 0) return 0x7F;
+  return (i & 1) ? FONT[stamp % 10] : stamp >= 10 ? FONT[stamp / 10 % 10] : 0;
+}
+// Sparks on a tube (random segments) may only use the segments of that tube's digit while a number is stamped. A 9
+// is an 8 without its lower left segment: one stray spark there, even a dim one, and 99 reads 88.
+uint8_t spark(int i, uint8_t segments) { return segments & full(i); }
 uint32_t hash(uint32_t a, uint32_t b) {
   uint32_t h = (a + 1) * 2654435761u ^ (b + 7) * 40503u;
   h ^= h >> 13; h *= 0x5bd1e995u;
@@ -1156,7 +1185,7 @@ void rave(int t, int, bool) {
   if (b < 4) {
     for (int i = 0; i < DIGITS; ++i) {
       bool on = (i + b) & 1;
-      if (on) seg(i, 0x7F, pb);
+      if (on) seg(i, full(i), pb);
       led(i, dimmed(on ? 0xFF00C0 : 0x00C0FF, on ? 90 + int(165 * e) : 60));
     }
   } else if (b < 8) {
@@ -1171,16 +1200,16 @@ void rave(int t, int, bool) {
     float pos = (ph < 1 ? ph : 2 - ph) * 7;
     for (int i = 0; i < DIGITS; ++i) {
       int v = 255 - int(fabsf(i - pos) * 120);
-      if (v > 0) { seg(i, 0x7F, v); led(i, dimmed(0xFF0010, v)); }
+      if (v > 0) { seg(i, full(i), v); led(i, dimmed(0xFF0010, v)); }
     }
   } else if (b < 16) {
     int sub = BEAT / (2 << (b - 12));
-    if (x % sub < sub / 2) for (int i = 0; i < DIGITS; ++i) { seg(i, 0xFF, 255); led(i, 0xFFFFFF); }
+    if (x % sub < sub / 2) for (int i = 0; i < DIGITS; ++i) { seg(i, full(i) | (stamp < 0 ? SEG_DP : 0), 255); led(i, 0xFFFFFF); }
   } else {
     if (t - 16 * BEAT < 350) return;  // black before the drop
     int hb = t / (BEAT / 2);
     for (int i = 0; i < DIGITS; ++i) {
-      seg(i, FONT[hash(hb, i) % 10], 140 + int(115 * e));
+      seg(i, stamp < 0 ? FONT[hash(hb, i) % 10] : (hash(hb, i) & 1) ? full(i) : 0, 140 + int(115 * e));  // digits changing; a stamped number blinks
       led(i, x < 50 ? 0xFFFFFF : dimmed(hueColour((b * 67 + i * 45) % 360), 120 + int(135 * e)));
     }
   }
@@ -1212,7 +1241,9 @@ void fireworks(int t, int dur, bool enter) {
     int age = t - c.t0, dist = abs(c.centre - c.from), climb = dist ? 70 * dist + 70 : 0;
     if (age < climb) {
       int pos = constrain(c.from + (c.centre > c.from ? 1 : -1) * (age / 70), 0, DIGITS - 1);
-      seg(pos, 0x08, 110);
+      // In a show about a level the rocket is only its light: a lone dim segment on a tube reads as a faint 8
+      // (the unlit segments of a lit tube are never quite dark), and 8s have no place next to the level.
+      if (stamp < 0) seg(pos, 0x08, 110);
       led(pos, dimmed(0xFFB060, 90));
       continue;
     }
@@ -1224,21 +1255,21 @@ void fireworks(int t, int dur, bool enter) {
       alive = true;
       inten = inten * inten / 255;
       uint8_t a = tw[(i + k) % DIGITS], o = tw2[(i + 2 * k + 1) % DIGITS];
-      seg(i, local < 130 ? 0x7F : local < 500 ? (a | o) & 0x7F : a & o & 0x7F, max(inten, 30));
+      seg(i, local < (stamp < 0 ? 130 : 260) ? full(i) : spark(i, local < 500 ? a | o : a & o), max(inten, 30));
       led(i, (d == 0 && local < 60) ? 0xFFFFFF : dimmed(hueColour((c.hue + d * 12) % 360), inten));
     }
     if (!alive && age > 200) c.live = false;
   }
   if (p >= 72 && t < dur - FINAL) {
     for (int i = 0; i < DIGITS; ++i)
-      if (lit[i]) { seg(i, tw2[i] & tw[i] & 0x7F, 210); led(i, dimmed(0xFFD080, 120)); }
+      if (lit[i]) { seg(i, spark(i, tw2[i] & tw[i]), 210); led(i, dimmed(0xFFD080, 120)); }
   }
   if (t >= dur - FINAL) {
     int a = t - (dur - FINAL);
     for (int i = 0; i < DIGITS; ++i) {
       int local = a - int(fabsf(i - 3.5f) * 40), inten = 255 - local * 255 / (FINAL - 150);
       if (local < 0 || inten <= 0) continue;
-      seg(i, local < 160 ? 0xFF : local < 700 ? (tw[i] | tw2[i]) & 0x7F : tw[i] & 0x7F, max(inten, 40));
+      seg(i, local < (stamp < 0 ? 160 : 450) ? full(i) | (stamp < 0 ? SEG_DP : 0) : spark(i, local < 700 ? tw[i] | tw2[i] : tw[i]), max(inten, 40));
       led(i, local < 160 ? 0xFFFFFF : dimmed(0xFFC040, inten));
     }
   }
@@ -1546,6 +1577,8 @@ void begin() {
 
 // Settings are saved 2 s after the last change, not on every key repeat (each NVS write stalls flash access), and
 // only the ones that differ from what is stored.
+#include "osrs.h"  // Old School RuneScape: XP tracker, level-up shows, idle alert (lines from the RuneLite plugin)
+
 void saveIfDue(uint32_t now) {
   if (!saveAt || int32_t(now - saveAt) < 0) return;
   saveAt = 0;
@@ -1563,13 +1596,20 @@ void saveIfDue(uint32_t now) {
 
 void handleSerial() {
   static String line;
+  int gameLines = 0;
   while (Serial.available()) {
     char c = Serial.read();
     if (c != '\n' && c != '\r') {
-      if (line.length() < 64) line += c;  // longer lines are junk; drop the excess
+      if (line.length() < 96) line += c;  // longer lines are junk; drop the excess
       continue;
     }
     line.trim();
+    if (line.startsWith("O ")) {  // from the RuneLite plugin
+      if (!osrs::command(line.c_str())) Serial.println("osrs: ?");
+      line = "";
+      if (++gameLines >= 40) return;  // the rest on the next pass: the display comes first
+      continue;
+    }
     int h, m, s, b;
     if (sscanf(line.c_str(), "T %d:%d:%d", &h, &m, &s) == 3 && h >= 0 && h < 24 && m >= 0 && m < 60 && s >= 0 && s < 60) {
       DateTime n = locNow;  // the local time as displayed; the date stays
@@ -1653,6 +1693,8 @@ void handleSerial() {
       for (int k = 0; k < DIGITS; ++k) Serial.printf(" %02X", fxFaint[k]);
       Serial.print(" at");
       for (int k = 0; k < DIGITS; ++k) Serial.printf(" %02X", fxFaintBright[k]);
+      Serial.print(" | dots");    // each decimal point's share of its tube's brightness
+      for (int k = 0; k < DIGITS; ++k) Serial.printf(" %02X", fxDot[k]);
       Serial.println();
     } else if (unsigned hx; sscanf(line.c_str(), "X %x", &hx) == 1 && hx <= 0xFF) {
       rawSeg = hx;
@@ -1690,6 +1732,7 @@ void handleSerial() {
       }
       Serial.printf("zone %s | summer time %s, now %s | %d-hour | face %d\n", ZONE_NAME[zone],
                     dstMode == 0 ? "by rule" : dstMode == 1 ? "off" : "on", dstAt(stdNow) ? "on" : "off", hours12 ? 12 : 24, face);
+      osrs::status();
     } else if (line.length()) {
       Serial.println("commands: T hh:mm:ss | B 1..9 | V volts | N from to | G 0..25 | H 0..359 | L tube r g b | "
                      "F tube r g b seconds | C 0..2 | W 0..2 | P 0..26 | K 1/-1 | J 0/1 | X hex | R | D yyyy-mm-dd | Z 0..3 | A 0..2 | M 12/24 | ?");
@@ -1700,6 +1743,7 @@ void handleSerial() {
 }
 
 void setup() {
+  Serial.setRxBufferSize(4096);  // the RuneLite plugin sends every skill in one burst (up to 1.5 kB) at login
   Serial.begin(115200);
   // latch the levels before the pins become outputs (R17 holds BLANK high, R5 HV_EN, until then)
   for (int p : {pin::BLANK, pin::HV_EN, pin::FIL_EN}) digitalWrite(p, HIGH);
@@ -1730,6 +1774,7 @@ void setup() {
   else { prefs.putUChar("ledn", ledN); prefs.putUShort("hue", ledHue); prefs.putBytes("glow", glow, sizeof glow); }
   randomSeed(esp_random());
   buildPaths();
+  osrs::begin();
   leds::begin();
   uint32_t dark[DIGITS] = {};
   leds::show(dark);
@@ -1806,11 +1851,13 @@ void loop() {
   bool any = bSet.pressed || bUp.pressed || bDown.pressed;
   bool asleep = !tubesOn;  // at night the first press only wakes the tubes
   if (any) lastInput = now;
+  osrs::service(now, any);  // link time-out, stale news; a button also means somebody is here
 
   fxLedOn = false;  // an effect page sets these again below
   memset(fxBright, 255, sizeof fxBright);
   memset(fxFaint, 0, sizeof fxFaint);
   memset(fxFaintBright, 0, sizeof fxFaintBright);
+  memset(fxDot, 255, sizeof fxDot);
   switch (mode) {
     case Mode::Run: {
       // label: show the face's name for a moment (when the SET button brought us here, not on the way back by itself)
@@ -1842,6 +1889,8 @@ void loop() {
       bool setting = page >= Page::TubeBright && page <= Page::Spare;
       if (setting && !(lastInput && now - lastInput < 30000)) open(Page(face), false);
       uint8_t f[DIGITS];
+      // on a face the RuneLite plugin can take the display: the XP tracker while training, a show for a level-up
+      if (page <= Page::Countdown && osrs::run(now, bUp.pressed, bDown.released && !bDown.longFired, any, bDown.longPress)) break;
       switch (page) {
         case Page::Time:
         case Page::DateTime: {
@@ -1851,7 +1900,8 @@ void loop() {
             xmasPlay = 0; acts::t0 = 0;
             if (any) break;  // the press that ended it does nothing else
           }
-          if (step && timeValid) nudge += step;  // a second forwards or back at the next tick
+          // a second forwards or back at the next tick (not while the game is on: there UP / DOWN belong to the tracker)
+          if (step && timeValid && !osrs::linked(now)) nudge += step;
           static int lastMinute = -1;
           if (xmas && timeValid && ss == 0 && hh * 60 + mm != lastMinute && now - pageSince >= 1200) {
             lastMinute = hh * 60 + mm;
@@ -1945,6 +1995,7 @@ void loop() {
         }
         default: showClock(now);  // LightShow
       }
+      if (page <= Page::Countdown) { osrs::quietLights(now); osrs::overlay(now); }  // idle blink, warning, game tick
       break;
     }
     case Mode::Set: {
@@ -1983,7 +2034,7 @@ void loop() {
   }
   bool awake = lastInput && now - lastInput < 30000;  // a button press wakes the tubes for 30 s at night
   if (!awake) lastInput = 0;  // so it can't come back into the window when millis() wraps after 49.7 days
-  applyPower(!(timeValid && mode == Mode::Run && isNight(hh)) || awake);
+  applyPower(!(timeValid && mode == Mode::Run && isNight(hh)) || awake || osrs::awake(now));
   if (rawUntil) {
     if (int32_t(rawUntil - now) > 0) { for (int k = 0; k < DIGITS; ++k) frame[k] = rawSeg; memset(fxBright, 255, sizeof fxBright); memset(fxFaint, 0, sizeof fxFaint); }
     else rawUntil = 0;
