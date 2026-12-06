@@ -245,13 +245,16 @@ reach full brightness for the first time. He rides down blasting a toy horn; the
 small light behind him and his heart beating aloud again; at the feast his dog and Cindy Lou sit next to him. "This year it has to stop" returns as "No
 one can stop it", over the seconds left until Christmas. No K, V, W, X or Z in any sentence.
 
-**The Nutcracker** (the page that opens with `nUt.CrACK`, or `P 21`; ten minutes) is the ballet. Clara is an upright
-stroke in a rose light, the gift a small faint one in a red coat. At twelve the clock plays the clock (23-59-57 to
-00-00-00) and counts its strokes; the tree rises round the two of them, she becomes small, and the toy is as tall as
-she is, and still a toy. Red eyes in the dark; he comes alive and fights at the front of the line, with the March's
-fanfare over the soldiers, and is pushed back until he stands almost alone; her shoe; then, unannounced, the rose of her ribbon flares under him and his red turns to gold. The flurries waltz in
-three, and in the Land of Sugar each dance has a card (`COCOA`, `COFFEE`, `tEA`, `CAndY`). From the Russian dance
-on, morning comes in under the right-hand tubes, one more with every number. The gold goes out of his coat; she
+**The Nutcracker** (the page that opens with `nUt.CrACK`, or `P 21`; ten and a half minutes) is the ballet. Clara is
+an upright stroke in a rose light, the gift a small faint one in a red coat. At twelve the clock plays the clock
+(23-59-57 to 00-00-00) and counts its strokes; the tree rises round the two of them, she becomes small, and the toy
+is as tall as she is, and still a toy. Red eyes in the dark; he comes alive and fights at the front of the line,
+with the March's fanfare over the soldiers, and is pushed back until he stands almost alone; her shoe; then,
+unannounced, the rose of her ribbon flares under him and his red turns to gold. He is a prince only until sunrise,
+and Clara asks for a long night. The flurries waltz in three; in the Land of Sugar the clock strikes before every
+dance (1 to 6), the two of them stand there, and each time a little more of the gold has gone out of his coat. The
+dances have cards (`COCOA`, `COFFEE`, `tEA`, `CAndY`), then the Fairy, and a last dance Clara begs for, the Waltz of
+the Flowers. From four o'clock on, morning comes in under the right-hand tubes. At seven the last gold goes; she
 wakes in the plainest light of the show with "a little painted soldier" in her lap, as the gift was first called,
 and one of her shoes is gone. It ends on the seconds left until the bell tolls twelve again.
 The clock has no voice, so the music is played as light. The eight tubes are a keyboard, three keys to a tube on

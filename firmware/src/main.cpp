@@ -33,7 +33,7 @@
 //                    seconds left of the old year; see match.h
 //     grinch         "GrInCH", then The Grinch (9 min): the story of the Grinch who stole Christmas, retold; see
 //                    grinch.h
-//     nutcracker     "nUt.CrACK", then The Nutcracker (10 min): the ballet, its music played as light; see nut.h
+//     nutcracker     "nUt.CrACK", then The Nutcracker (10.5 min): the ballet, its music played as light; see nut.h
 //     hearth         "HEArtH": a fire that burns down through every minute; as the minute turns the time glows in
 //                    its embers and a new log lands. UP throws a log on, DOWN looks at the embers
 //     snow globe     "SnO.GLObE": snow falls and settles in the shape of the time. UP / DOWN shake it
