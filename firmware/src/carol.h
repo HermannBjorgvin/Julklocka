@@ -1,5 +1,6 @@
-// A Christmas Carol: Dickens's story told on eight tubes, the way a magic lantern would tell it: pictures made of
-// segments and light, with a few words between them like the title cards of a silent film. 2 min 21 s.
+// A Christmas Carol: Dickens's story told on eight tubes, the way a magic lantern would tell it. A narrator's
+// sentences pass through the tubes and tell the story; between them stand pictures made of segments and light, and
+// the few words that are spoken aloud ("bAH", "GOd bLESS US") stand still as title cards. About four minutes.
 // (The match that starts it is borrowed from Andersen's little match girl.)
 // Included inside namespace acts: it draws with the scenes' f[], bright[], seg() and led().
 //
@@ -17,7 +18,8 @@
 //     is a decimal point with a gold light under it. In the future his place is empty.
 //   - Words come back changed: "bAH" in the cold, "HA HA HA" in the morning; "tOO LAtE" at the grave, "nOt tOO LAtE"
 //     at daybreak; "SCrOOGE" as a cold title, as a name cut in a stone, and in gold.
-// The words are chosen from letters that read well on seven segments (TUNING.md); the only M is in two names.
+// The words are chosen from letters that read well on seven segments (TUNING.md): no K, V, W or X anywhere, and M only
+// in Christmas and in two names. Sentences are drawn in capitals, which glyph() turns into the best shape of each.
 
 namespace carol {
 constexpr uint32_t FLAME = 0xFF8A18, PALE = 0xFFC878, FROST = 0x90B8FF, GHOST = 0x50FFC0, CORPSE = 0x50A0FF,
@@ -66,6 +68,21 @@ void soft(uint32_t c, int share) {  // the same, alive: each light drifts a litt
 // a title card: the words swell in, stand, and fade. at < 0 centres them.
 void card(int t, int len, const char *s, int peak, int at = -1, int in = 280, int out = 320) {
   put(s, at < 0 ? centred(s) : at, peak * swell(t, len, in, out) / 255);
+}
+
+// The narrator: a sentence stands for a second, passes through the tubes a tube every quarter second, and its end
+// stands (as marqueeFrame() does it). tellMs() is how long that takes.
+constexpr int TELL_STEP = 250;
+constexpr int tellMs(const char *s) {
+  int n = 0;
+  while (s[n]) ++n;
+  return MARQUEE_HOLD_MS + (n > DIGITS ? n - DIGITS : 0) * TELL_STEP + MARQUEE_END_MS;
+}
+void tell(int t, int len, const char *s, int peak) {
+  int n = strlen(s), shift = constrain((t - MARQUEE_HOLD_MS) / TELL_STEP, 0, max(0, n - DIGITS));
+  int at = n < DIGITS ? (DIGITS - n) / 2 : 0, b = peak * swell(t, len, 300, 300) / 255;
+  for (int k = 0; k < DIGITS && shift + k < n; ++k)
+    if (s[shift + k] != ' ') seg(at + k, glyph(toupper(s[shift + k])), b);
 }
 
 // The two candles at the ends of the mantelpiece. The level and the colour move gently from one beat to the next;
@@ -197,9 +214,8 @@ void chain(int t, int len, bool) {
     led(i, dimmed(GHOST, (45 + int(60 * fl) + int(150 * clank)) * fade / 255));
   }
 }
-// a ghost's words: half there, a wave of brightness passing through them
-void ghostly(int t, int len, const char *s, int peak) {
-  card(t, len, s, peak, -1, 450, 450);
+// a ghost's words: half there, a wave of brightness passing through them, in his green light under blue candles
+void haunt(int t, int len) {
   int v = swell(t, len, 450, 450);
   for (int i = 0; i < DIGITS; ++i) {
     float w = 0.5f + 0.5f * sinf(2 * PI * (t / 1100.0f - i / 6.0f));
@@ -252,6 +268,12 @@ void spiritLight(int t, int, bool) {
   }
   for (int i = 3; i <= 4; ++i)
     if (alight(i, 85)) seg(i, i == 3 ? UP_R : UP_L, 60 + min(110, t / 8));
+}
+// The boy left alone at school: one small stroke in an empty row.
+void alone(int t, int len, bool) {
+  int v = swell(t, len, 400, 500);
+  seg(3, LOW_R, 125 * v / 255);
+  led(3, dimmed(SPIRIT, 100 * v / 255));
 }
 // A dance: two lines of dancers hopping, each a stroke that is up when its neighbour is down; on the last beat
 // everyone stands tall. merry: Christmas morning, brighter and in red and green.
@@ -431,6 +453,7 @@ void tooLate(int t, int len, bool) {
 void notTooLate(int t, int, bool) {
   put("tOO LAtE", 0, mix(150, 255, t, 1400));
   for (int i = 0; i < DIGITS; ++i) led(i, dimmed(0xFFC040, constrain((t - fromEnd(i) * 260) * 255 / 700, 0, 255)));
+  soft(X_GOLD, 110);  // the gold that was already in the room
   candles(220);
 }
 // The bells: "ding" on the left and "dong" on the right swing to and fro, then ring together.
@@ -508,28 +531,29 @@ void home(int t, int len, bool enter) {
   }
 }
 
-// The show, beat by beat. Each line is a picture or a title card and how long it stands.
+// The show, beat by beat: what the narrator says (SAY: the sentence, how bright, the light it stands in), the
+// pictures, and the title cards, each with how long it stands.
+#define SAY(text, peak, ...) {[](int t, int d, bool) { tell(t, d, text, peak); __VA_ARGS__; }, tellMs(text)}
 const Scene SCENES[] = {
   // prologue
   {match, 4500},
   {title, 4050},
   // stave one: Scrooge
-  {[](int t, int d, bool) { card(t, d, "SCrOOGE", 125); shiver(30); frost(34); candles(70, PALE); }, 2400},
-  {[](int t, int d, bool) { card(t, d, "HIS GOLd", 140); glints(12); frost(30); candles(65, PALE); }, 2000},
+  SAY("Old Scrooge sits alone", 130, shiver(30), frost(34), candles(70, PALE)),
+  SAY("counting his gold", 140, glints(12), frost(30), candles(65, PALE)),
   {coins, 4200},
+  SAY("A carol at his door", 150, frost(26), candles(mix(60, 150, t, d))),
   {carollers, 2600},
   {bah, 1500},
   {[](int, int, bool) { candles(45, PALE); }, 900},
   // Marley's ghost
+  SAY("That night a chain on the stair", 125, frost(24), candles(55, t < 4500 ? PALE : CORPSE)),
   {chain, 4200},
-  {[](int t, int d, bool) { ghostly(t, d, "A GHOSt", 150); }, 2000},
+  SAY("It is dead Jacob Marley", 150, haunt(t, d)),
+  SAY("I forged this chain in life", 150, haunt(t, d)),
+  SAY("Three ghosts shall call", 150, haunt(t, d)),
   {[](int t, int d, bool) {
-     ghostly(t, d, "3 GHOStS", 135);
-     bright[0] = 220 * swell(t, d, 450, 450) / 255;  // the number brighter than the word
-     for (int k = 0; k < 3; ++k) wash(0xC0FFE0, int(200 * pulse(t - 500 - 280 * k, 80.0f)));  // and counted out in light
-   }, 2200},
-  {[](int t, int d, bool) {
-     card(t, d, "At OnE", 140, -1, 400, 500);
+     card(t, d, "At OnE", 150, -1, 400, 500);
      wash(GHOST, mix(55, 0, t, 1100));
      candles(55, t < 800 ? CORPSE : FLAME);
    }, 1800},
@@ -537,8 +561,10 @@ const Scene SCENES[] = {
   // stave two: the past
   {strikeOne, 5200},
   {spiritLight, 1500},
-  {[](int t, int d, bool) { card(t, d, "PASt", 165, 0); soft(SPIRIT, 125); }, 1900},
-  {[](int t, int d, bool) { card(t, d, "A dAnCE", 175); soft(X_GOLD, 135); }, 1500},
+  SAY("Ghost of Christmas Past", 165, soft(SPIRIT, 125)),
+  SAY("A boy alone at school", 150, soft(SPIRIT, 80)),
+  {alone, 1800},
+  SAY("One happy dance", 175, soft(X_GOLD, 135)),
   {[](int t, int d, bool) { dance(t, d, false); }, 3870},
   {belle, 2000},
   {[](int t, int d, bool) {
@@ -546,44 +572,55 @@ const Scene SCENES[] = {
      wash(blend(ROSE, FROST, t * 255 / d), mix(110, 45, t, d));
    }, 2000},
   {gold, 1700},
+  SAY("She said goodbye", 130, wash(blend(ROSE, FROST, 128), 60)),
   {belleGoes, 2600},
   {snuff, 1300},
   // stave three: the present
   {[](int t, int, bool) { toll(t, 2, 1300, RUDDY, 235, 190); candles(45); }, 2800},
   {blaze, 1200},
-  {[](int t, int d, bool) { card(t, d, "PrESEnt", 195); holly(165); }, 2000},
-  {[](int t, int d, bool) { hearth(swell(t, d, 500, 250)); }, 3200},
-  {[](int t, int d, bool) { card(t, d, "A GOOSE", 185); hearth(150, false); }, 1500},
-  {[](int t, int d, bool) { card(t, d, "tInY tIM", 190); hearth(110, false); soft(X_GOLD, 70); }, 2000},
+  SAY("Ghost of Christmas Present", 195, holly(165)),
+  SAY("At Bob's house a tiny goose", 185, hearth(150, false)),
+  {[](int t, int d, bool) { hearth(swell(t, d, 400, 250)); }, 2600},
+  SAY("Tiny Tim is ill", 190, hearth(110, false), soft(X_GOLD, 70)),
   {family, 3600},
   {[](int t, int d, bool) {
      card(t, d, "bLESS US", mix(150, 195, t, 1200), -1, 450, 400);
      hearth(70, false);
      soft(X_GOLD, mix(90, 160, t, 1200));
    }, 2200},
+  SAY("Spirit shall he die", 170, hearth(90, false)),
+  SAY("Unless he is helped", 150, hearth(mix(90, 50, t, d), false)),
   {familyFades, 3700},
   // stave four: the future
   {[](int t, int, bool) { toll(t - 1200, 3, 1500, 0x7050FF, 150, 120, 62); }, 5700},
   {phantom, 5600},
   {[](int t, int d, bool) { card(t, d, "FUtUrE", 90, 2, 600, 600); }, 2200},
   {emptyPlace, 4400},
-  {[](int t, int d, bool) { card(t, d, "A StOnE", 88, -1, 500, 500); wash(GRAVE, 26 * swell(t, d, 500, 500) / 255); }, 1900},
+  SAY("Tiny Tim is gone", 90, wash(GRAVE, 26)),
+  SAY("A stone no one tends", 90, wash(GRAVE, 26)),
   {stone, 4400},
+  SAY("Spirit is it too late", 115, wash(BLOOD, 34)),
+  SAY("I shall change", 125, wash(BLOOD, mix(34, 12, t, d))),
   {tooLate, 2600},
   {dark, 1300},
   // stave five: the morning
   {[](int t, int, bool) { candles(mix(0, 120, t, 1200), FLAME, true); }, 1400},
-  {[](int t, int d, bool) { card(t, d, "nOt", 155, -1, 350, 120); candles(160, FLAME, true); }, 1300},
+  SAY("He is in his bed", 165, candles(160)),
+  SAY("It is Christmas day", mix(170, 215, t, d), candles(200), soft(X_GOLD, mix(0, 110, t, d))),
+  {[](int t, int d, bool) { card(t, d, "nOt", 170, -1, 350, 120); candles(200, FLAME, true); soft(X_GOLD, 110); }, 1300},
   {notTooLate, 2300},
   {bells, 3870},
   {[](int t, int d, bool) { card(t, d, "SCrOOGE", 255, -1, 200, 250); holly(165); }, 1700},
   {laugh, 2800},
   {[](int t, int d, bool) { dance(t, d, true); }, 2150},
+  SAY("A huge bird for Bob", 255, holly(165)),
   {timLives, 4800},
-  {[](int t, int d, bool) { card(t, d, "GOd", 215); hearth(mix(110, 0, t, 900), false); flames(t, 190); }, 1500},
-  {[](int t, int d, bool) { card(t, d, "bLESS US", 235); flames(100000, 205); }, 2000},
+  SAY("and Tiny Tim did not die", 255, flames(t, 200)),
+  {[](int t, int d, bool) { card(t, d, "GOd", 230); flames(100000, 200); }, 1500},
+  {[](int t, int d, bool) { card(t, d, "bLESS US", 245); flames(100000, 210); }, 2000},
   {[](int t, int d, bool) { card(t, d, "EVErYOnE", 255, -1, 300, 600); flames(100000, 225); }, 2600},
   {home, 8000},
 };
+#undef SAY
 constexpr int N = sizeof SCENES / sizeof *SCENES;
 }  // namespace carol

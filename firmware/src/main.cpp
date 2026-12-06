@@ -28,7 +28,7 @@
 //     slots          the time; every ten seconds the digits spin and lock in from the left
 //     show           the grand show (92 s), once, then back to the face
 //     christmas      the Christmas show (43 s): snow, candles, "Merry Christmas", candy cane, the tree, fireworks, the time
-//     carol          A Christmas Carol (2 min 20 s): Dickens's story in pictures, light and a few words; see carol.h
+//     carol          A Christmas Carol (4 min): Dickens's story told in scrolling sentences, pictures and light; see carol.h
 // Christmas (Christmas Eve 18:00 to the end of the second day; in the USA zone Christmas Day): red and green lights
 //   and snow in the decimal points on the time and datetime faces, a Christmas scene every five minutes, the whole
 //   Christmas show on the hour in place of the strike, and the scenes in a loop on the countdown face.

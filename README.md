@@ -175,17 +175,19 @@ lights with a gold twinkle and snow in the decimal points, and every five minute
 seconds. The countdown face plays the scenes in a loop, then aims at the next year. `J 1` makes the clock behave as
 if it were Christmas until the next power-on (with a scene every minute), `P 17` plays the show once.
 
-**A Christmas Carol** (the last page on SET, or `P 18`; 2 min 21 s) tells Dickens's story the way a magic lantern
-would: pictures made of segments and light, with a few words between them like the title cards of a silent film. A
-match is struck and lights the two candles at the ends; `SCrOOGE` counts his piles of coins in the cold and answers
-the carollers' red and green with `bAH`; Marley drags his chain in under blue candles (`3 GHOStS`, `At OnE`). The
-clock then plays the clock: it shows 00-59-58, 00-59-59, 01-00-00 and strikes. One stroke brings the `PASt` (a dance,
-`bELLE`, `HE CHOSE` `GOLd`, her name going out letter by letter), two the `PrESEnt` (holly, the fire, the eight
-Cratchits as eight upright strokes, Tiny Tim a decimal point over one gold light), three, each fainter, the `FUtUrE`,
-where the spirit is the darkness itself coming in from the right, Tim's place is empty, and a name is cut into a
-stone. `tOO LAtE` gutters out; after the longest dark of the show comes `nOt` `tOO LAtE` at the first full brightness
-of the evening, bells, `HA HA HA`, the small light back in its place, `GOd` `bLESS US` `EVErYOnE`, and the time. The
-scenes and what each motif stands for are in `firmware/src/carol.h`.
+**A Christmas Carol** (the last page on SET, or `P 18`; four minutes) tells Dickens's story the way a magic lantern
+would. A narrator's sentences pass through the tubes ("Old Scrooge sits alone", "counting his gold", "That night a
+chain on the stair", "I forged this chain in life", "Three ghosts shall call" ...); between them stand pictures made
+of segments and light, and what is said aloud stands still as a title card (`bAH`, `HE CHOSE` `GOLd`, `bLESS US`).
+A match lights the two candles at the ends. Scrooge's coins pile up, the carollers' red and green come to his door,
+Marley drags his chain in under candles turned blue. The clock then plays the clock: 00-59-58, 00-59-59, 01-00-00,
+and it strikes. One stroke brings the Ghost of Christmas Past (a boy alone, a dance, Belle's name going out letter
+by letter), two the Present (holly, the fire, the eight Cratchits as eight upright strokes with Tiny Tim a decimal
+point over one gold light), three, each fainter, the last: the darkness itself coming in from the right, Tim's place
+empty, a name cut into a stone, `tOO LAtE` guttering out. After the longest dark of the show: "It is Christmas day",
+`nOt` `tOO LAtE` at the first full brightness of the evening, bells, `HA HA HA`, "A huge bird for Bob", the small
+light back in its place, "and Tiny Tim did not die", `GOd` `bLESS US` `EVErYOnE`, and the time. The sentences avoid
+K, V, W and X. The scenes and what each motif stands for are in `firmware/src/carol.h`.
 
 At power-on a 30-second ceremony runs: an ember beats under the middle tubes, three attempts to catch (the third
 holds), the glow spreads outwards, a spin-up that accelerates into racing digits, black, then the time in a flash of

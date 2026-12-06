@@ -1,5 +1,6 @@
 // The little of the Arduino core that main.cpp touches, for running the shows on a PC (see ../sim.cpp).
 #pragma once
+#include <ctype.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
