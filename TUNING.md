@@ -32,7 +32,7 @@ is set on the `L` scale: level n drives the LEDs at (n / 100)² of `LED_MAX` (12
 | 20 | about 5 | ideal for anything you watch for a while: effects, the set-mode blink (`LED_FX`) |
 | 25 | 8 | absolute cap, short peaks only; nothing in the firmware goes above it (`LED_CAP`) |
 
-- **Colour: hue 141**, a green with a little cyan, close to the VFD phosphor (`ledHue`). The first tries were a warm
+- **Colour: hue 139**, a green with a little cyan, close to the VFD phosphor (`ledHue`). The first tries were a warm
   orange (0x401800 at half scale: far too bright, wrong colour) and a cyan of r 0, g 28, b 16 (still too bright, too
   blue).
 - At 3–8 counts an 8-bit LED has almost no steps left, so the firmware works in quarter counts and spreads the

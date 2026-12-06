@@ -12,13 +12,11 @@
 //     time           "HOUrS", then HH-MM-SS. UP / DOWN move the clock one second forwards or back (drift trim)
 //     datetime       "dAtE", then the time with the date shown for two seconds in every ten
 //     countdown      "Seconds until Christmas 2026" passes through, then the seconds left count down for 20 s, repeat
-//   settings (UP / DOWN change them, saved, back to the face after 30 s without a button)
-//     "b       9"    tube brightness 1..9
-//     "U    70.0"    tube supply voltage, 0.5 V a step (50..70.3)
-//     "L      15"    brightness of the lights under the tubes, 0..25
-//     "H     141"    their colour as a hue angle, 0..359 (0 red, 120 green, 180 cyan, 240 blue)
-//     "24 H"         12- or 24-hour display (12-hour: no leading zero, the last decimal point is PM)
-//     "dSt AUtO"     summer time: by the zone's rule, always off, always on
+//   setting
+//     "SEt"          UP or DOWN starts setting the clock, as holding SET does (below): zone, summer time, 12 or 24
+//                    hours, date, time. Back to the face after 30 s without a button
+//   (The pages for tuning a clock are not on SET: tube brightness "b 9", tube supply "U 70.0", brightness of the
+//   lights "L 15" and their hue "H 139" open with "P 3" to "P 6" over USB; UP / DOWN change them.)
 //   effects
 //     light show     a rainbow running along the lights, the clock keeps showing the time
 //     sparkle        segments switching on and off at random
@@ -49,9 +47,10 @@
 // Christmas (Christmas Eve 18:00 to the end of the second day; in the USA zone Christmas Day): red and green lights
 //   and snow in the decimal points on the time and datetime faces, a Christmas scene every five minutes, the whole
 //   Christmas show on the hour in place of the strike, and the scenes in a loop on the countdown face.
-// Hold SET for 1 s to set the clock: zone (ICELAnd, EUrOPE, britAIn, USA), year, month, day, hours, minutes. UP / DOWN
-//   change the blinking field (hold to repeat), SET goes on; after the minutes it is saved with seconds = 0. No button
-//   for 30 s leaves without saving. The zone comes first because it decides the summer-time rule (none in Iceland,
+// Hold SET for 1 s to set the clock: zone (ICELAnd, EUrOPE, britAIn, USA), summer time ("dSt AUtO": by the zone's
+//   rule, always off, always on), "24 H" or "12 H" (12-hour: no leading zero, the last decimal point is PM), year,
+//   month, day, hours, minutes. UP / DOWN change the blinking field (hold to repeat), SET goes on; after the minutes
+//   it is all saved, with seconds = 0. No button for 30 s leaves without saving. The zone comes first because it decides the summer-time rule (none in Iceland,
 //   EU, USA), the order of the date (month first in the USA) and the countdown's Christmas (the USA: Christmas Day
 //   00:00, elsewhere Christmas Eve 18:00). The RTC itself always runs on standard time.
 // Power-on: a 30 s ceremony (an ember, three attempts to catch, the glow spreads, a spin-up, the digits race, black,
@@ -76,7 +75,7 @@
 //   share of the brightness, and the fainter second set of segments with its share,
 //   "X hh" lights the segments in hex byte hh (bit 0 = a ... bit 6 = g, bit 7 = decimal point) on all tubes for 5 s,
 //   "P n" jumps to page n (0 time, 1 datetime, 2 countdown, 3 tube brightness, 4 volts, 5 light brightness, 6 hue,
-//   7 hour format, 8 summer time, 9 light show, 10 sparkle, 11 fireworks, 12 wave, 13 rain, 14 snake, 15 slots,
+//   7 setting the clock, 9 light show, 10 sparkle, 11 fireworks, 12 wave, 13 rain, 14 snake, 15 slots,
 //   16 the grand show, 17 the Christmas show, 18 A Christmas Carol, 19 The Little Match Girl, 20 The Grinch,
 //   21 The Nutcracker, 22 the hearth, 23 the snow globe, 24 the Advent candles, 25 the frosted pane, 26 the sleigh),
 //   "K 1" / "K -1" act as a press of UP / DOWN on the page that is showing,
@@ -199,7 +198,7 @@ constexpr uint8_t LED_DEFAULT = 15;  // the steady glow under a clock that sits 
 constexpr int FX_STEADY = 255 * LED_FX * LED_FX / (LED_CAP * LED_CAP);  // LED_FX as a share (0..255) of LED_CAP
 uint32_t glow[DIGITS];          // saved colour under each tube (0xRRGGBB at full brightness; ledN dims it)
 uint8_t ledN = LED_DEFAULT;     // saved brightness of the glow on the L scale, 0..LED_CAP
-uint16_t ledHue = 141;          // saved hue of the glow in degrees (a green-cyan close to the VFD phosphor; 15 / 141
+uint16_t ledHue = 139;          // saved hue of the glow in degrees (a green-cyan close to the VFD phosphor; 15 / 139
                                 // are what Hermann settled on with the first finished clock)
 uint32_t flashColour = 0;       // notification flash
 uint8_t flashMask = 0;          // tubes that are flashing
@@ -497,9 +496,10 @@ Button bSet{pin::SET}, bUp{pin::UP}, bDown{pin::DOWN};
 enum class Mode { Run, Set };
 Mode mode = Mode::Run;
 // What the display and UP / DOWN do while the clock runs; a short press on SET goes to the next one. The first three
-// are the faces (the last one used is saved and comes back at power-on), then the settings, then the effects, the
-// shows and the Christmas pages.
-enum class Page : uint8_t { Time, DateTime, Countdown, TubeBright, Volts, LedBright, LedHue, Hours, Dst,
+// are the faces (the last one used is saved and comes back at power-on), then the page that sets the clock, then the
+// effects, the shows and the Christmas pages. SET passes over the four tuning pages (TubeBright to LedHue), which
+// open only with "P n"; Spare keeps the later pages' numbers.
+enum class Page : uint8_t { Time, DateTime, Countdown, TubeBright, Volts, LedBright, LedHue, Set, Spare,
                             LightShow, Sparkle, Fireworks, Wave, Rain, Snake, Slots, Show, Xmas, Carol, Match,
                             Grinch, Nutcracker, Fireside, SnowGlobe, Advent, Pane, Sleigh, Count };
 Page page = Page::Time;
@@ -552,8 +552,9 @@ DateTime toStandard(const DateTime &local) {
 bool monthFirst() { return Zone(zone) == Zone::USA; }  // 12-24-26 rather than 24-12-26
 
 // set mode (hold SET): zone, year, month, day, hours, minutes; SET steps on, the last one saves with seconds = 0
-enum : uint8_t { F_ZONE, F_YEAR, F_MONTH, F_DAY, F_HOUR, F_MINUTE, F_COUNT };
-uint8_t field = F_ZONE, editZone = 0;
+enum : uint8_t { F_ZONE, F_DST, F_H12, F_YEAR, F_MONTH, F_DAY, F_HOUR, F_MINUTE, F_COUNT };
+uint8_t field = F_ZONE, editZone = 0, editDst = 0;
+bool editH12 = false;
 DateTime edit{2026, 1, 1, 0, 0, 0};
 int8_t setFirst = -1;  // the first of the two tubes being edited (their lights blink), -1 = all of them
 constexpr uint8_t CH_B = 0x7C, CH_U = 0x3E, CH_L = 0x38, CH_H = 0x76;  // b, U, L, H on seven segments
@@ -727,8 +728,10 @@ void showClock(uint32_t now) {
 void showSet(uint32_t now) {
   uint8_t f[DIGITS];
   bool mdy = Zone(editZone) == Zone::USA, off = (now / 250) & 1;
-  if (field == F_ZONE) {
-    textFrame(f, ZONE_NAME[editZone]);
+  if (field <= F_H12) {  // the three that are words
+    textFrame(f, field == F_ZONE ? ZONE_NAME[editZone]
+                 : field == F_H12 ? (editH12 ? "12 H" : "24 H")
+                 : editDst == 0 ? "DST AUTO" : editDst == 1 ? "DST  OFF" : "DST   ON");
     setFirst = -1;
     if (off) memset(f, 0, DIGITS);
   } else {
@@ -1821,17 +1824,22 @@ void loop() {
         booting = false;
         open(Page(face), false);
       }
-      if (bSet.longPress) {
-        mode = Mode::Set; field = F_ZONE; edit = locNow; editZone = zone; lastInput = now;
+      int step = (bUp.pressed || bUp.repeat) ? 1 : (bDown.pressed || bDown.repeat) ? -1 : serialPress;
+      serialPress = 0;
+      if (bSet.longPress || (step && (page == Page::Set || page == Page::Spare))) {  // set the clock
+        mode = Mode::Set; field = F_ZONE; edit = locNow; editZone = zone; editDst = dstMode; editH12 = hours12;
+        lastInput = now;
         open(Page(face), false);
         showSet(now);
         break;
       }
-      if (bSet.released && !bSet.longFired) open(Page((int(page) + 1) % int(Page::Count)));
-      int step = (bUp.pressed || bUp.repeat) ? 1 : (bDown.pressed || bDown.repeat) ? -1 : serialPress;
-      serialPress = 0;
+      if (bSet.released && !bSet.longFired) {  // the next page; SET passes over the tuning pages
+        Page nx = Page((int(page) + 1) % int(Page::Count));
+        if (nx >= Page::TubeBright && nx <= Page::Spare) nx = page < Page::Set ? Page::Set : Page::LightShow;
+        open(nx);
+      }
       if (step) lastInput = now;
-      bool setting = page >= Page::TubeBright && page <= Page::Dst;
+      bool setting = page >= Page::TubeBright && page <= Page::Spare;
       if (setting && !(lastInput && now - lastInput < 30000)) open(Page(face), false);
       uint8_t f[DIGITS];
       switch (page) {
@@ -1882,14 +1890,9 @@ void loop() {
           if (step) { ledHue = (ledHue + 360 + 2 * step) % 360; setGlow(-1, hueColour(ledHue), false); }
           showValue(CH_H, ledHue);
           break;
-        case Page::Hours:
-          if (bUp.pressed || bDown.pressed) { hours12 = !hours12; saveAt = now + 2000; }
-          textFrame(f, hours12 ? "12 H" : "24 H");
-          setFrame(f);
-          break;
-        case Page::Dst:
-          if (bUp.pressed || bDown.pressed) { dstMode = (dstMode + 3 + step) % 3; saveAt = now + 2000; }
-          textFrame(f, dstMode == 0 ? "DST AUTO" : dstMode == 1 ? "DST  OFF" : "DST   ON");
+        case Page::Set:
+        case Page::Spare:  // UP or DOWN begins (above)
+          textFrame(f, "SEt");
           setFrame(f);
           break;
         case Page::Sparkle: sparkle(now); break;
@@ -1951,6 +1954,8 @@ void loop() {
         auto wrap = [&](int v, int lo, int hi) { return v + step > hi ? lo : v + step < lo ? hi : v + step; };
         switch (field) {
           case F_ZONE: editZone = wrap(editZone, 0, int(Zone::Count) - 1); break;
+          case F_DST: editDst = wrap(editDst, 0, 2); break;
+          case F_H12: editH12 = !editH12; break;
           case F_YEAR: edit.y = wrap(edit.y, 2025, 2099); break;
           case F_MONTH: edit.mo = wrap(edit.mo, 1, 12); break;
           case F_DAY: edit.d = wrap(edit.d, 1, daysInMonth(edit.y, edit.mo)); break;
@@ -1962,8 +1967,11 @@ void loop() {
       if (bSet.released && !bSet.longFired) {
         if (++field >= F_COUNT) {
           if (zone != editZone) { zone = editZone; prefs.putUChar("zone", zone); }
+          dstMode = editDst;
+          hours12 = editH12;
+          saveAt = now + 2000;
           edit.s = 0;
-          timeValid = rtc::setTime(toStandard(edit));  // the zone first: it decides whether this is summer time
+          timeValid = rtc::setTime(toStandard(edit));  // zone and summer time first: they decide what this time means
           if (!timeValid) Serial.printf("RTC write failed: %s\n", rtc::err);
           mode = Mode::Run;
         }

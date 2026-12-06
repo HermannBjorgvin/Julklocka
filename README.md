@@ -142,12 +142,7 @@ A short press on SET steps through the pages; UP / DOWN act on the page that is 
 | time | `HOUrS` for a moment, then `HH-MM-SS` | move the clock one second forwards or back (drift trim) |
 | datetime | `dAtE`, then the time, with the date for two seconds in every ten | the same |
 | countdown | "Seconds until Christmas 2026" passes through, then the seconds left for 20 s, and again | |
-| `b 9` | tube brightness, 1–9 | change it |
-| `U 70.0` | tube supply voltage | 0.5 V a step |
-| `L 15` | brightness of the lights, 0–25 | change it |
-| `H 141` | hue of the lights, 0–359 | 2° a step |
-| `24 H` | 12- or 24-hour display (12-hour: no leading zero, the last decimal point is PM) | switch |
-| `dSt AUtO` | summer time: by the zone's rule, off, on | switch |
+| `SEt` | setting the clock | start (the same as holding SET) |
 | effects | light show, sparkle, fireworks, wave, rain, snake, slots, the grand show, the Christmas show, A Christmas Carol, The Little Match Girl, The Grinch, The Nutcracker | in the shows: skip 10 s forwards / back |
 | `HEArtH` | a fire; the time glows in its embers as each minute turns | throw a log on / look at the embers |
 | `SnO.GLObE` | snow that settles in the shape of the time | shake it |
@@ -155,12 +150,13 @@ A short press on SET steps through the pages; UP / DOWN act on the page that is 
 | `FrOSt` | the time behind a pane that frosts over | thaw it |
 | `SLEIGH` | a sleigh over a street of eight houses | |
 
-The first three are the faces: the one in use is saved and comes back at power-on and after a setting page has been
-left alone for 30 s. Settings are saved 2 s after the last change.
+The first three are the faces: the one in use is saved and comes back at power-on and after `SEt` has been left
+alone for 30 s.
 
-Hold SET for 1 s to set the clock: zone, year, month, day, hours, minutes. UP / DOWN change the blinking field, SET
-goes to the next, and after the minutes the clock starts at seconds = 0. The zone comes first because the rest
-depends on it:
+Hold SET for 1 s (or press UP or DOWN on `SEt`) to set the clock: zone, summer time (`dSt AUtO` by the zone's rule,
+`OFF`, `On`), `24 H` or `12 H` (12-hour: no leading zero, the last decimal point is PM), year, month, day, hours,
+minutes. UP / DOWN change the blinking field, SET goes to the next, and after the minutes it is all saved and the
+clock starts at seconds = 0. The zone comes first because the rest depends on it:
 
 | Zone | Summer time (`dSt AUtO`) | Date | Countdown aims at |
 |---|---|---|---|
@@ -230,7 +226,7 @@ summer time (by rule, off, on), `M 12` / `M 24` the hour format, `B 1..9` tube b
 `N from to` the hours the tubes are off, `C`, `W`, `J` as above, `P n` jumps to a page, `R` prints what the tubes and lights show
 as hex, `X hh` lights a segment pattern on all tubes for 5 s, `?` prints everything.
 
-Defaults: tube brightness 9, 70 V, lights 15 at hue 141; why, the brightness limits of the lights and how text is
+Defaults: tube brightness 9, 70 V, lights 15 at hue 139; why, the brightness limits of the lights and how text is
 drawn on seven segments are in [TUNING.md](TUNING.md). The tubes can rest at night: `N 1 6` switches them off from 01:00 to 06:00 (`N 0 0` = never,
 the default); during those hours the first button press only wakes the display for 30 s. Until the time has been set once (or after the coin
 cell is removed with USB unplugged) the display blinks.
