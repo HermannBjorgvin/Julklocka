@@ -1,6 +1,6 @@
 // The Little Match Girl: Hans Christian Andersen's tale, almost all of it, told the way A Christmas Carol is (carol.h,
 // whose narrator and tools it uses): sentences passing through the tubes, pictures of segments and light between
-// them. Ten minutes. Included inside namespace acts, after carol.h.
+// them. Ten minutes; it ends on the seconds left of the old year. Included inside namespace acts, after carol.h.
 //
 // What carries the story:
 //   - Cold and light. The street is dim and frost-blue, colder after every match. A match is the only warm thing in
@@ -102,29 +102,13 @@ void passersBy(int t, int, bool) {
 }
 
 // ---- the matches
-float reach = 4;  // how far the match's light carries, in tubes from the middle (4 = to the ends)
-int life = 0;     // how strongly it burns, 0..255
-float flick = 1;  // its unsteadiness at this instant
-void burn(float r, int l) { reach = r; life = l; flick = 0.74f + 0.26f * flutter(77, 95); }
-float shine(int i) {  // how much of the match's light reaches tube i, 0..1
-  float w = 1.0f - away(i) / (reach + 0.6f);
-  return w <= 0 ? 0.0f : (0.15f + 0.85f * w) * flick * life / 255;
-}
-// What has been drawn is seen by the match: each tube as bright as the light that reaches it. pool: the flame's
-// light under every tube it reaches (for the narrator); otherwise only the flame itself, under the two middle tubes.
-void byMatch(uint32_t tint = FLAME, bool pool = true) {
-  for (int i = 0; i < DIGITS; ++i) {
-    bright[i] = int(bright[i] * shine(i));
-    if (pool || away(i) == 0) led(i, dimmed(tint, int(255 * shine(i))));
-  }
-}
 // "Ritsch!" The match is drawn across the stone: a white flare in the middle, the word in the light as it spreads.
 void strike(int t, int len, int power) {
   burn(min(4.0f, t / 140.0f), 255);
   put("rItSCH", 1, mix(power + 30, power, t, 600) * swell(t, len, 0, 250) / 255);
   if (t < 90)
     for (int i = HER; i <= BESIDE; ++i) seg(i, tw[i] & 0x7F, power);
-  byMatch();
+  byLight();
   for (int i = HER; i <= BESIDE; ++i) led(i, dimmed(0xFFFFFF, int(255 * pulse(t, 110.0f))));
 }
 // She holds it up: the small stroke, and beside it, higher, the flame. The houses stand at the edge of its light.
@@ -134,7 +118,7 @@ void holdsItUp(int t, int len, bool) {
     if (i != HER && i != BESIDE) seg(i, HOUSE, 150);
   seg(HER, LOW_R, 175);
   if (alight(BESIDE, 85)) seg(BESIDE, UP_L, 195);
-  byMatch();
+  byLight();
 }
 // After a match: the street as it was, a little colder, and in her hand the burnt stub (the point beside her).
 void stub(int t, int len, bool) {
@@ -152,7 +136,7 @@ void houseClears(int t, int, bool) {
     if (x < 450 && (x < 0 || hash(millis() / 50, i) % 3)) seg(i, HOUSE, 150);
     led(i, dimmed(CLOTH, int(constrain(x * 110 / 450, 0, 110) * shine(i))));
   }
-  byMatch(FLAME, false);
+  byLight(FLAME, false);
 }
 // The table, its white cloth along the whole display, and on it at the right the roast goose. It hops down and comes
 // to her, hop by hop, until it stands beside her; and the match goes out.
@@ -172,7 +156,7 @@ void goose(int t, int len, bool) {
   uint8_t shape = x < 140 ? 0x58 : x < 330 ? 0x43 : 0x5B;  // crouched, in the air, a 2: the goose
   seg(bird, shape, 170 + int(45 * pulse(x - 330, 120.0f)));
   led(bird, dimmed(0xE08A20, int(255 * shine(bird))));
-  byMatch(FLAME, false);
+  byLight(FLAME, false);
 }
 // The third match: the Christmas tree grows in three tiers and its star lights; baubles twinkle in the green; then
 // its candles are lit, from the middle outwards, and every light is a flame.
@@ -197,7 +181,7 @@ void fir(int t, int len, bool) {
     float e = 0.45f + 0.55f * pulse((t - T_STAR) % 1400, 300.0f);
     for (int i = HER; i <= BESIDE; ++i) { f[i] |= SEG_DP; led(i, dimmed(0xFFE090, int(255 * e * shine(i)))); }
   }
-  byMatch(FLAME, false);
+  byLight(FLAME, false);
 }
 void lights(int share) {  // the tree's candles, when the tree is gone: a small gold light under every tube
   for (int i = 0; i < DIGITS; ++i) led(i, dimmed(FLAME, share * (55 + int(45 * flutter(i))) / 100));
@@ -236,7 +220,7 @@ void granny(int t, int, bool) {
   burn(4, 255);
   seg(HER, LOW_R, 180);
   seg(BESIDE, TALL_L, 215 * swell(t - 500, 100000, 900, 0) / 255);
-  byMatch(SPIRIT);
+  byLight(SPIRIT);
 }
 // She lights the whole bundle. One flare after another runs out from the middle to both ends, each leaving a
 // flame; the light turns from flame to white and climbs to the brightest the clock can show.
@@ -356,10 +340,10 @@ const Scene SCENES[] = {
   SAY("She pulls one out", 105, cold(20)),
   {[](int t, int d, bool) { strike(t, d, 175); }, 1300},
   {holdsItUp, 3000},
-  SAY("It burns bright as a candle in her hand", 180, burn(4, 255), byMatch()),
-  SAY("as if she sat by a great iron hearth", 180, burn(4, 255), byMatch(blend(FLAME, 0xFF5008, t * 255 / d))),
+  SAY("It burns bright as a candle in her hand", 180, burn(4, 255), byLight()),
+  SAY("as if she sat by a great iron hearth", 180, burn(4, 255), byLight(blend(FLAME, 0xFF5008, t * 255 / d))),
   {[](int t, int d, bool) { burn(4, 255); hearth(swell(t, d, 700, 0), true, shine); }, 4300},
-  SAY("She puts out her feet to heat those too", 180, burn(4.0f - 1.8f * t / d, 255), byMatch(0xFF6010)),
+  SAY("She puts out her feet to heat those too", 180, burn(4.0f - 1.8f * t / d, 255), byLight(0xFF6010)),
   {[](int t, int d, bool) { burn(2.2f * (d - t) / d, mix(255, 90, t, d)); hearth(255, true, shine); }, 1700},
   SAY("The light goes out and the hearth is gone", 95, cold(18)),
   SAY("In her hand a burnt stub", 95, cold(18)),
@@ -367,19 +351,19 @@ const Scene SCENES[] = {
   // the second
   SAY("She lights another", 100, cold(18)),
   {[](int t, int d, bool) { strike(t, d, 190); }, 1300},
-  SAY("In its light the house turns clear as glass", 190, burn(4, 255), byMatch()),
+  SAY("In its light the house turns clear as glass", 190, burn(4, 255), byLight()),
   {houseClears, 2600},
-  SAY("A table is laid and on it a roast goose", 190, burn(4, 255), byMatch(blend(FLAME, CLOTH, 130))),
-  SAY("The goose hops off its dish and runs to her", 190, burn(4, 255), byMatch(blend(FLAME, CLOTH, 130))),
+  SAY("A table is laid and on it a roast goose", 190, burn(4, 255), byLight(blend(FLAME, CLOTH, 130))),
+  SAY("The goose hops off its dish and runs to her", 190, burn(4, 255), byLight(blend(FLAME, CLOTH, 130))),
   {goose, 5200},
   SAY("The light goes out on cold hard stone", 92, cold(15)),
   // the third
   SAY("She lights a third", 95, cold(15)),
   {[](int t, int d, bool) { strike(t, d, 200); }, 1300},
-  SAY("She is sitting under a great Christmas tree", 195, burn(4, 255), byMatch(blend(FLAME, X_GREEN, 110))),
+  SAY("She is sitting under a great Christmas tree", 195, burn(4, 255), byLight(blend(FLAME, X_GREEN, 110))),
   {fir, 5800},
-  SAY("A thousand candles burn on its green boughs", 200, burn(4, 255), byMatch()),
-  SAY("She reaches out both hands", 200, burn(4.0f - 3.7f * t / d, mix(255, 140, t, d)), byMatch()),
+  SAY("A thousand candles burn on its green boughs", 200, burn(4, 255), byLight()),
+  SAY("She reaches out both hands", 200, burn(4.0f - 3.7f * t / d, mix(255, 140, t, d)), byLight()),
   SAY("The candles rise higher and higher", 90, lights(110)),
   {lightsRise, 4600},
   SAY("She sees they are the stars", 90, starry(70)),
@@ -391,13 +375,13 @@ const Scene SCENES[] = {
   // the fourth, and all the rest
   SAY("She lights a fourth", 95, cold(12)),
   {[](int t, int d, bool) { strike(t, d, 210); }, 1300},
-  SAY("All is light and in the light stands old Granny", 210, burn(4, 255), byMatch(SPIRIT)),
+  SAY("All is light and in the light stands old Granny", 210, burn(4, 255), byLight(SPIRIT)),
   {granny, 3800},
-  SAY("so bright so gentle so blessed", 210, burn(4, 255), byMatch(SPIRIT)),
-  {[](int t, int d, bool) { card(t, d, "GrAnnY", 215, -1, 150, 300); burn(4, 255); byMatch(SPIRIT); }, 1500},
-  SAY("Oh stay do not go as the light goes", 210, burn(4.0f - 0.6f * t / d, 255), byMatch(SPIRIT)),
-  SAY("as the hearth as the goose as the great tree", 205, burn(3.4f - 0.8f * t / d, 255), byMatch(SPIRIT)),
-  SAY("She lights all the rest to hold Granny fast", 200, burn(2.6f - 1.0f * t / d, mix(255, 200, t, d)), byMatch(SPIRIT)),
+  SAY("so bright so gentle so blessed", 210, burn(4, 255), byLight(SPIRIT)),
+  {[](int t, int d, bool) { card(t, d, "GrAnnY", 215, -1, 150, 300); burn(4, 255); byLight(SPIRIT); }, 1500},
+  SAY("Oh stay do not go as the light goes", 210, burn(4.0f - 0.6f * t / d, 255), byLight(SPIRIT)),
+  SAY("as the hearth as the goose as the great tree", 205, burn(3.4f - 0.8f * t / d, 255), byLight(SPIRIT)),
+  SAY("She lights all the rest to hold Granny fast", 200, burn(2.6f - 1.0f * t / d, mix(255, 200, t, d)), byLight(SPIRIT)),
   {blaze, 4200},
   SAY("It is brighter than day", 255, glory(mix(255, 200, t, 1500))),
   SAY("Granny is so tall and so beautiful", 255, glory(200)),
@@ -419,7 +403,9 @@ const Scene SCENES[] = {
   SAY("nor the glory she had gone into at Granny's side", mix(125, 170, t, d), daybreak(255), glory(mix(0, 70, t, d))),
   SAY("into the joy of a fresh year", mix(170, 225, t, d), glory(mix(70, 130, t, d))),
   {unseen, 6000},
-  {[](int t, int d, bool enter) { home(t, d, enter, GLORY, false); }, 8000},
+  // and what is left of the old year
+  SAY("Seconds left of the old year", 150, cold(30)),
+  {[](int t, int d, bool enter) { counting(t, d, enter, secondsToNewYear(), FROST); }, 12000},
 };
 #undef SAY
 constexpr int N = sizeof SCENES / sizeof *SCENES;

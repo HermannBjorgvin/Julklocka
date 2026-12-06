@@ -32,7 +32,8 @@ int main(int argc, char **argv) {
   const uint32_t start = 5000;
   for (uint32_t now = start;; now += step) {
     simMs = now;
-    hh = 20; mm = 14; ss = 30 + (now / 1000) % 30;
+    hh = 20; mm = 14 + (now / 60000) % 40; ss = (now / 1000) % 60;
+    locNow = {2026, 12, 6, int8_t(hh), int8_t(mm), int8_t(ss)};
     memset(fxBright, 255, sizeof fxBright);
     if (!acts::playScenes(now, sc, n)) break;
     printf("%u\t", unsigned(now - start));

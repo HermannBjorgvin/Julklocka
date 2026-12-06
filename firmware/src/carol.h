@@ -1,6 +1,7 @@
 // A Christmas Carol: Dickens's story told on eight tubes, the way a magic lantern would tell it. A narrator's
 // sentences pass through the tubes and tell the story; between them stand pictures made of segments and light, and
-// the few words that are spoken aloud ("bAH", "GOd bLESS US") stand still as title cards. About four minutes.
+// the few words that are spoken aloud ("bAH", "GOd bLESS US") stand still as title cards. All five staves, in some
+// hundred and ten sentences: seventeen minutes. It ends on the seconds left until Christmas.
 // (The match that starts it is borrowed from Andersen's little match girl.)
 // Included inside namespace acts: it draws with the scenes' f[], bright[], seg() and led().
 //
@@ -18,8 +19,11 @@
 //     is a decimal point with a gold light under it. In the future his place is empty.
 //   - Words come back changed: "bAH" in the cold, "HA HA HA" in the morning; "tOO LAtE" at the grave, "nOt tOO LAtE"
 //     at daybreak; "SCrOOGE" as a cold title, as a name cut in a stone, and in gold.
-// The words are chosen from letters that read well on seven segments (TUNING.md): no K, V, W or X anywhere, and M only
-// in Christmas and in two names. Sentences are drawn in capitals, which glyph() turns into the best shape of each.
+//   - The living are upright; the dead man in the fourth stave is one level line.
+// The words are chosen from letters that read well on seven segments (TUNING.md): no V, W, X or Z anywhere (so Fred
+// is "his sister's son", Want is Need and nobody is called Fezziwig), K only in Dickens's name, and M only in
+// Christmas, "merry", "HUMbUG" and two names. Sentences are drawn in capitals, which glyph() turns into the best
+// shape of each.
 
 namespace carol {
 constexpr uint32_t FLAME = 0xFF8A18, PALE = 0xFFC878, FROST = 0x90B8FF, GHOST = 0x50FFC0, CORPSE = 0x50A0FF,
@@ -83,6 +87,25 @@ void tell(int t, int len, const char *s, int peak) {
   int at = n < DIGITS ? (DIGITS - n) / 2 : 0, b = peak * swell(t, len, 300, 300) / 255;
   for (int k = 0; k < DIGITS && shift + k < n; ++k)
     if (s[shift + k] != ' ') seg(at + k, glyph(toupper(s[shift + k])), b);
+}
+
+// A light held in the middle of the display (the first spirit's flame; in match.h, a match). What stands on the
+// tubes is seen by it: bright near it, dim away from it, unsteady with it. burn() says how the light is doing.
+float reach = 4;  // how far it carries, in tubes from the middle (4 = to the ends)
+int life = 0;     // how strongly it burns, 0..255
+float flick = 1;  // its unsteadiness at this instant
+void burn(float r, int l) { reach = r; life = l; flick = 0.74f + 0.26f * flutter(77, 95); }
+float shine(int i) {  // how much of it reaches tube i, 0..1
+  float w = 1.0f - away(i) / (reach + 0.6f);
+  return w <= 0 ? 0.0f : (0.15f + 0.85f * w) * flick * life / 255;
+}
+// Dims what has been drawn to what the light shows of it. pool: the light itself under every tube it reaches (for
+// the narrator); otherwise only under the two middle tubes, where it is.
+void byLight(uint32_t tint = FLAME, bool pool = true) {
+  for (int i = 0; i < DIGITS; ++i) {
+    bright[i] = int(bright[i] * shine(i));
+    if (pool || away(i) == 0) led(i, dimmed(tint, int(255 * shine(i))));
+  }
 }
 
 // The two candles at the ends of the mantelpiece. The level and the colour move gently from one beat to the next;
@@ -507,121 +530,344 @@ void flames(int t, int level) {  // every light a candle flame, lit from the end
   for (int i = 0; i < DIGITS; ++i)
     led(i, dimmed(FLAME, int(constrain((t - fromEnd(i) * 240) * 255 / 400, 0, 255) * level / 255 * (0.6f + 0.4f * flutter(i)))));
 }
-// The time comes back under the eight flames (or under a steady light). The next seconds beat in the tubes and the
-// light, each more softly than the last; the light turns into the clock's own glow, and a little snow falls in the
-// decimal points.
-void home(int t, int len, bool enter, uint32_t light = FLAME, bool flame = true) {
+// The last picture of a story: the seconds left until a moment (Christmas, the turn of the year), counting down on
+// the tubes for as long as the scene lasts, each new second a beat in the tubes and the light. The light it starts
+// in turns into the clock's own glow, so the clock simply goes on from there. left < 0: the moment is now; the time.
+void counting(int t, int len, bool enter, int32_t left, uint32_t light) {
   static uint8_t lastS;
-  static int tickAt, ticks;
-  constexpr int T_IN = 1500, T_TURN = 2500, TURN = 4000;
-  if (enter) { lastS = ss; tickAt = -100000; ticks = 0; }
-  timeFrame(f);
-  if (ss != lastS) {
-    lastS = ss;
-    if (t > T_IN) { tickAt = t; ++ticks; }
-  }
-  float tick = ticks ? max(0.0f, 1.0f - (ticks - 1) * 0.22f) * pulse(t - tickAt, 220.0f) : 0.0f;
-  int base = t < T_IN ? 190 * swell(t, len, T_IN, 0) / 255 : min(255, 190 + (t - T_IN) * 65 / (len - T_IN - 1000));
-  memset(bright, base + int((255 - base) * tick), sizeof bright);
+  static int tickAt;
+  if (enter) { lastS = ss; tickAt = -100000; }
+  if (ss != lastS) { lastS = ss; tickAt = t; }
+  if (left < 0) timeFrame(f);
+  else numberFrame(f, left);
+  float tick = pulse(t - tickAt, 220.0f);
+  memset(bright, (195 + int(60 * tick)) * swell(t, len, 600, 0) / 255, sizeof bright);
   int own = 255 * ledN * ledN / (LED_CAP * LED_CAP);  // the saved glow, as a share of LED_CAP
   for (int i = 0; i < DIGITS; ++i) {
-    uint32_t from = dimmed(light, flame ? int(215 * (0.6f + 0.4f * flutter(i))) : 170);
-    uint32_t c = blend(from, dimmed(glow[i], own), (t - T_TURN) * 255 / TURN);
-    fxLed[i] = blend(c, 0xFFC060, int(110 * tick));
-    bool pm = hours12 && i == DIGITS - 1;  // that point means PM
-    if (t > 3000 && t < len - 700 && !pm && hash(millis() / 450, i + 40) % 6 == 0) f[i] |= SEG_DP;
+    uint32_t c = blend(dimmed(light, 170), dimmed(glow[i], own), (t - (len - 5000)) * 255 / 4000);
+    fxLed[i] = blend(c, 0xFFC060, int(100 * tick));
   }
+}
+
+// ---- more pictures
+// London in fog: a thin grey bar along the tubes, drifting.
+void fog(int t, int len, bool) {
+  int v = swell(t, len, 700, 600);
+  candles(55, PALE);
+  for (int i = 0; i < DIGITS; ++i) {
+    float fl = flutter(i + 120, 260);
+    seg(i, SEG_G, (40 + int(30 * fl)) * v / 255);
+    led(i, dimmed(FROST, (22 + int(16 * fl)) * v / 255));
+  }
+}
+// Bob's fire: one coal. A single point with a dull red light under it, in a cold room.
+void oneCoal(int t, int len, bool) {
+  int v = swell(t, len, 400, 400);
+  float fl = flutter(9, 200);
+  frost(24);
+  candles(60, PALE);
+  seg(3, SEG_DP, (60 + int(50 * fl)) * v / 255);
+  fxLed[3] = dimmed(0xFF2000, (50 + int(60 * fl)) * v / 255);
+}
+// Marley's face in the brass of the door: two eyes in a livid light. They look at him, blink, and are not there.
+void face(int t, int len, bool) {
+  candles(50, PALE);
+  if (t < 350 || t > len - 400) return;
+  float fl = flutter(5, 80);
+  for (int i = 2; i <= 5; ++i) led(i, dimmed(GHOST, away(i) ? 40 : 90 + int(110 * fl)));
+  if (t < 1250 || t > 1360)
+    for (int i = 3; i <= 4; ++i) seg(i, 0x63, 120 + int(60 * fl));
+}
+// Every bell in the house rings: strokes from the middle one on top of the other, faster and faster.
+void bellsRiot(int t, int, bool) {
+  candles(50, PALE);
+  for (int k = 0; k < 9; ++k) {
+    int x = t - (260 * k - 9 * k * k);
+    if (x < 0) break;
+    for (int i = 0; i < DIGITS; ++i) {
+      float e = pulse(x - away(i) * 40, 160.0f);
+      if (e < 0.03f) continue;
+      seg(i, SEG_G, int(150 * e));
+      led(i, dimmed(0xC0FFD0, int(200 * e)));
+    }
+  }
+}
+// The air outside is full of them: links of chain drifting past, every other one the other way, in a wailing light.
+void phantoms(int t, int len, bool) {
+  int v = swell(t, len, 500, 700);
+  for (int i = 0; i < DIGITS; ++i) {
+    float w = 0.5f + 0.5f * sinf(2 * PI * (t / 900.0f - i / 5.0f));
+    seg(i, ((i & 1 ? t / 230 : t / 310) + i) & 1 ? 0x63 : 0x5C, (60 + int(70 * w)) * v / 255);
+    led(i, dimmed(GHOST, (30 + int(80 * w)) * v / 255));
+  }
+  candles(70, CORPSE);
+}
+// His sister comes for him: a second small stroke runs in from the right and stops beside him; then they go out
+// together.
+void fan(int t, int len, bool) {
+  constexpr int T_IN = 300, T_GO = 2400;
+  int v = swell(t, len, 300, 400), gone = t < T_GO ? 0 : (t - T_GO) / 150;  // half tubes they have gone, together
+  soft(SPIRIT, 85 * v / 255);
+  for (int h : {7 + gone, t < T_IN ? 99 : max(8, 15 - (t - T_IN) / 125) + gone}) {
+    if (h > 15) continue;
+    seg(h / 2, h & 1 ? LOW_R : LOW_L, 150 * v / 255);
+    led(h / 2, dimmed(X_GOLD, 120 * v / 255));
+  }
+}
+// The second spirit: a giant two tubes wide, robed in green, a torch held out on one side and Scrooge a small stroke
+// on the other. old: the end of his one night: grey, the torch out, and two children in the shelter of his robe.
+void giant(int t, int len, bool old) {
+  int v = swell(t, len, 500, 500), b = (old ? 120 : 185) * v / 255;
+  bool children = old && t > 900;
+  seg(2, LOW_R, 130 * v / 255);
+  seg(3, 0x31 | (children ? LOW_R : 0), b);
+  seg(4, 0x07 | (children ? LOW_L : 0), b);
+  for (int i = 0; i < DIGITS; ++i) led(i, hollyAt(i, (old ? 40 : 110) * v / 255));
+  for (int i = 3; i <= 4; ++i) led(i, dimmed(old ? 0xB0A030 : X_GREEN, (old ? 110 : 190) * v / 255));
+  if (old) return;
+  if (alight(5, 85)) seg(5, UP_L, 190 * v / 255);
+  led(5, dimmed(X_GOLD, int((140 + 115 * flutter(5, 90)) * v / 255)));
+}
+void brandy() {  // the pudding's blue flames, under the words
+  for (int i = 0; i < DIGITS; ++i) led(i, dimmed(0x3050FF, 60 + int(120 * flutter(i, 90))));
+}
+// The den: three hunched over what they took from the dead man, by one foul lamp.
+void den(int t, int len, bool) {
+  int v = swell(t, len, 500, 500);
+  seg(2, LOW_R, 90 * v / 255);
+  seg(3, SEG_DP, 90 * v / 255);
+  seg(4, LOW_L, 90 * v / 255);
+  seg(5, LOW_L, 90 * v / 255);
+  for (int i = 3; i <= 4; ++i) led(i, dimmed(0xA0B020, (60 + int(50 * flutter(3, 140))) * v / 255));
+}
+// The dead man: not upright like the living but one level line across four tubes, under a sheet, in a pale light.
+void body(int t, int len, bool) {
+  int v = swell(t, len, 700, 700);
+  for (int i = 2; i <= 5; ++i) { seg(i, SEG_G, 85 * v / 255); led(i, dimmed(GRAVE, 40 * v / 255)); }
+}
+// The churchyard: four stones in the snow. The red point of the Spirit's hand comes along them from the right and
+// stops over the empty place in the middle.
+void graves(int t, int len, bool) {
+  int v = swell(t, len, 600, 300);
+  for (int i = 0; i < DIGITS; ++i) {
+    if (i == 0 || i == 2 || i == 5 || i == 7) seg(i, 0x37, 70 * v / 255);
+    else if (hash(millis() / 450, i + 40) % 4 == 0) seg(i, SEG_DP, 60 * v / 255);
+    led(i, dimmed(GRAVE, 22 * v / 255));
+  }
+  int at = max(4, 7 - t / 450);
+  led(at, dimmed(BLOOD, 110 * v / 255));
+  if (at == 4) led(3, dimmed(BLOOD, 110 * v / 255));
+}
+// The boy and the prize bird, a 2 bigger than he is, hopping ahead of him across the display on the way to Bob's.
+void prizeBird(int t, int, bool) {
+  int at = 7 - t / 300;
+  holly(150);
+  if (at >= 0) { seg(at, t % 300 < 110 ? 0x43 : 0x5B, 255); led(at, dimmed(0xE08A20, 255)); }
+  if (at + 1 >= 0 && at + 1 < DIGITS) seg(at + 1, LOW_L, 220);
+}
+// Bob is late. The clock plays the clock again: nine; a quarter past; eighteen minutes and a half past.
+void lateBob(int t, int, bool) {
+  static const uint8_t AT[3][2] = {{0, 0}, {15, 0}, {18, 30}};
+  int k = min(2, t / 1100);
+  clockFrame(f, 9, AT[k][0], AT[k][1], hours12);
+  memset(bright, 150 + int(105 * pulse(t - k * 1100, 200.0f)), sizeof bright);
+  holly(110);
 }
 
 // The show, beat by beat: what the narrator says (SAY: the sentence, how bright, the light it stands in), the
 // pictures, and the title cards, each with how long it stands.
 #define SAY(text, peak, ...) {[](int t, int d, bool) { tell(t, d, text, peak); __VA_ARGS__; }, tellMs(text)}
+#define CHILL frost(30), candles(65, PALE)
+#define LANTERN burn(4, 255), byLight(SPIRIT)
+#define GLOOM wash(SHROUD, 16)
 const Scene SCENES[] = {
   // prologue
   {match, 4500},
   {title, 4050},
-  // stave one: Scrooge
-  SAY("Old Scrooge sits alone", 130, shiver(30), frost(34), candles(70, PALE)),
-  SAY("counting his gold", 140, glints(12), frost(30), candles(65, PALE)),
+  SAY("by Charles Dickens", 140, candles(200)),
+  // stave one: Marley's ghost
+  SAY("Old Marley is dead as a doornail", 125, shiver(25), frost(34), candles(mix(200, 70, t, 2500), PALE)),
+  SAY("Scrooge his partner goes on alone", 125, shiver(25), CHILL),
+  SAY("a tight fisted hand at the grindstone", 125, CHILL),
+  SAY("hard and sharp as flint", 125, CHILL),
+  SAY("secret and solitary as an oyster", 125, CHILL),
+  SAY("It is the night before Christmas", 130, CHILL),
+  SAY("London lies cold and biting in fog", 125, CHILL),
+  {fog, 2600},
+  SAY("In his office he counts his gold", 135, glints(12), CHILL),
   {coins, 4200},
-  SAY("A carol at his door", 150, frost(26), candles(mix(60, 150, t, d))),
-  {carollers, 2600},
+  SAY("His helper Bob Cratchit has one coal for a fire", 125, CHILL),
+  {oneCoal, 2200},
+  SAY("In bursts Fred his sister's son", 145, frost(24), candles(mix(65, 210, t, 1500)), soft(X_GOLD, mix(0, 60, t, 2500))),
+  SAY("A merry Christmas uncle", 175, candles(210), holly(mix(60, 130, t, 1500))),
   {bah, 1500},
-  {[](int, int, bool) { candles(45, PALE); }, 900},
-  // Marley's ghost
-  SAY("That night a chain on the stair", 125, frost(24), candles(55, t < 4500 ? PALE : CORPSE)),
-  {chain, 4200},
-  SAY("It is dead Jacob Marley", 150, haunt(t, d)),
-  SAY("I forged this chain in life", 150, haunt(t, d)),
-  SAY("Three ghosts shall call", 150, haunt(t, d)),
   {[](int t, int d, bool) {
-     card(t, d, "At OnE", 150, -1, 400, 500);
-     wash(GHOST, mix(55, 0, t, 1100));
-     candles(55, t < 800 ? CORPSE : FLAME);
-   }, 1800},
+     card(t, d, "HUMbUG", 185, -1, 60, 450);
+     for (int i = 1; i <= 6; ++i) led(i, dimmed(FROST, int(200 * pulse(t, 200.0f))));
+   }, 1500},
+  SAY("Boil such fools in their puddings", 130, frost(30), candles(45, PALE)),
+  SAY("Fred still bids his uncle to dinner", 140, frost(24), candles(120), soft(X_GOLD, 40)),
+  SAY("Scrooge refuses", 125, CHILL),
+  SAY("A pair of callers beg a little for the poor", 130, CHILL),
+  SAY("Are there no prisons says Scrooge", 135, CHILL),
+  SAY("no poorhouses", 135, CHILL),
+  SAY("Let the poor die", 135, frost(36), candles(55, PALE)),
+  SAY("and decrease the surplus population", 135, frost(36), candles(55, PALE)),
+  SAY("A boy sings a carol at his door", 140, frost(26), candles(mix(60, 150, t, d))),
+  {carollers, 2600},
+  {dark, 500},
+  SAY("Scrooge chases the singer off", 125, frost(30), candles(45, PALE)),
+  SAY("Bob gets Christmas day off grudgingly", 125, CHILL),
+  SAY("Scrooge goes to his cold lonely house", 120, frost(26), candles(55, PALE)),
+  SAY("On his door he sees Marley's face", 120, frost(22), candles(50, PALE)),
+  {face, 2400},
+  SAY("All the bells in the house start ringing", 125, frost(22), candles(50, PALE)),
+  {bellsRiot, 2400},
+  SAY("Then a chain clanging on the stairs", 125, frost(22), candles(55, t < 4500 ? PALE : CORPSE)),
+  {chain, 4200},
+  SAY("Through the door glides Marley's ghost", 150, haunt(t, d)),
+  SAY("bound in a chain of ledgers deeds and steel purses", 150, haunt(t, d)),
+  SAY("I forged this chain in life yard by yard", 150, haunt(t, d)),
+  SAY("Yours is as long and longer", 150, haunt(t, d)),
+  SAY("No rest no peace for us", 150, haunt(t, d)),
+  SAY("The good of others should be our business", 150, haunt(t, d)),
+  SAY("You can still escape this fate", 150, haunt(t, d)),
+  SAY("Three Spirits shall haunt you", 155, haunt(t, d), wash(0xC0FFE0, int(200 * pulse(t - 500, 80.0f))),
+      wash(0xC0FFE0, int(200 * pulse(t - 780, 80.0f))), wash(0xC0FFE0, int(200 * pulse(t - 1060, 80.0f)))),
+  SAY("the first as the bell tolls one", 150, haunt(t, d)),
+  SAY("Outside the air is full of ghosts in chains", 140, haunt(t, d)),
+  {phantoms, 3200},
   {[](int, int, bool) { candles(45); }, 700},
-  // stave two: the past
+  // stave two: the first of the three spirits
   {strikeOne, 5200},
   {spiritLight, 1500},
-  SAY("Ghost of Christmas Past", 165, soft(SPIRIT, 125)),
-  SAY("A boy alone at school", 150, soft(SPIRIT, 80)),
+  SAY("The Ghost of Christmas Past", 170, LANTERN),
+  SAY("a child yet so old on its head a clear light", 170, LANTERN),
+  SAY("It leads Scrooge to his old school", 165, LANTERN),
+  SAY("A boy sits there alone", 150, soft(SPIRIT, 80)),
   {alone, 1800},
-  SAY("One happy dance", 175, soft(X_GOLD, 135)),
+  SAY("The boy is Scrooge", 150, soft(SPIRIT, 80)),
+  SAY("His little sister Fan runs in", 160, soft(SPIRIT, 100)),
+  {fan, 3600},
+  SAY("Dear brother father sends for you", 165, soft(X_GOLD, 110)),
+  SAY("She died young and left one child Fred", 150, soft(SPIRIT, 80)),
+  SAY("Then his first boss a jolly old soul", 170, soft(X_GOLD, 125)),
+  SAY("clears the floor for a Christmas ball", 175, soft(X_GOLD, 135)),
   {[](int t, int d, bool) { dance(t, d, false); }, 3870},
+  SAY("So little gold so great a joy", 170, soft(X_GOLD, 120)),
+  SAY("and Scrooge feels a pang for Bob", 155, soft(SPIRIT, 90)),
   {belle, 2000},
-  {[](int t, int d, bool) {
-     card(t, d, "HE CHOSE", mix(150, 115, t, d));
-     wash(blend(ROSE, FROST, t * 255 / d), mix(110, 45, t, d));
-   }, 2000},
+  SAY("A golden idol has replaced her she says", 150, wash(blend(ROSE, FROST, t * 255 / d), mix(110, 55, t, d))),
   {gold, 1700},
-  SAY("She said goodbye", 130, wash(blend(ROSE, FROST, 128), 60)),
+  SAY("Be happy in the life you chose", 135, wash(blend(ROSE, FROST, 128), 60)),
   {belleGoes, 2600},
+  SAY("Spirit no further", 150, burn(4.0f - 1.5f * t / d, 255), byLight(SPIRIT)),
   {snuff, 1300},
-  // stave three: the present
+  // stave three: the second of the three spirits
   {[](int t, int, bool) { toll(t, 2, 1300, RUDDY, 235, 190); candles(45); }, 2800},
   {blaze, 1200},
-  SAY("Ghost of Christmas Present", 195, holly(165)),
-  SAY("At Bob's house a tiny goose", 185, hearth(150, false)),
+  SAY("The Ghost of Christmas Present", 195, holly(165)),
+  SAY("a jolly giant in green holding a torch", 190, holly(150)),
+  {[](int t, int d, bool) { giant(t, d, false); }, 2800},
+  SAY("At Bob Cratchit's poor house", 185, hearth(150, false)),
   {[](int t, int d, bool) { hearth(swell(t, d, 400, 250)); }, 2600},
-  SAY("Tiny Tim is ill", 190, hearth(110, false), soft(X_GOLD, 70)),
+  SAY("No one has seen such a goose", 190, hearth(150, false)),
+  SAY("and a pudding afire in brandy", 190, hearth(70, false), brandy()),
+  SAY("Tiny Tim sits close to his father", 190, hearth(110, false), soft(X_GOLD, 70)),
   {family, 3600},
   {[](int t, int d, bool) {
      card(t, d, "bLESS US", mix(150, 195, t, 1200), -1, 450, 400);
      hearth(70, false);
      soft(X_GOLD, mix(90, 160, t, 1200));
    }, 2200},
-  SAY("Spirit shall he die", 170, hearth(90, false)),
-  SAY("Unless he is helped", 150, hearth(mix(90, 50, t, d), false)),
+  SAY("Spirit say he shall be spared", 175, hearth(90, false)),
+  SAY("I see a seat unused and a crutch laid by", 160, hearth(70, false)),
+  SAY("If nothing changes the child shall die", 155, hearth(55, false)),
+  SAY("Then let it die and decrease the surplus population", 150, frost(40), hearth(30, false)),
+  SAY("Scrooge hangs his head", 135, hearth(40, false)),
   {familyFades, 3700},
-  // stave four: the future
+  SAY("At Fred's house laughter and riddles", 190, holly(165)),
+  {[](int t, int d, bool) { dance(t, d, false); }, 2150},
+  SAY("A beast that snarls and grunts about London", 185, holly(150)),
+  SAY("It's uncle Scrooge", 195, holly(165), glints(20)),
+  SAY("Still Fred lifts his glass to the old boy", 185, holly(150)),
+  SAY("Under the Spirit's robe a boy and a girl hide", 150, holly(mix(120, 40, t, d))),
+  {[](int t, int d, bool) { giant(t, d, true); }, 3200},
+  SAY("The boy is Ignorance the girl is Need", 140, wash(0xB0A030, 50)),
+  SAY("Are there no prisons says the Spirit", 135, frost(36)),
+  SAY("no poorhouses", 135, frost(36)),
+  // stave four: the last of the spirits
   {[](int t, int, bool) { toll(t - 1200, 3, 1500, 0x7050FF, 150, 120, 62); }, 5700},
   {phantom, 5600},
-  {[](int t, int d, bool) { card(t, d, "FUtUrE", 90, 2, 600, 600); }, 2200},
+  SAY("The last Spirit is a hooded shape that only points", 90, GLOOM),
+  SAY("Traders in the city laugh at a death", 90, GLOOM),
+  SAY("It shall be a cheap funeral", 90, GLOOM),
+  SAY("I shall go if a lunch is offered", 90, GLOOM),
+  SAY("In a filthy shop three sell a dead one's goods", 90, GLOOM),
+  {den, 2600},
+  SAY("his spoons his shirt his bed curtains", 90, wash(0xA0B020, 22)),
+  SAY("On a bare bed under a sheet lies a body", 88, GLOOM),
+  {body, 3000},
+  SAY("No one sheds a tear", 88, wash(GRAVE, 20)),
+  SAY("At Bob's house all is still", 90, wash(GRAVE, 26)),
   {emptyPlace, 4400},
-  SAY("Tiny Tim is gone", 90, wash(GRAVE, 26)),
-  SAY("A stone no one tends", 90, wash(GRAVE, 26)),
+  SAY("Oh his little little child cries Bob", 95, wash(GRAVE, 26)),
+  SAY("Then a cold neglected churchyard", 88, wash(GRAVE, 22)),
+  {graves, 2800},
+  SAY("The Spirit points to a stone", 90, wash(GRAVE, 22), led(3, dimmed(BLOOD, 100)), led(4, dimmed(BLOOD, 100))),
   {stone, 4400},
-  SAY("Spirit is it too late", 115, wash(BLOOD, 34)),
-  SAY("I shall change", 125, wash(BLOOD, mix(34, 12, t, d))),
+  SAY("No Spirit oh no no", 120, wash(BLOOD, 40)),
+  SAY("I can change I shall change", 125, wash(BLOOD, 36)),
+  SAY("I shall hold Christmas in this heart all the year", 125, wash(BLOOD, 32)),
+  SAY("Let this stone be blotted clean", 125, wash(BLOOD, mix(32, 12, t, d))),
   {tooLate, 2600},
   {dark, 1300},
-  // stave five: the morning
+  // stave five: the end of it
   {[](int t, int, bool) { candles(mix(0, 120, t, 1200), FLAME, true); }, 1400},
-  SAY("He is in his bed", 165, candles(160)),
-  SAY("It is Christmas day", mix(170, 215, t, d), candles(200), soft(X_GOLD, mix(0, 110, t, d))),
+  SAY("He is in his bed and it is his bedpost", 170, candles(170)),
+  SAY("Best of all the years ahead are his", mix(170, 215, t, d), candles(200), soft(X_GOLD, mix(0, 110, t, d))),
   {[](int t, int d, bool) { card(t, d, "nOt", 170, -1, 350, 120); candles(200, FLAME, true); soft(X_GOLD, 110); }, 1300},
   {notTooLate, 2300},
-  {bells, 3870},
-  {[](int t, int d, bool) { card(t, d, "SCrOOGE", 255, -1, 200, 250); holly(165); }, 1700},
+  SAY("as light as a feather as happy as an angel", 255, soft(X_GOLD, 150), candles(220)),
   {laugh, 2800},
+  SAY("He flings open the shutters", 255, soft(X_GOLD, mix(110, 200, t, d))),
+  SAY("no fog but a clear bright golden day", 255, soft(0xFFD070, 200)),
+  {bells, 3870},
+  SAY("He calls to a boy for the date", 255, holly(150)),
+  SAY("Today sir is Christmas day", 255, holly(165), glints(20)),
+  SAY("The Spirits did it all in one night", 255, soft(X_GOLD, 150)),
+  SAY("Go buy the great bird at the poulterer's", 255, holly(150)),
+  {prizeBird, 2800},
+  SAY("It is for Bob Cratchit's house", 255, holly(150)),
+  SAY("To the poor he gifts a fortune", 255, soft(X_GOLD, 150), glints(25)),
+  SAY("At Fred's door he begs to join the dinner", 255, holly(150)),
+  SAY("Fred's joy nearly tears his hand off", 255, holly(165)),
   {[](int t, int d, bool) { dance(t, d, true); }, 2150},
-  SAY("A huge bird for Bob", 255, holly(165)),
+  SAY("The day after Bob is late", 255, holly(110)),
+  {lateBob, 3600},
+  SAY("I shall not stand this any longer snarls Scrooge", 255, frost(60)),
+  SAY("and so I shall raise your salary", 255, soft(X_GOLD, 170), wash(BELL, int(255 * pulse(t - 4300, 300.0f)))),
+  SAY("Go buy coal before you dot another i Bob Cratchit", 255, hearth(150, false)),
+  SAY("Scrooge did it all and far further", 255, soft(X_GOLD, 150)),
   {timLives, 4800},
-  SAY("and Tiny Tim did not die", 255, flames(t, 200)),
-  {[](int t, int d, bool) { card(t, d, "GOd", 230); flames(100000, 200); }, 1500},
-  {[](int t, int d, bool) { card(t, d, "bLESS US", 245); flames(100000, 210); }, 2000},
+  SAY("To Tiny Tim that did not die he is a second father", 255, flames(t, 200)),
+  SAY("as good a friend as good a boss as good a soul", 255, flames(100000, 200)),
+  SAY("as the good old city had", 255, flames(100000, 200)),
+  SAY("People said none held Christmas as he did", 255, flames(100000, 200)),
+  SAY("Let that be truly said of us all", 255, flames(100000, 205)),
+  SAY("And so as Tiny Tim said", 255, flames(100000, 205)),
+  {[](int t, int d, bool) { card(t, d, "GOd", 255); flames(100000, 210); }, 1500},
+  {[](int t, int d, bool) { card(t, d, "bLESS US", 255); flames(100000, 215); }, 2000},
   {[](int t, int d, bool) { card(t, d, "EVErYOnE", 255, -1, 300, 600); flames(100000, 225); }, 2600},
-  {[](int t, int d, bool enter) { home(t, d, enter); }, 8000},
+  // and how long it is until Christmas
+  {[](int t, int d, bool) {
+     tell(t, d, christmasNow() ? "Merry Christmas" : "Seconds until Christmas", 255);
+     flames(100000, 215);
+   }, tellMs("Seconds until Christmas")},
+  {[](int t, int d, bool enter) { counting(t, d, enter, christmasNow() ? -1 : secondsToChristmas(), FLAME); }, 12000},
 };
+#undef CHILL
+#undef LANTERN
+#undef GLOOM
 constexpr int N = sizeof SCENES / sizeof *SCENES;
 }  // namespace carol

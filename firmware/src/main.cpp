@@ -28,9 +28,10 @@
 //     slots          the time; every ten seconds the digits spin and lock in from the left
 //     show           the grand show (92 s), once, then back to the face
 //     christmas      the Christmas show (43 s): snow, candles, "Merry Christmas", candy cane, the tree, fireworks, the time
-//     carol          "CHr.CArOL", then A Christmas Carol (4 min): Dickens's story told in scrolling sentences, pictures
-//                    and light; see carol.h
-//     match girl     "MAtCH.GrL", then The Little Match Girl (10 min): Andersen's tale told the same way; see match.h
+//     carol          "CHr.CArOL", then A Christmas Carol (17 min): Dickens's story told in scrolling sentences, pictures
+//                    and light, ending on the seconds left until Christmas; see carol.h
+//     match girl     "MAtCH.GrL", then The Little Match Girl (10 min): Andersen's tale told the same way, ending on the
+//                    seconds left of the old year; see match.h
 //   In the four shows UP and DOWN skip ten seconds forwards and back (hold to keep going).
 // Christmas (Christmas Eve 18:00 to the end of the second day; in the USA zone Christmas Day): red and green lights
 //   and snow in the decimal points on the time and datetime faces, a Christmas scene every five minutes, the whole
@@ -869,14 +870,26 @@ uint8_t chimeMode = 1;  // 0 never, 1 on the hour, 2 every minute; saved
 // While it is Christmas (see christmasNow) it plays the Christmas scenes in a loop; after that it aims at next year.
 bool christmasNow();
 void christmasLoop(uint32_t now);
-void countdown(uint32_t now) {
-  if (christmasNow()) { christmasLoop(now); return; }
+// seconds from now to the Christmas the countdown aims at (Christmas Eve 18:00; where the month comes first,
+// Christmas Day 00:00), this year's or, once that has passed, next year's; year: which one
+int32_t secondsToChristmas(int *year = nullptr) {
   bool us = monthFirst();
   DateTime target{locNow.y, 12, int8_t(us ? 25 : 24), int8_t(us ? 0 : 18), 0, 0};
   int32_t left = secondsBetween(locNow, target);
   if (left <= 0) { ++target.y; left = secondsBetween(locNow, target); }
+  if (year) *year = target.y;
+  return left;
+}
+int32_t secondsToNewYear() {  // what is left of the year
+  DateTime target{int16_t(locNow.y + 1), 1, 1, 0, 0, 0};
+  return secondsBetween(locNow, target);
+}
+void countdown(uint32_t now) {
+  if (christmasNow()) { christmasLoop(now); return; }
+  int year;
+  int32_t left = secondsToChristmas(&year);
   char text[40];
-  snprintf(text, sizeof text, "Seconds until Christmas %d", target.y);
+  snprintf(text, sizeof text, "Seconds until Christmas %d", year);
   uint32_t scroll = marqueeMs(text, 250), ph = (now - pageSince) % (scroll + 20000);
   uint8_t f[DIGITS];
   if (ph < scroll) marqueeFrame(f, text, ph, 250);
