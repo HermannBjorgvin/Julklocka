@@ -8,6 +8,8 @@
 // their own time: the March, the Dance of the Sugar Plum Fairy (the celesta's first strain) and the Waltz of the
 // Flowers (the horns' theme, the clarinet's answer, the strings' tune). The other dances are their rhythm, their
 // register and a colour each: Spanish, Arabian, Chinese, Russian, the flurries' waltz.
+// The Sugar Plum Fairy, the Trepak and the Waltz keep the time of one recorded performance each (follow() and the
+// tables of beat times beside the tunes), not a metronome's, so that recording stays in step under a film of the clock.
 // Notes are the level bars; the uprights are left for dancers. Under the March a rank of tin soldiers steps in time;
 // the Sugar Plum Fairy is one small bright stroke that stands on whichever key is sounding; under the Waltz the
 // flowers sway in three, and when the strings come in they are bright.
@@ -71,11 +73,14 @@ void keys(int t, const Note *n, int count, int tick, int lo, int hi, const uint3
   }
 }
 
-// The March (G major, 4/4): the brass fanfare, the strings' answer.
-#define FANFARE {62, 6}, {62, 2}, {62, 2}, {62, 2}, {64, 6}, {64, 6}, {66, 6}, {62, 6}, {64, 12}
+// The March (G major, 4/4, 152 to the minute): the brass fanfare, twice, as Tchaikovsky has it, then four bars of the
+// strings running. CALL is the fanfare as a bugle sounds it, at the double.
+#define FANFARE {62, 12}, {62, 4}, {62, 4}, {62, 4}, {64, 12}, {64, 12}, {66, 12}, {62, 12}, {64, 24}
+#define CALL {62, 6}, {62, 2}, {62, 2}, {62, 2}, {64, 6}, {64, 6}, {66, 6}, {62, 6}, {64, 12}
 #define ANSWER_1 {60, 6, 1}, {62, 6, 1}, {60, 6, 1}, {59, 6, 1}, {57, 6, 1}, {55, 6, 1}, {54, 6, 1}, {57, 6, 1}
 #define ANSWER_2 {59, 6, 1}, {60, 6, 1}, {59, 6, 1}, {57, 6, 1}, {55, 6, 1}, {54, 6, 1}, {52, 6, 1}, {51, 6, 1}
-constexpr Note MARCH[] = {FANFARE, ANSWER_1, FANFARE, ANSWER_2, FANFARE, ANSWER_1, FANFARE, {67, 24}};
+constexpr Note MARCH[] = {FANFARE, FANFARE, ANSWER_1, ANSWER_2, ANSWER_1,
+                          {55, 6, 1}, {57, 6, 1}, {59, 6, 1}, {62, 6, 1}, {67, 24}};
 constexpr int MARCH_TICK = 33, MARCH_MS = ticks(MARCH) * MARCH_TICK + 700;
 const uint32_t MARCH_COLOURS[] = {BRASS, STRINGS};
 void march(int t, int, bool) {
@@ -87,50 +92,80 @@ void march(int t, int, bool) {
   keys(t, MARCH, sizeof MARCH / sizeof *MARCH, MARCH_TICK, 51, 67, MARCH_COLOURS, 140, true);
 }
 
-// The Dance of the Sugar Plum Fairy (E minor, 2/4): two bars of plucked strings, the celesta's phrase, the bass
-// clarinet's run down, the second phrase, the run, and one last note of hers.
+// A real performance does not keep a metronome's time. A number that is played to a recording has a table of where
+// each step of its score (here a quaver) falls in that recording, in ms from the first; follow() turns the scene's
+// time into the score's own, so many ms to the step, and everything written against the score keeps step with the
+// playing. Past the last step it carries on at that step's pace.
+int follow(int t, const uint16_t *at, int n, int unit) {
+  int k = 1;
+  while (k < n - 1 && t >= at[k]) ++k;
+  return (k - 1) * unit + (t - at[k - 1]) * unit / (at[k] - at[k - 1]);
+}
+
+// The Dance of the Sugar Plum Fairy (E minor, 2/4), as Philip Milman's orchestra plays it: the last two of the four
+// bars of plucked strings, the celesta's first phrase, the bass clarinet's run down over the bar line, her second
+// phrase and the run again. PLUM_AT is that playing, quaver by quaver, from the third bar's first pluck (4.321 s into
+// the recording).
 #define PLUM_1 {REST, 6}, {67, 3}, {64, 3}, {67, 6}, {66, 6}, {63, 6}, {64, 6}, {62, 3}, {62, 3}, {62, 6}, \
                {61, 3}, {61, 3}, {61, 6}, {60, 3}, {60, 3}, {60, 6}, {59, 3}, {64, 3}, {60, 3}, {64, 3}, {59, 6}, {REST, 6}
-#define PLUM_2 {60, 6}, {59, 6}, {67, 3}, {67, 3}, {67, 6}, {66, 3}, {66, 3}, {66, 6}, {64, 3}, {64, 3}, {64, 6}, \
-               {63, 3}, {66, 3}, {64, 3}, {66, 3}, {63, 6}, {REST, 6}
-constexpr Note PLUM[] = {{REST, 48}, PLUM_1, {REST, 24}, PLUM_2, {REST, 24}, {64, 12}};
-constexpr int PLUM_TICK = 75, PLUM_BAR = 24 * PLUM_TICK, PLUM_MS = ticks(PLUM) * PLUM_TICK + 900;
+#define PLUM_2 {REST, 6}, {67, 3}, {64, 3}, {67, 6}, {66, 6}, {60, 6}, {59, 6}, {67, 3}, {67, 3}, {67, 6}, \
+               {66, 3}, {66, 3}, {66, 6}, {64, 3}, {64, 3}, {64, 6}, {63, 3}, {66, 3}, {64, 3}, {66, 3}, {63, 6}, {REST, 6}
+constexpr Note PLUM[] = {{REST, 48}, PLUM_1, PLUM_2};
+constexpr uint16_t PLUM_AT[] = {
+  0, 509, 1029, 1556, 2084, 2602, 3119, 3630, 4143, 4655, 5163, 5681,
+  6190, 6715, 7240, 7734, 8223, 8733, 9246, 9750, 10265, 10767, 11291, 11854,
+  12379, 12920, 13401, 13917, 14439, 14967, 15499, 15996, 16497, 16999, 17519, 18023,
+  18545, 19037, 19569, 20136, 20719,
+};
+constexpr int PLUM_QUAVERS = sizeof PLUM_AT / sizeof *PLUM_AT;
+constexpr int PLUM_TICK = 87, PLUM_BAR = 24 * PLUM_TICK, PLUM_MS = PLUM_AT[PLUM_QUAVERS - 1] + 900;
+static_assert(ticks(PLUM) == 6 * (PLUM_QUAVERS - 1), "the Sugar Plum's score and its playing are not the same length");
 const uint32_t PLUM_COLOURS[] = {SILVER};
 void nightEnds(int tubes);
-void sugarPlum(int t, int, bool) {
+void sugarPlum(int real, int, bool) {
   nightEnds(2);
-  int bar = t / PLUM_BAR, in = t % PLUM_BAR, beat = in / (6 * PLUM_TICK);
-  if (bar < 11) {  // the plucked strings: a soft light at both ends on every quaver, the first of each pair deeper
+  int t = follow(real, PLUM_AT, PLUM_QUAVERS, 6 * PLUM_TICK);
+  int in = t % PLUM_BAR, beat = in / (6 * PLUM_TICK);
+  if (t < 10 * PLUM_BAR + 3 * PLUM_TICK) {  // the plucked strings: a soft light at both ends on every quaver, the first of each pair deeper
     float e = pulse(in % (6 * PLUM_TICK), 110.0f);
     for (int i : {0, DIGITS - 1}) led(i, dimmed(beat & 1 ? 0x5038A0 : DEEP, int((beat & 1 ? 70 : 110) * e)));
   }
-  if (bar == 6 || bar == 10) {  // the bass clarinet: a dark run from the right end to the left
-    int at = 7 - in * 8 / (18 * PLUM_TICK);
-    if (at >= 0) { faint(at, BASE, 115); led(at, dimmed(0x2040FF, 150)); }
+  for (int bar : {5, 9}) {  // the bass clarinet, from the last quaver of each phrase: a dark run from the right end to the left
+    int x = t - (bar * PLUM_BAR + 18 * PLUM_TICK), at = 7 - x / PLUM_TICK;
+    if (x >= 0 && at >= 0) { faint(at, BASE, 115); led(at, dimmed(0x2040FF, 150)); }
   }
   keys(t, PLUM, sizeof PLUM / sizeof *PLUM, PLUM_TICK, 59, 67, PLUM_COLOURS, 300, false);
   if (keyTube >= 0)  // the Fairy: on the key that is sounding, on the other foot each time
     seg(keyTube, keyBar == BASE ? (keyNote & 1 ? LOW_L : LOW_R) : (keyNote & 1 ? UP_L : UP_R), 0);
 }
 
-// The Waltz of the Flowers (3/4; here in G): the four horns' theme, the clarinet's answer, the theme again and the
-// long answer, then the strings' tune.
+// The Waltz of the Flowers (3/4; here in G), as the U.S. Army Band plays it. The horns' sixteen bars are heard once
+// under the two sentences before; the scene is their second time through, and then the great tune. The horn call
+// and the tune are the notes as written; between them the answers, as near as eight tubes can say. FLOWERS_AT is that
+// playing, bar by bar, from the horn call's first note (84.667 s into the recording).
 constexpr Note FLOWERS[] = {
-  {50, 12}, {55, 12}, {59, 12}, {60, 24}, {59, 12}, {59, 36},
+  {50, 12}, {55, 12}, {59, 12}, {60, 24}, {59, 12}, {59, 36}, {REST, 36},                                // the call
+  {50, 12}, {55, 12}, {59, 12}, {60, 12}, {59, 12}, {57, 12}, {62, 24}, {55, 12}, {REST, 36},            // and again
   {REST, 12, 1}, {50, 6, 1}, {52, 6, 1}, {53, 6, 1}, {55, 6, 1}, {56, 6, 1}, {59, 6, 1}, {56, 6, 1}, {59, 6, 1}, {57, 12, 1},
-  {50, 12}, {55, 12}, {59, 12}, {50, 12}, {55, 12}, {59, 12}, {60, 12}, {59, 12}, {57, 12}, {62, 24}, {55, 12},
-  {REST, 12, 1}, {53, 6, 1}, {55, 6, 1}, {56, 6, 1}, {57, 6, 1}, {59, 6, 1}, {62, 6, 1}, {59, 6, 1}, {62, 6, 1}, {60, 12, 1},
+  {50, 12}, {55, 12}, {59, 12}, {62, 24}, {55, 12},
   {REST, 12, 1}, {57, 6, 1}, {59, 6, 1}, {60, 6, 1}, {62, 6, 1}, {63, 6, 1}, {66, 6, 1}, {64, 6, 1}, {63, 6, 1}, {64, 6, 1}, {66, 6, 1},
-  {69, 6, 1}, {67, 6, 1}, {66, 6, 1}, {67, 6, 1}, {64, 6, 1}, {60, 6, 1}, {59, 24, 1}, {57, 12, 1},
+  {69, 6, 1}, {67, 6, 1}, {66, 6, 1}, {67, 6, 1}, {64, 6, 1}, {60, 6, 1},
   {REST, 24, 2}, {64, 12, 2}, {67, 36, 2}, {66, 4, 2}, {67, 4, 2}, {66, 4, 2}, {65, 12, 2}, {66, 12, 2}, {72, 36, 2}, {71, 36, 2},
   {69, 36, 2},
 };
-constexpr int FLOWERS_TICK = 27, FLOWERS_BAR = 36 * FLOWERS_TICK, FLOWERS_MS = ticks(FLOWERS) * FLOWERS_TICK + 2600;
-constexpr int FLOWERS_TUNE = 15 * FLOWERS_BAR;  // where the strings come in
+constexpr uint16_t FLOWERS_AT[] = {
+  0, 910, 1820, 2730, 3611, 4503, 5394, 6271, 7149, 7997, 8841, 9739,
+  10617, 11534, 12438, 13349, 14261, 15163, 16072, 16986, 17881, 18767,
+};
+constexpr int FLOWERS_BARS = sizeof FLOWERS_AT / sizeof *FLOWERS_AT;
+constexpr int FLOWERS_TICK = 25, FLOWERS_BAR = 36 * FLOWERS_TICK, FLOWERS_MS = FLOWERS_AT[FLOWERS_BARS - 1] + 3200;
+constexpr int FLOWERS_TUNE = 16 * FLOWERS_BAR;  // where the tune comes in
+static_assert(ticks(FLOWERS) == 36 * (FLOWERS_BARS - 1), "the Waltz's score and its playing are not the same length");
 const uint32_t FLOWERS_COLOURS[] = {0xFFB040, MINT, 0xFF5090};
-void flowers(int t, int len, bool) {
+void flowers(int real, int len, bool) {
+  int t = follow(real, FLOWERS_AT, FLOWERS_BARS, FLOWERS_BAR);
   int in = t % FLOWERS_BAR, beat = in / (12 * FLOWERS_TICK), bloom = constrain((t - FLOWERS_TUNE) * 255 / 3000, 0, 255);
-  int out = min(255, (len - t) * 255 / 1500);
+  int out = min(255, (len - real) * 255 / 1500);
   nightEnds(3);
   float e = pulse(in % (12 * FLOWERS_TICK), 120.0f);
   for (int i = 0; i < DIGITS; ++i) {  // one-two-three under it all, and once the strings sing, every light in flower
@@ -304,7 +339,7 @@ void battle(int t, int len, bool) {
       led(i, dimmed(RATEYE, 62 * v / 255));
     }
   }
-  static constexpr Note BUGLE[] = {FANFARE, FANFARE};
+  static constexpr Note BUGLE[] = {CALL, CALL};
   keys(t - 200, BUGLE, sizeof BUGLE / sizeof *BUGLE, 30, 62, 77, MARCH_COLOURS, 120, true, 200 * v / 255);
   if (t < 1700 || front < 1) return;  // the cannon waits for the bugle, and needs a man to fire it
   int gun = front - 1;
@@ -419,24 +454,31 @@ void tea(int t, int len, bool) {
     led(6, dimmed(JADE, 150 * v / 255));
   }
 }
-// Candy canes, Russian: the trepak's stamp, faster and faster: STAMP ta-ta STAMP ta-ta, STAMP STAMP STAMP, the
-// dancers squatting and leaping by turns.
-void trepak(int t, int len, bool) {
+// Candy canes, Russian: the trepak as Philip Milman's orchestra plays it, its first eight bars: a great stamp that
+// rings a whole bar and "ta ta STAMP", twice; then the running steps, the off beat the harder, up to one last stamp,
+// the dancers squatting and leaping by turns; and on the ninth bar's first beat everything is red. TREPAK_AT is that
+// playing, every second bar, from the first stamp (0.820 s into the recording).
+constexpr uint16_t TREPAK_AT[] = {0, 1665, 3301, 4963, 6587};
+constexpr int TREPAK_MS = TREPAK_AT[4] + 800;
+void trepak(int real, int len, bool) {
   nightEnds(1);
-  static const uint8_t KIND[16] = {2, 0, 1, 1, 2, 0, 1, 1, 2, 0, 2, 0, 2, 0, 0, 0};  // stamp, nothing, tap, in semiquavers
-  int v = swell(t, len, 100, 300);
-  float beats = t / 150.0f + float(t) * t / (len * 260.0f);  // semiquavers so far: it speeds up
-  int k = int(beats), x = int((beats - k) * 150);
-  int kind = KIND[k % 16];
-  bool last = t > len - 700;
-  if (last) { memset(f, 0x7F, sizeof f); memset(bright, 215 * v / 255, sizeof bright); wash(0xFF1010, 220 * v / 255); return; }
-  float e = pulse(x, 60.0f);
+  // semiquaver by semiquaver: 3 the great stamp, 2 a stamp, 1 a step
+  static const uint8_t KIND[64] = {3, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 0,
+                                   1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0, 2, 0, 0, 0};
+  constexpr int SEMI = 100;  // the score's ms to a semiquaver
+  int v = swell(real, len, 100, 300), t = follow(real, TREPAK_AT, 5, 16 * SEMI);
+  if (t >= 64 * SEMI) { memset(f, 0x7F, sizeof f); memset(bright, 215 * v / 255, sizeof bright); wash(0xFF1010, 220 * v / 255); return; }
+  int struck = t / SEMI, turns = 0;
+  while (!KIND[struck]) --struck;  // the stroke that is sounding
+  for (int j = 0; j <= struck; ++j) turns += KIND[j] != 0;
+  int kind = KIND[struck];
+  float e = pulse(t - struck * SEMI, kind == 3 ? 330.0f : kind == 2 ? 110.0f : 60.0f);
   for (int i = 0; i < DIGITS; ++i) {
-    bool up = ((i + k / 4) & 1) != 0;
-    if (kind == 2) {
+    bool up = ((i + turns) & 1) != 0;
+    if (kind >= 2) {
       seg(i, up ? UP_L | UP_R | TOP : LOW_L | LOW_R | BASE, (130 + int(80 * e)) * v / 255);
       led(i, dimmed(up ? 0xFFFFFF : 0xFF1010, (80 + int(175 * e)) * v / 255));
-    } else if (kind == 1) {
+    } else {
       faint(i, up ? TOP : BASE, 105 * v / 255);
       led(i, dimmed(0xFF1010, int(90 * e) * v / 255));
     }
@@ -593,7 +635,7 @@ const Scene SCENES[] = {
   {tea, 4960},
   {[](int t, int d, bool) { hour(t, d, 4); }, hourMs(4)},
   {[](int t, int d, bool) { card(t, d, "CAndY", 200); holly(140); nightEnds(1); }, 1300},
-  {trepak, 6400},
+  {trepak, TREPAK_MS},
   {[](int t, int d, bool) { hour(t, d, 5); }, hourMs(5)},
   SAY("Then the Fairy herself", 170, wash(SILVER, mix(20, 70, t, d)), nightEnds(2)),
   SAY("light as sugar on bells of glass", 170, wash(SILVER, 60), glints(25), nightEnds(2)),
