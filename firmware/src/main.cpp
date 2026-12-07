@@ -71,8 +71,8 @@
 //   "F t r g b s" flashes tube t's light in that colour for s seconds (a simple notification hook),
 //   "C n" sets when the clock strikes: 0 never, 1 on the hour, 2 every minute (to show it off); saved,
 //   "W n" sets the power-on show: 0 none, 1 the ceremony, 2 the grand show; saved,
-//   "Y 1" / "Y 0" turns filming on and off: the tubes refresh at exactly 200 Hz, for a camera at 1/100 or 1/50 s
-//   (not saved),
+//   "Y 1" / "Y 0" turns filming on and off: the tubes refresh at exactly 200 Hz, for a camera at 1/100 or 1/50 s,
+//   and before Christmas Day the Match Girl counts what is left of the year as if it were that day (not saved),
 //   "R" prints what the tubes show right now (one hex byte a tube, left to right), the lights, each tube's
 //   share of the brightness, and the fainter second set of segments with its share,
 //   "X hh" lights the segments in hex byte hh (bit 0 = a ... bit 6 = g, bit 7 = decimal point) on all tubes for 5 s,
@@ -932,9 +932,10 @@ int32_t secondsToChristmas(int *year = nullptr) {
   if (year) *year = target.y;
   return left;
 }
-int32_t secondsToNewYear() {  // what is left of the year
-  DateTime target{int16_t(locNow.y + 1), 1, 1, 0, 0, 0};
-  return secondsBetween(locNow, target);
+int32_t secondsToNewYear() {  // what is left of the year. Filming before Christmas Day: as if it were that day already
+  DateTime target{int16_t(locNow.y + 1), 1, 1, 0, 0, 0}, from = locNow;
+  if (filming && from.mo == 12 && from.d < 25) from.d = 25;
+  return secondsBetween(from, target);
 }
 void countdown(uint32_t now) {
   if (christmasNow()) { christmasLoop(now); return; }

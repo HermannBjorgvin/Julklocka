@@ -204,7 +204,7 @@ burns down. In that light come the iron hearth, the roast goose (a 2, which hops
 Christmas tree; its candles rise up through the tubes the way the snow fell and stay at the top as stars, and one
 falls across the whole display. The fourth match shows her grandmother, a tall stroke beside the small one; she
 lights the whole bundle, the lights turn white and the tubes reach full brightness for the only time, and the two
-strokes rise out of the top of the display. A grey morning, people standing round, what no one saw, and last the seconds left of the old
+strokes rise out of the top of the display. Night and its stars, a red sunrise that goes out from the middle and brings the houses out of the dark, people standing round, what no one saw, and last the seconds left of the old
 year, counting down. The
 sentences use no K, V, W, X or Z, so the grandmother is Granny and nothing is "warm" or "dark". See
 `firmware/src/match.h`.
@@ -264,7 +264,9 @@ are faint. Notes are the level bars, which leaves the uprights for dancers: tin 
 Fairy is one small stroke standing on whichever key is sounding, and the flowers sway in three. The March, the Dance
 of the Sugar Plum Fairy and the Waltz of the Flowers are played note for note in their own time (the tubes are at
 full brightness only once, when the strings come in); the other dances are their rhythm, their register and a
-colour each. The music is in `firmware/src/nut.h` as lists of notes.
+colour each. The music is in `firmware/src/nut.h` as lists of notes. The Sugar Plum Fairy,
+the Trepak and the Waltz do not keep a metronome's time: each has a table of where the beats fall in one orchestral
+performance, and the lights follow it, so that recording laid under a film of the clock stays in step.
 
 **The five Christmas pages** (the last five on SET, `P 22` to `P 26`) have no end; each stays until SET. They are
 drawn in two brightnesses per tube: the firmware loads a tube a second time within its slot, so some of its segments
@@ -295,7 +297,8 @@ near and a far.
 **Filming the clock.** The tubes are lit one after the other 208 times a second, which a video camera shows as
 flicker. Serial `Y 1` adds four dark ticks to every refresh so it is exactly 5 ms (200 Hz); with the camera's shutter at
 1/100 or 1/50 s every frame then holds a whole number of refreshes and the tubes are steady, at any frame rate. `Y 0`
-(or a power cycle) goes back.
+(or a power cycle) goes back. While filming before Christmas Day, the Match Girl counts the seconds left of the year as
+if it were Christmas Day.
 
 ## When the boards arrive (bring-up checklist)
 

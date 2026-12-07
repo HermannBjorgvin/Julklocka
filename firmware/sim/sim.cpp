@@ -34,6 +34,7 @@ int main(int argc, char **argv) {
   buildPaths();
   for (auto &c : glow) c = hueColour(ledHue);
   timeValid = true;
+  filming = getenv("FILM") != nullptr;  // FILM=1: as on camera (the Match Girl's count is from Christmas Day)
   const uint32_t start = 5000;
   // the pages without an end: sim NAME [step ms] [seconds to run] [second of the minute to start at] [day of December]
   //                                    [pokes, as ms:+1,ms:-1,...]

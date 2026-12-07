@@ -265,17 +265,36 @@ void ascend(int t, int len, bool) {
 }
 
 // ---- the morning
-void daybreak(int sun) {  // the light of the morning: blue-grey, turning to a pale gold as the sun comes (0..255)
+// The light of the morning under tube i: blue-grey, turning to a pale gold as the sun comes (0..255). The sun is low
+// behind the corner where she sits, so the middle is warmer and stronger than the ends.
+uint32_t dayLight(int i, int sun) {
+  int near = DIGITS / 2 - 1 - away(i);  // 3 in the middle .. 0 at the ends
+  return dimmed(blend(GRAVE, DAWN, min(255, sun + near * 30)), 34 + 60 * sun / 255 + near * 9);
+}
+void daybreak(int sun) {
   for (int i = 0; i < DIGITS; ++i) {
-    led(i, dimmed(blend(GRAVE, DAWN, sun), 34 + 60 * sun / 255));
+    led(i, dayLight(i, sun));
     if (hash(millis() / 450, i + 40) % 9 == 0) seg(i, SEG_DP, 70);
   }
 }
-// The light goes; the houses come back in a grey morning.
-void greys(int t, int len, bool) {
+// The light they went into goes out, and it is night: nothing but the stars she saw, high in the tubes. Then the
+// day. A red light comes up in the middle and goes out to both ends, paling as it rises, and the houses stand out of
+// the dark one after the other as it reaches them. The stars go out in it. It ends in the light of daybreak(DAWN_0).
+constexpr int DAWN_0 = 90;
+void nightToDawn(int t, int len, bool) {
+  constexpr int T_DARK = 1700, T_SUN = 3900, REACH = 500;  // the glory is gone; the first light; ms from tube to tube
+  if (t < T_DARK) { glory(mix(170, 0, t, T_DARK)); return; }
+  int stars = swell(t - T_DARK, 100000, 900, 0) * (255 - constrain((t - T_SUN) * 255 / 2200, 0, 255)) / 255;
   for (int i = 0; i < DIGITS; ++i) {
-    led(i, dimmed(blend(GLORY, GRAVE, t * 255 / (len - 600)), mix(150, 34, t, len - 600)));
-    if (i != HER && i != BESIDE) seg(i, HOUSE, 75 * swell(t - 1200, 100000, 1500, 0) / 255);
+    float twinkle = flutter(i + 160, 230);
+    if (hash(i, 23) % 3) seg(i, 0x01, (50 + int(60 * twinkle)) * stars / 255);
+    led(i, dimmed(STAR, (12 + int(28 * twinkle)) * stars / 255));
+    int x = t - T_SUN - away(i) * REACH;  // since the light reached this tube
+    if (x < 0) continue;
+    int up = constrain(x * 255 / 2700, 0, 255);  // 0: the first red .. 255: day
+    uint32_t red = dimmed(blend(0xFF3010, DAWN, up), mix(0, 120, x, 600));
+    led(i, blend(red, dayLight(i, DAWN_0), up * up / 255));
+    if (i != HER && i != BESIDE) seg(i, HOUSE, 80 * constrain(x - 300, 0, 900) / 900);
   }
 }
 // She sits where she sat, the burnt matches as points beside her, a little red in the light under her. The sun
@@ -283,7 +302,7 @@ void greys(int t, int len, bool) {
 void morning(int t, int len, bool) {
   static const struct { int16_t start; int8_t from, to; } WHO[4] = {{1200, -1, 3}, {1900, -1, 5}, {1500, 16, 10}, {2300, 16, 12}};
   int v = swell(t, len, 700, 500);
-  daybreak(constrain(t * 255 / 3200, 0, 255));
+  daybreak(mix(120, 255, t, 3200));
   seg(HER, LOW_R | SEG_DP, 95 * v / 255);
   seg(BESIDE, SEG_DP, 95 * v / 255);
   led(HER, dimmed(ROSE, 70 * v / 255));
@@ -392,10 +411,10 @@ const Scene SCENES[] = {
   SAY("to a place of no cold no hunger no fear", 255, glory(mix(150, 170, t, d))),
   SAY("They are at God's side", 255, glory(170)),
   // the morning
-  {greys, 3000},
-  SAY("But in the corner by the house at sunrise", 110, daybreak(40)),
-  SAY("sits the little girl her face rosy and full of joy", 110, daybreak(60)),
-  SAY("dead of cold on the last night of the old year", 105, daybreak(80)),
+  {nightToDawn, 8600},
+  SAY("But in the corner by the house at sunrise", 110, daybreak(DAWN_0)),
+  SAY("sits the little girl her face rosy and full of joy", 110, daybreak(105)),
+  SAY("dead of cold on the last night of the old year", 105, daybreak(120)),
   {morning, 5600},
   SAY("The first sun of the year rises on her", 115, daybreak(200)),
   SAY("She tried to heat herself people said", 115, daybreak(220)),
