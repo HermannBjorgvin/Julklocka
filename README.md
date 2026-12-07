@@ -250,13 +250,14 @@ an upright stroke in a rose light, the gift a small faint one in a red coat. At 
 (23-59-57 to 00-00-00) and counts its strokes; the tree rises round the two of them, she becomes small, and the toy
 is as tall as she is, and still a toy. Red eyes in the dark; he comes alive and fights at the front of the line,
 with the March's fanfare over the soldiers, and is pushed back until he stands almost alone; her shoe; then,
-unannounced, the rose of her ribbon flares under him and his red turns to gold. He is a prince only until sunrise,
-and Clara asks for a long night. The flurries waltz in three; in the Land of Sugar the clock strikes before every
-dance (1 to 6), the two of them stand there, and each time a little more of the gold has gone out of his coat. The
-dances have cards (`COCOA`, `COFFEE`, `tEA`, `CAndY`), then the Fairy, and a last dance Clara begs for, the Waltz of
-the Flowers. From four o'clock on, morning comes in under the right-hand tubes. At seven the last gold goes; she
-wakes in the plainest light of the show with "a little painted soldier" in her lap, as the gift was first called,
-and one of her shoes is gone. It ends on the seconds left until the bell tolls twelve again.
+unannounced, the rose of her ribbon flares under him and his red turns to gold. He is a prince only until the bell
+tolls 7, and Clara asks for a long night. The flurries waltz in three; in the Land of Sugar the clock strikes before
+every dance, the two of them stand in what is left of the gold, and one tube of it goes out with a flicker of red.
+The dances have cards (`COCOA`, `COFFEE`, `tEA`, `CAndY`), then the Fairy. At six nothing goes out: her rose comes
+up under both of them, and she begs for one last dance, the Waltz of the Flowers. From four o'clock on, morning
+comes in under the right-hand tubes. At seven the room's last gold goes, and then his coat's; she wakes in the
+plainest light of the show with "a little painted soldier" in her lap, as the gift was first called, and one of her
+shoes is gone. It ends on the seconds left until the bell tolls twelve again.
 The clock has no voice, so the music is played as light. The eight tubes are a keyboard, three keys to a tube on
 its bottom, middle and top bar; the note being played is bright with a light under it, and the notes still ringing
 are faint. Notes are the level bars, which leaves the uprights for dancers: tin soldiers step under the March, the

@@ -17,10 +17,11 @@
 // as she is, and gold as a prince. Her godfather is a wide dark shape in violet, and his light is there again at
 // twelve. Rats are faint, low, and have a red point for an eye; soldiers are bright and upright. The clock plays
 // the clock at twelve, and the story ends on the seconds left until it strikes twelve again.
-// The night runs out. He is a prince only until sunrise, and Clara asks for a long night; so before every dance the
-// clock strikes the hour (1 to 6, and 7 for the parting), the two of them stand there, and a little more of the gold
-// has gone out of his coat. Each dance is what one hour buys, and the last one she begs for. From four o'clock on,
-// morning comes in under the right-hand tubes, one more with every hour. The tubes reach full brightness once, when the strings come in in the Waltz of the Flowers, and the morning
+// The night runs out. He is a prince only until the bell tolls 7, and Clara asks for a long night; so before every
+// dance the clock strikes the hour, the two of them stand in what is left of the gold, and one tube of it goes out.
+// Each dance is what one hour buys. At six nothing goes out: she begs for one last dance. At seven the room's last
+// gold goes, and then his coat's. From four o'clock on, morning comes in under the right-hand tubes.
+// The tubes reach full brightness once, when the strings come in in the Waltz of the Flowers, and the morning
 // after it is the dimmest light in the show. What was said of the gift ("a little painted soldier") is said again of
 // what lies in her lap; what she threw is what is missing.
 // The words use no V, W, X or Z, K only in the Nutcracker's name, and M only in Christmas and in Plum; numbers are
@@ -441,33 +442,53 @@ void trepak(int t, int len, bool) {
     }
   }
 }
-// The hours. He is a prince only until sunrise, so the clock plays the clock again: the hour and its strokes, then
-// the two of them; and with every hour a little more of the gold has gone out of his coat, the rose of her ribbon
-// flaring under him as it goes. Each dance is what one hour of the night buys.
-constexpr int HOUR_STROKE = 400;
-constexpr int hourMs(int n) { return 500 + n * HOUR_STROKE + 300 + 2100; }
-constexpr int goldLeft(int n) { return 255 - n * 32; }  // of 255, once the clock has struck n
+// The hours. He is a prince only until the bell tolls 7, so the clock plays the clock again: the hour and its
+// strokes, then the two of them in what is left of the gold. Six tubes beside them hold it; with every hour one goes
+// out, with a flicker of red, from the right, where morning then comes in. At six nothing goes out: her rose comes up
+// under both of them and holds, and she begs for one dance. At seven the last of the room goes, and then his coat.
+constexpr int HOUR_STROKE = 250;
+constexpr int pairMs(int n) { return n >= 2 && n <= 5 ? 1200 : 2100; }
+constexpr int hourMs(int n) { return 500 + n * HOUR_STROKE + 300 + pairMs(n); }
+constexpr int8_t GOLD_OUT[8] = {-1, 7, 6, 5, 2, 1, -1, 0};  // the tube that goes out as the clock strikes n
+bool goldAt(int i, int n) {  // is tube i still gold once n has struck
+  if (i == CLARA || i == HE) return false;
+  for (int k = 1; k <= n; ++k)
+    if (GOLD_OUT[k] == i) return false;
+  return true;
+}
+void roomGold(int n, int share = 95) {
+  for (int i = 0; i < DIGITS; ++i)
+    if (goldAt(i, n)) led(i, dimmed(X_GOLD, share));
+}
 void hour(int t, int len, int n) {
   int strokes = 500 + n * HOUR_STROKE + 300;
   if (n >= 4) nightEnds(n - 3);
   if (t < strokes) {
     int x = t - 500, in = x < 0 ? -10000 : x < n * HOUR_STROKE ? x % HOUR_STROKE : x - (n - 1) * HOUR_STROKE;
     clockFrame(f, n, 0, 0, hours12);
-    memset(bright, (90 + int(100 * pulse(in, 250.0f))) * min(255, t * 255 / 400) / 255, sizeof bright);
-    for (int i = 0; i < DIGITS; ++i) led(i, dimmed(BELL, int(180 * pulse(in - away(i) * 45, 250.0f))));
+    memset(bright, (90 + int(100 * pulse(in, 150.0f))) * min(255, t * 255 / 400) / 255, sizeof bright);
+    for (int i = 0; i < DIGITS; ++i) led(i, dimmed(BELL, int(180 * pulse(in - away(i) * 25, 150.0f))));
     return;
   }
-  int x = t - strokes, v = swell(x, len - strokes, 300, 400), k = mix(goldLeft(n - 1), goldLeft(n), x - 600, 500);
+  int x = t - strokes, v = swell(x, len - strokes, 250, 350), tOut = pairMs(n) > 1500 ? 700 : 450, out = GOLD_OUT[n];
   seg(CLARA, SMALL, 170 * v / 255);
-  led(CLARA, dimmed(ROSY, 150 * v / 255));
-  seg(HE, NUT, (110 + 90 * k / 255) * v / 255);
-  fxLed[HE] = blend(dimmed(blend(REDCOAT, X_GOLD, k), (120 + 110 * k / 255) * v / 255), dimmed(ROSY, 230 * v / 255),
-                    int(200 * pulse(x - 600, 300.0f)));
+  seg(HE, NUT, 200 * v / 255);
+  fxLed[CLARA] = dimmed(ROSY, 150 * v / 255);
+  fxLed[HE] = dimmed(X_GOLD, 230 * v / 255);
+  roomGold(n, 95 * v / 255);
+  if (out >= 0) {
+    if (x < tOut) led(out, dimmed(X_GOLD, 95 * v / 255));
+    else led(out, dimmed(REDCOAT, int(210 * pulse(x - tOut, 140.0f)) * v / 255));
+  } else if (x >= tOut) {  // six
+    int r = mix(0, 255, x - tOut, 400);
+    fxLed[CLARA] = dimmed(ROSY, (150 + 90 * r / 255) * v / 255);
+    fxLed[HE] = blend(fxLed[HE], dimmed(ROSY, 240 * v / 255), r * 170 / 255);
+  }
 }
-// The parting: what happened to him in gold happens backwards. The last of the gold goes out of his coat, which is
-// red again; then he is small, and faint, and a toy.
+// The parting: what happened to him in gold happens backwards. The gold goes out of his coat, which is red again;
+// then he is small, and faint, and a toy.
 void parting(int t, int len, bool) {
-  int v = swell(t, len, 500, 800), k = constrain(goldLeft(7) - (t - 600) * goldLeft(7) / 2200, 0, 255);
+  int v = swell(t, len, 500, 800), k = constrain(255 - (t - 600) * 255 / 2200, 0, 255);
   nightEnds(5);
   seg(CLARA, t < 3600 ? SMALL : TALL, 160 * v / 255);
   led(CLARA, dimmed(ROSY, 130 * v / 255));
@@ -548,8 +569,8 @@ const Scene SCENES[] = {
   {prince, 5200},
   SAY("and the Nutcracker is a Nutcracker no longer", 170, soft(X_GOLD, 110)),
   SAY("Before her stands a prince", 185, soft(X_GOLD, 120), led(CLARA, dimmed(ROSY, 150))),
-  SAY("Only until sunrise he says", 160, led(HE, dimmed(X_GOLD, 230)), led(CLARA, dimmed(ROSY, 110))),
-  SAY("Then let it be a long night says Clara", 170, led(HE, dimmed(X_GOLD, 150)), led(CLARA, dimmed(ROSY, 220))),
+  SAY("Only until the bell tolls 7 he says", 160, roomGold(0), led(HE, dimmed(X_GOLD, 230)), led(CLARA, dimmed(ROSY, 110))),
+  SAY("Then let it be a long night says Clara", 170, roomGold(0), led(HE, dimmed(X_GOLD, 150)), led(CLARA, dimmed(ROSY, 220))),
   // the journey
   SAY("He leads her out into the night", 160, moonlit(40)),
   SAY("through a forest of firs glittering in frost", 160, wash(FROST, 50), glints(25)),
@@ -578,13 +599,13 @@ const Scene SCENES[] = {
   SAY("light as sugar on bells of glass", 170, wash(SILVER, 60), glints(25), nightEnds(2)),
   {sugarPlum, PLUM_MS},
   {[](int t, int d, bool) { hour(t, d, 6); }, hourMs(6)},
-  SAY("Clara begs for one last dance", 175, nightEnds(3), led(CLARA, dimmed(ROSY, 230)), led(HE, dimmed(blend(REDCOAT, X_GOLD, goldLeft(6)), 130))),
+  SAY("Clara begs for one last dance", 175, nightEnds(3), roomGold(6), fxLed[CLARA] = dimmed(ROSY, 240),
+      fxLed[HE] = blend(dimmed(X_GOLD, 230), dimmed(ROSY, 240), 170)),
   SAY("all the roses of the garden", 190, soft(0xFF5090, 110), nightEnds(3)),
   {flowers, FLOWERS_MS},
   // morning
   {[](int t, int d, bool) { hour(t, d, 7); }, hourMs(7)},
-  SAY("The last gold goes out of his coat", 115, nightEnds(5), led(HE, dimmed(blend(REDCOAT, X_GOLD, goldLeft(7)), 140)),
-      led(CLARA, dimmed(ROSY, 110))),
+  SAY("The gold goes out of his coat", 115, nightEnds(5), fxLed[HE] = dimmed(X_GOLD, 190), fxLed[CLARA] = dimmed(ROSY, 110)),
   {parting, 5200},
   SAY("At sunrise Clara lies under the tree", 105, wash(MORNING, 42), led(CLARA, dimmed(ROSY, 90))),
   SAY("in her lap a little painted soldier", 105, wash(MORNING, 42), led(CLARA, dimmed(ROSY, 90)), led(HE, dimmed(REDCOAT, 80))),
