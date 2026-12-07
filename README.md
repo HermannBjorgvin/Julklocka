@@ -292,6 +292,11 @@ near and a far.
   something drops down every chimney and lies by the door. Dawn, and the street wakes in red, green and gold. 46 s,
   round and round.
 
+**Filming the clock.** The tubes are lit one after the other 208 times a second, which a video camera shows as
+flicker. Serial `Y 1` adds four dark ticks to every refresh so it is exactly 5 ms (200 Hz); with the camera's shutter at
+1/100 or 1/50 s every frame then holds a whole number of refreshes and the tubes are steady, at any frame rate. `Y 0`
+(or a power cycle) goes back.
+
 ## When the boards arrive (bring-up checklist)
 
 1. Before fitting tubes: USB-C in. Unflashed, the supply sits at its full scale: +HV ~70 V (C22), HV_X2 ~47 V (C26),

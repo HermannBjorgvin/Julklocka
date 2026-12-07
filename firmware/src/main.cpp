@@ -71,6 +71,8 @@
 //   "F t r g b s" flashes tube t's light in that colour for s seconds (a simple notification hook),
 //   "C n" sets when the clock strikes: 0 never, 1 on the hour, 2 every minute (to show it off); saved,
 //   "W n" sets the power-on show: 0 none, 1 the ceremony, 2 the grand show; saved,
+//   "Y 1" / "Y 0" turns filming on and off: the tubes refresh at exactly 200 Hz, for a camera at 1/100 or 1/50 s
+//   (not saved),
 //   "R" prints what the tubes show right now (one hex byte a tube, left to right), the lights, each tube's
 //   share of the brightness, and the fainter second set of segments with its share,
 //   "X hh" lights the segments in hex byte hh (bit 0 = a ... bit 6 = g, bit 7 = decimal point) on all tubes for 5 s,
@@ -120,6 +122,9 @@ static volatile uint8_t ghost[DIGITS], ghostQ[DIGITS];
 // lit time of each tube's slot in half ticks (0..20); an odd half alternates between 0 and 1 tick from frame to frame
 static volatile uint8_t onQ[DIGITS] = {20, 20, 20, 20, 20, 20, 20, 20};
 static volatile bool tubesOn = true;  // false: everything blanked (night-off window)
+// Filming ("Y 1"): four dark ticks after the eighth tube make a refresh exactly 5 ms (200 Hz), so a camera at 1/100
+// or 1/50 s sees a whole number of refreshes in every frame and the tubes do not flicker on video. Not saved.
+static volatile bool filming = false;
 uint8_t level = 9;
 uint8_t fxBright[DIGITS] = {255, 255, 255, 255, 255, 255, 255, 255};  // an effect's share of the level, per tube
 uint8_t fxFaint[DIGITS], fxFaintBright[DIGITS];  // an effect's second set of segments, and its share of the level
@@ -153,8 +158,9 @@ static void IRAM_ATTR shiftOut20(uint32_t word) {
 }
 
 static void IRAM_ATTR onTick() {
-  static uint8_t t = 0, d = 0, fr = 0, lim = 0, cut = 0;
+  static uint8_t t = 0, d = 0, fr = 0, lim = 0, cut = 0, pad = 0;
   static uint32_t rest = 0;
+  if (pad) { --pad; return; }  // filming: the dark ticks between two refreshes (the last tube is blanked by now)
   // display is blanked here: load the next digit, then light it. A digit with no segments stays dark (a grid lit with
   // nothing to land on takes all the electron current and wears the tube). a: the frame's segments, lit for la ticks;
   // b: the fainter set, lit for lb. Both are lit at first; at the shorter time (cut) the tube is loaded again with
@@ -181,7 +187,7 @@ static void IRAM_ATTR onTick() {
   else if (t && t == cut) shiftOut20(rest);
   if (++t >= SLOT_TICKS) {
     t = 0;
-    if (++d >= DIGITS) { d = 0; ++fr; }
+    if (++d >= DIGITS) { d = 0; ++fr; if (filming) pad = 4; }
   }
 }
 
@@ -1639,6 +1645,9 @@ void handleSerial() {
     } else if (int jx; sscanf(line.c_str(), "J %d", &jx) == 1 && (jx == 0 || jx == 1)) {
       forceXmas = jx;
       Serial.println(jx ? "behaving as if it were Christmas until the next power-on" : "Christmas by the calendar");
+    } else if (int fm; sscanf(line.c_str(), "Y %d", &fm) == 1 && (fm == 0 || fm == 1)) {
+      filming = fm;
+      Serial.printf("filming %s: the tubes refresh at %s\n", fm ? "on" : "off", fm ? "200 Hz" : "208 Hz");
     } else if (int kp; sscanf(line.c_str(), "K %d", &kp) == 1 && (kp == 1 || kp == -1)) {
       serialPress = kp;
       Serial.println(kp > 0 ? "UP" : "DOWN");
