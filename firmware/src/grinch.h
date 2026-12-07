@@ -65,6 +65,10 @@ void atTree(int k = 4) {  // in the house with the tree: he at 4, the tree at 5
   robbing(k);
   fxLed[5] = dimmed(FIR, 70);
 }
+void beyondTree() {  // in a picture at the tree: the embers still glow in the houses he has not come to
+  robbing(4);
+  fxLed[4] = fxLed[5] = 0;  // his light and the tree's are the picture's own
+}
 void talk(int who) {  // the two of them at the tree; who speaks has the light: 0 she, 1 he, 2 both
   atTree();
   fxLed[4] = dimmed(COAT, who == 0 ? 45 : 115);
@@ -167,6 +171,7 @@ void crust(int t, int, bool) {  // one crust left in the house he is in; his lig
 }
 void cindy(int t, int len, bool) {  // caught at the tree: behind him, a very small light
   int v = swell(t, len, 500, 300), she = swell(t - 900, len, 500, 0) * v / 255;
+  beyondTree();
   seg(5, TREE, 120 * v / 255);
   led(5, dimmed(FIR, 80 * v / 255));
   he(4, t, 140 * v / 255, COAT, 130 * v / 255);
@@ -176,6 +181,7 @@ void toBed(int t, int len, bool) {  // she goes, into the dark he has left; and 
   constexpr int T_BEAT = 1900;
   int at = 3 - min(1, t / 600), v = mix(255, 0, t - 900, 800);
   float e = t < T_BEAT ? 0.0f : lubDub(t - T_BEAT, 100000);
+  beyondTree();
   seg(4, HIM, 120);
   led(4, dimmed(COAT, 100));
   seg(5, TREE, 110);
@@ -186,6 +192,7 @@ void toBed(int t, int len, bool) {  // she goes, into the dark he has left; and 
   else faint(4, SEG_DP, 46);
 }
 void treeGoes(int t, int, bool) {
+  beyondTree();
   he(4, t, 140, COAT, 130);
   if (t < 500) seg(5, TREE, 120);
   else if (t < 800) seg(5, 0x23, 120);
@@ -200,7 +207,7 @@ void sweep(int t, int, bool) {
     int walls = x < 0 ? 52 : mix(52, 0, x - 500, 1800);
     if (walls >= 7) faint(i, house(i), walls);
     if (i < 5) continue;
-    if (x < 0) led(i, dimmed(FLAME, 26 + int(12 * flutter(i + 30, 500))));
+    if (x < 0) led(i, i == 5 ? dimmed(COAT, 95) : dimmed(FLAME, 26 + int(12 * flutter(i + 30, 500))));  // he is in 5
     else if (x < 300) fxLed[i] = dimmed(COAT, 150 * (300 - x) / 300);
   }
 }
@@ -371,7 +378,7 @@ const Scene SCENES[] = {
   {toBed, 3400},
   SAY("Then up the flue goes the tree", 115, atTree()),
   {treeGoes, 1700},
-  SAY("In the hearth only cold ashes", 105, robbing(4)),
+  SAY("In the hearth only cold ashes", 105, robbing(5)),
   SAY("House after house he does it again", 110, robbing(5)),
   {sweep, 5200},
   {dark, 2200},
