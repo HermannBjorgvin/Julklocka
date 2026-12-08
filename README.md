@@ -222,7 +222,8 @@ for showing it off).
 
 Serial commands (115200): `T hh:mm:ss` and `D yyyy-mm-dd` set the local time and date, `Z 0..3` the zone, `A 0..2`
 summer time (by rule, off, on), `M 12` / `M 24` the hour format, `B 1..9` tube brightness, `V volts` the tube supply,
-`G 0..25` and `H 0..359` the lights, `L tube r g b` one light's colour, `F tube r g b seconds` a flashing light,
+`G 0..25` and `H 0..359` the lights, `U 1..4` every light that many times up the brightness scale until the next
+power cycle (for trying them behind a cover), `L tube r g b` one light's colour, `F tube r g b seconds` a flashing light,
 `N from to` the hours the tubes are off, `C`, `W`, `J` as above, `P n` jumps to a page, `R` prints what the tubes and lights show
 as hex, `X hh` lights a segment pattern on all tubes for 5 s, `?` prints everything.
 

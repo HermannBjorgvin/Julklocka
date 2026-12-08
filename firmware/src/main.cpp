@@ -71,6 +71,8 @@
 //   "F t r g b s" flashes tube t's light in that colour for s seconds (a simple notification hook),
 //   "C n" sets when the clock strikes: 0 never, 1 on the hour, 2 every minute (to show it off); saved,
 //   "W n" sets the power-on show: 0 none, 1 the ceremony, 2 the grand show; saved,
+//   "U n" lifts every light n times up the L scale (1..4; 4 turns the cap of 25 into 100, sixteen times the light):
+//   for trying the lights behind a cover or a diffuser (not saved),
 //   "Y 1" / "Y 0" turns filming on and off: the tubes refresh at exactly 200 Hz, for a camera at 1/100 or 1/50 s,
 //   and before Christmas Day the Match Girl counts what is left of the year as if it were that day (not saved),
 //   "R" prints what the tubes show right now (one hex byte a tube, left to right), the lights, each tube's
@@ -211,6 +213,7 @@ uint8_t flashMask = 0;          // tubes that are flashing
 uint32_t flashUntil = 0;
 uint32_t fxLed[DIGITS];         // lights of the running effect while fxLedOn; 0xFF in a channel = LED_CAP
 bool fxLedOn = false;
+uint8_t ledBoost = 1;           // "U n": every level on the L scale times this (1..4), for trying brighter lights
 
 uint32_t rgb(int r, int g, int b) { return uint32_t(r & 0xFF) << 16 | uint32_t(g & 0xFF) << 8 | uint32_t(b & 0xFF); }
 // fully saturated colour at hue h (degrees)
@@ -622,7 +625,7 @@ void updateLeds(uint32_t now) {
     uint32_t out = 0;
     if (tubesOn) {
       for (int sh = 16; sh >= 0; sh -= 8) {
-        uint32_t q = ((c >> sh) & 0xFF) * LED_MAX * 4 * n * n / (255u * 10000u);  // quarter counts
+        uint32_t q = ((c >> sh) & 0xFF) * LED_MAX * 4 * (n * ledBoost) * (n * ledBoost) / (255u * 10000u);  // quarter counts
         out |= min<uint32_t>((q + DITHER[(phase + i) & 3]) >> 2, 255) << sh;
       }
     }
@@ -1646,6 +1649,9 @@ void handleSerial() {
     } else if (int jx; sscanf(line.c_str(), "J %d", &jx) == 1 && (jx == 0 || jx == 1)) {
       forceXmas = jx;
       Serial.println(jx ? "behaving as if it were Christmas until the next power-on" : "Christmas by the calendar");
+    } else if (int ub; sscanf(line.c_str(), "U %d", &ub) == 1 && ub >= 1 && ub <= 4) {
+      ledBoost = ub;
+      Serial.printf("lights x%d on the L scale: the cap is %d of 100\n", ub, LED_CAP * ub);
     } else if (int fm; sscanf(line.c_str(), "Y %d", &fm) == 1 && (fm == 0 || fm == 1)) {
       filming = fm;
       Serial.printf("filming %s: the tubes refresh at %s\n", fm ? "on" : "off", fm ? "200 Hz" : "208 Hz");
