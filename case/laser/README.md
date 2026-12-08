@@ -25,3 +25,24 @@ frame it before cutting and check both sides stay on the sheet.
    laser facing up (the BOOT/RESET holes only line up that way round).
 
 Black acrylic cuts with the Falcon2's blue diode; clear or see-through tinted acrylic doesn't.
+
+## Bent front (test piece)
+
+`bent_front.py` writes `bent_front_test.dxf/.svg`: one top plate cut 18.78 mm longer at the front, plus two 20 mm
+practice strips of the same length. Heated along a line and bent 90° down over a former with a 6 mm edge radius, the
+extra length becomes a quarter-round and a 7.5 mm apron that hides the lights on the board from in front and ends
+level with the underside of the bottom plate. `bent_front_profile.png` is the side view to scale.
+
+    extension = (π/2)(r + k·t) + (H − r − t) − s
+
+r = 6 (inside radius, twice the thickness: the least the sheet makers give for line bending), t = 3, k = 0.5 (the
+sheet keeps its length at mid-thickness), H = 16.5 (top face of the top plate above the underside of the bottom
+plate), s = 0.5 (the bend starts 0.5 mm behind the board's front edge, so the front standoffs and screw heads still
+sit on flat). The apron's inner face stands r − s = 5.5 mm in front of the board's edge. `--height`, `--thick`,
+`--radius` and `--k` take measured values.
+
+On the flat plate, from the rear edge: the bend starts at 45.5 mm; the former's front face belongs under 51.5 mm
+(13.28 mm of the plate overhangs it). The front screw holes are 9.5 mm behind the former's front face, so two screws
+through them into the former locate the plate. Heat the top face (the outside of the bend). On any bent piece,
+(rear edge to the apron's outer face) + (the apron's outer height) = flat length + 6.22 mm when k = 0.5: the plate
+gives 71.00, a strip 55.50, wherever it was clamped.
