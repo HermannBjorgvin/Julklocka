@@ -143,13 +143,6 @@ def both_plates():
     return [plate(True), plate(False, guide=True)]
 
 
-PUTTY_Z = Z_GTT + 0.85          # the putty sits on the guide plate
-
-
-def putty_pair(x, y):
-    return [putty(x, y - R_GLASS - 1.25, PUTTY_Z), putty(x, y + R_GLASS + 1.25, PUTTY_Z)]
-
-
 # ---------------------------------------------------------------------------------------------- scenes ----
 @scene("cover")
 def _():
@@ -199,11 +192,6 @@ def _():
 @scene("pJ")
 def _():
     return standoff_g(0, 0, 0), azel(-28, 22), (0, 0, 1)
-
-
-@scene("pI")
-def _():
-    return [putty(0, 0, 0, 5.5, 4.2, 3.0), putty(3.5, 2, 1.5, 3.5, 3.0, 2.4)], azel(-28, 30), (0, 0, 1)
 
 
 E_LIFT, F_DROP, FS_DROP = 14.0, 9.0, 20.0
@@ -282,28 +270,6 @@ def _():
     return fl, azel(-24, 48), (0, 0, 1)
 
 
-@scene("s4b")  # cut-away
-def _():
-    x, y = TUBES[0]
-    sl = [board_clean()] + both_plates() + tube(x, y, hollow=True, leads="fitted") + putty_pair(x, y)
-    cut = crop(sl, x - 7, x, -5, 52, -6, 60)
-    behind = []
-    for hx, hy in HOLES[0:1] + HOLES[2:3]:
-        behind += standoff_e(hx, hy) + standoff_g(hx, hy) + screw(hx, hy, Z_GTT)
-    shapes = cut + behind
-    return shapes, (1, 0, 0), (0, 0, 1), {"faces": {"cut": (cut, ("plane", "x", x))}}
-
-
-@scene("s4c")
-def _():
-    s = crop([plate(False, guide=True)], 2, 44, -2, 22)
-    for i in range(3):
-        s += tube(*TUBES[i], leads=None)
-    for i in range(3):
-        s += putty_pair(*TUBES[i])
-    return s, (0, 0, 1), (0, 1, 0)
-
-
 LIFT6 = 34.0 + Z_GTT + 1.9      # soldering: the guide plate's screw heads resting on 34 mm boxes
 LIFT11 = 34.0 + Z_PTT + 1.9     # bottom plate: the top plate's screw heads on them
 
@@ -319,7 +285,7 @@ def _():
     x, y = TUBES[0]
     s = populated() + hw_all() + [plate(True)] + jig()
     for x, y in TUBES:
-        s += tube(x, y, leads="fitted", below=11.0) + putty_pair(x, y)
+        s += tube(x, y, leads="fitted", below=11.0)
     return flip(s, LIFT6), azel(-28, 26), (0, 0, 1)
 
 
@@ -346,6 +312,8 @@ def _():
         s.append(solder_fillet(px, py))
         L = 2.2 if k in TRIMMED7 else 9.0
         s.append(Pos(px, py, 0) * Cylinder(0.19, L, align=(Align.CENTER, Align.CENTER, Align.MAX)))
+    dx, dy = lead_dir(12)   # the short lead in its bare hole: no solder
+    s.append(Pos(x + 5 * dx, y + 5 * dy, 0) * Cylinder(0.19, 3.5, align=(Align.CENTER, Align.CENTER, Align.MAX)))
     return flip(s), azel(-18, 30), (0, 0, 1)
 
 
@@ -376,17 +344,6 @@ def _():
 @scene("s8_turn")
 def _():
     return _row("turn")
-
-
-@scene("s9")
-def _():
-    x, y = TUBES[0]
-    s = crop(both_plates(), x - 12, x + 12, -2, 24) + tube(x, y, leads=None)
-    s += [Pos(*PUTTY9) * putty(x, y - R_GLASS - 1.25, PUTTY_Z)]
-    return s, azel(-30, 22), (0, 0, 1)
-
-
-PUTTY9 = (-18, -14, 4)
 
 
 # the jig coming off again: long standoffs, guide plate (up over the tube tips) and its screws, lifted this far

@@ -99,7 +99,7 @@ about 3° right of dead front and the digits square to the viewer. The footprint
 
 Lead 12 is the tube's index wire: not connected inside (the datasheet table and Russian pinout pages say "не
 подключен, обрезан", not connected, cut short), cut at the factory to show orientation. It is not soldered: hole 12 is a
-bare unplated hole inside a silkscreen square, so the assembly guide can say "short lead over the square". A tube turned one position
+bare unplated hole inside a silkscreen square, so the assembly guide can say "short lead into the square". A tube turned one position
 off would put a filament lead on a grid or segment, so check the short lead before soldering.
 Soldering the tubes: fit all eight, set them to the same height with a spacer (a strip of card or a printed jig
 between board and glass; the LED under each tube shines into the glass base, so leave a few mm), solder one lead per

@@ -1,13 +1,12 @@
 # page layouts for make_manual.py (exec'd there: shares txt, lines, man, elf, gift, snowflake, ok, no, arrow, page, ...)
 import math
-from views import (PUTTY9, drawing, flip_pt, LIFT6, LIFT11, E_LIFT, F_DROP, FS_DROP, PLATE_LIFT, G_LIFT, GUIDE_LIFT, SCREW_LIFT, T3_Z, PUTTY_Z,
+from views import (drawing, flip_pt, LIFT6, LIFT11, E_LIFT, F_DROP, FS_DROP, PLATE_LIFT, G_LIFT, GUIDE_LIFT, SCREW_LIFT, T3_Z,
                    BP_LIFT, BS_LIFT, OFF_G, OFF_GUIDE, OFF_SCREW, TOP_SCREW_LIFT)
 from model import (lead_lines, TUBES, HOLES, STAND_BOT, SCREW_LONG, DIGIT_Z0, T_BOARD, Z_PT, Z_PTT, Z_PB, R_GLASS, Z_GLASS, BT1, USB, BUTTONS, digit_polys,
                    lead_dir, HC_GLASS, GLASS_TOP, BOARD_D, Z_GT, Z_GTT)
 
 pages = []
-GREEN, GREEN_D = "#0a9b72", "#06724f"
-PUTTY, PUTTY_D = "#8cc4ea", "#3f6f92"
+GREEN, GREEN_D = INK, INK            # the booklet is black and white: lit segments and accents are ink
 LW = dict(w_outline=0.42, w_sharp=0.24)
 
 
@@ -34,29 +33,6 @@ def hull(pts):
 def path2(pts, fill, stroke="none", sw=0.25, extra=""):
     d = "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in pts) + " Z"
     return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round" {extra}/>'
-
-
-def ellipsoid_pts(c, r, tf=None):
-    out = []
-    for i in range(24):
-        th = math.pi * i / 23
-        for j in range(36):
-            ph = 2 * math.pi * j / 36
-            p = (c[0] + r[0] * math.sin(th) * math.cos(ph), c[1] + r[1] * math.sin(th) * math.sin(ph), c[2] + r[2] * math.cos(th))
-            out.append(tf(p) if tf else p)
-    return out
-
-
-def putty_fill(D, c, r=(3.4, 1.9, 1.5), tf=None, stroke=False):
-    h = hull([D.P(p) for p in ellipsoid_pts(c, r, tf)])
-    o = path2(h, PUTTY, INK if stroke else "none", 0.42 if stroke else 0.2)
-    if stroke:
-        o += snowflake(sum(p[0] for p in h) / len(h), sum(p[1] for p in h) / len(h), min(2.2, D.s * r[0] * 0.45), 0.22, "white")
-    return o
-
-
-def putty_pair_c(x, y):
-    return [(x, y - R_GLASS - 1.25, PUTTY_Z), (x, y + R_GLASS + 1.25, PUTTY_Z)]
 
 
 def guide_hull(D, x0, x1, y0=0.0, y1=22.0):
@@ -130,7 +106,7 @@ def leads(D, x, y, zg, mode="free", lead_len=36.0, short_red=True, sw=0.2, tf=No
     return "".join(o)
 
 
-def bow(x, y, s=1.0, color=RED):
+def bow(x, y, s=1.0, color=HAT):
     return (f'<g transform="translate({x:.2f},{y:.2f}) scale({s})">'
             f'<path d="M0,0 C-3,-4 -7,-3.4 -6.6,-0.6 C-6.3,1.6 -2.6,1.4 0,0 Z" fill="{color}" stroke="{INK}" stroke-width="0.3"/>'
             f'<path d="M0,0 C3,-4 7,-3.4 6.6,-0.6 C6.3,1.6 2.6,1.4 0,0 Z" fill="{color}" stroke="{INK}" stroke-width="0.3"/>'
@@ -138,7 +114,7 @@ def bow(x, y, s=1.0, color=RED):
             f'<circle cx="0" cy="0" r="1.1" fill="{color}" stroke="{INK}" stroke-width="0.3"/></g>')
 
 
-def star(x, y, r=3.2, fill="#e8b923"):
+def star(x, y, r=3.2, fill="#d0d0d0"):
     pts = [(x + (r if i % 2 == 0 else r * 0.42) * math.sin(math.pi * i / 5), y - (r if i % 2 == 0 else r * 0.42) * math.cos(math.pi * i / 5)) for i in range(10)]
     return path2(pts, fill, INK, 0.3)
 
@@ -166,8 +142,8 @@ def cutters(x, y, ang=-35, s=1.0):
             f'<path d="M0,0 L6,-1.6 L7,-0.4 Z" fill="{LIGHT}" stroke="{INK}" stroke-width="0.35"/>'
             f'<path d="M0,0 L6,1.6 L7,0.4 Z" fill="{LIGHT}" stroke="{INK}" stroke-width="0.35"/>'
             f'<circle cx="7.4" cy="0" r="1.0" fill="white" stroke="{INK}" stroke-width="0.3"/>'
-            f'<path d="M8,-0.8 C13,-2.6 20,-4.4 30,-4.2 L30.4,-2.2 C21,-2.0 14,-0.6 8.4,0.6 Z" fill="{RED}" stroke="{INK}" stroke-width="0.35"/>'
-            f'<path d="M8,0.8 C13,2.6 20,4.4 30,4.2 L30.4,2.2 C21,2.0 14,0.6 8.4,-0.6 Z" fill="{RED}" stroke="{INK}" stroke-width="0.35"/></g>')
+            f'<path d="M8,-0.8 C13,-2.6 20,-4.4 30,-4.2 L30.4,-2.2 C21,-2.0 14,-0.6 8.4,0.6 Z" fill="{HAT}" stroke="{INK}" stroke-width="0.35"/>'
+            f'<path d="M8,0.8 C13,2.6 20,4.4 30,4.2 L30.4,2.2 C21,2.0 14,0.6 8.4,-0.6 Z" fill="{HAT}" stroke="{INK}" stroke-width="0.35"/></g>')
 
 
 def iron(x, y, ang=-30, s=1.0):
@@ -203,62 +179,7 @@ body = [txt(12, 34, "JULKLOCKA", 15, weight=700), txt(12, 43, "8-rörs VFD-klock
         txt(12, 204, "002.512.24", 3.0, fill="#888")]
 pages.append(page(0, "".join(body), footer=False))
 
-# ================================================================ 2 before you start ==========================
-body = [txt(10, 22, "Before you start", 7, weight=700)]
-tools = [("iron", "Soldering iron, 1 mm tip, 330 °C"), ("solder", "Solder: 1 m of 0.6 mm rosin core, leaded (in the bag)"), ("cut", "Flush cutters"),
-         ("putty", "Poster putty (in the bag)")]
-y = 38
-for kind, lab in tools:
-    if kind == "iron":
-        g = iron(0, 6, -28, 0.42)
-    elif kind == "solder":
-        g = (f'<circle cx="7" cy="2" r="6.2" fill="white" stroke="{INK}" stroke-width="0.5"/><circle cx="7" cy="2" r="2.2" fill="{LIGHT}" stroke="{INK}" stroke-width="0.4"/>'
-             f'<path d="M13.2,2 q6,0 8,6" fill="none" stroke="#999" stroke-width="0.9"/>')
-    elif kind == "cut":
-        g = cutters(0, 4, -30, 0.75)
-    elif kind == "ruler":
-        g = f'<rect x="-1" y="0" width="25" height="5" fill="white" stroke="{INK}" stroke-width="0.5"/>' + "".join(
-            f'<line x1="{i*2:.1f}" y1="0" x2="{i*2:.1f}" y2="{2.2 if i%5==0 else 1.2}" stroke="{INK}" stroke-width="0.3"/>' for i in range(12))
-    elif kind == "gift":
-        g = gift(-1, 9, 9, 8, 5) + gift(12, 9, 9, 8, 5, ribbon="#1d7a3a")
-    else:
-        g = (f'<path d="M1,6 q2,-8 9,-6 q7,-1 8,5 q-1,5 -8,4 q-8,2 -9,-3 Z" fill="{PUTTY}" stroke="{INK}" stroke-width="0.5"/>'
-             + snowflake(10, 3, 2.4, 0.3, "white"))
-    body.append(f'<g transform="translate(16,{y})">{g}</g>' + txt(50, y + 4, lab, 3.6))
-    y += 15
-# how one joint is made: three small pictures of a pad, its lead and the iron
-def joint(x, y, stage):
-    """pad with a lead through it, seen from the side: 1 the iron alone, 2 iron and solder, 3 the finished cone."""
-    g = [f'<line x1="1" y1="20" x2="35" y2="20" stroke="{INK}" stroke-width="0.4"/>',
-         f'<ellipse cx="18" cy="20" rx="6.5" ry="1.5" fill="{LIGHT}" stroke="{INK}" stroke-width="0.35"/>']
-    if stage >= 2:   # the solder: a small pool with the wire in it, then the cone
-        g.append(f'<path d="M12,20 Q16.6,19.4 17.4,{15.5 if stage == 2 else 10.5} L18.6,{15.5 if stage == 2 else 10.5} Q19.4,19.4 24,20 Z" fill="#b9b9b9" stroke="{INK}" stroke-width="0.3"/>')
-    g.append(f'<line x1="18" y1="20" x2="18" y2="2" stroke="{INK}" stroke-width="0.8"/>')
-    if stage == 2:
-        g.append(f'<path d="M1,7 L16.2,18.4" fill="none" stroke="#999" stroke-width="1.0" stroke-linecap="round"/>')
-    if stage < 3:
-        g.append(iron(19.6, 19.0, -32, 0.3))
-    else:
-        g.append(iron(25.5, 12.5, -32, 0.3) + arrow([(22.5, 17.5), (25.2, 14.3)], 0.35))
-    return f'<g transform="translate({x},{y})">' + "".join(g) + "</g>"
-body.append(txt(12, 103, "Every joint", 4.4, weight=700))
-for k, (rows, bold) in enumerate(((["Tip on the pad and the lead", "together. Count to 3."], "1"), (["Feed solder in where they", "meet, until it flows round", "the lead."], "2"),
-                                  (["Solder away first,", "then the iron."], "3"))):
-    x = 12 + k * 44
-    body.append(joint(x, 105, k + 1) + txt(x, 132, bold, 4.2, weight=700) + lines(x + 5, 132, rows, 2.9))
-body.append(ok(15, 150, 2.6) + lines(20, 149.2, ["A small shiny cone that hugs the lead."], 3.0)
-            + no(80, 150, 2.6) + lines(85, 149.2, ["A dull ball on the pad: heat it again."], 3.0))
-yb = 186
-body += [man(20, yb, 0.62, hat=False, mood="sad"), txt(26, yb - 19, "?", 6, weight=700),
-         arrow([(30, yb - 8), (40, yb - 8)], 0.5),
-         f'<rect x="43" y="{yb-15}" width="7" height="12" rx="1.2" fill="white" stroke="{INK}" stroke-width="0.5"/><circle cx="46.5" cy="{yb-5}" r="0.7" fill="{INK}"/>',
-         txt(41, yb + 4, "Hermann", 2.8, weight=700), arrow([(53, yb - 8), (63, yb - 8)], 0.5),
-         man(72, yb, 0.62, hat=True, mood="happy"),
-         man(96, yb, 0.62, hat=True, mood="happy"), txt(106, yb - 9, "+", 6, "middle", 700), elf(116, yb, 0.5),
-         txt(86, yb + 6, "1 person + 1 elf is enough", 2.8, weight=700)]
-pages.append(page(2, "".join(body)))
-
-# ================================================================ 3 parts ======================================
+# ================================================================ 2 parts ======================================
 body = [txt(10, 22, "Parts", 7, weight=700), elf(134, 26, 0.42)]
 
 
@@ -279,12 +200,6 @@ def red_lead(Dc, when):
     return leads(Dc, 0, 0, 0, "free", 30, sw=0.16)
 
 
-def putty_cell(Dc, when):
-    if when != "under":
-        return ""
-    return putty_fill(Dc, (0, 0, 0), (5.5, 4.2, 3.0)) + putty_fill(Dc, (3.5, 2, 1.5), (3.5, 3.0, 2.4))
-
-
 body.append(pcell(10, 30, 62, 44, "A", 1, "clock board, all parts and the battery fitted", "pA"))
 body.append(pcell(76, 30, 62, 44, "B", 1, "top plate (2 small holes)", "pB"))
 body.append(pcell(10, 78, 62, 44, "C", 1, "bottom plate, first the tube guide", "pC"))
@@ -295,9 +210,60 @@ body.append(f'<g transform="translate(107,101) rotate(-90) translate(0,2)">' + D
 for i, (lab, n, name, view, pad, ex) in enumerate((
         ("E", 4, "standoff 6 mm", "pE", (3, 15, 3, 11), None), ("F", 4, "standoff 3 mm", "pF", (3, 18, 3, 14), None),
         ("G", 4, "standoff 15 mm", "pJ", (5, 10, 5, 7), None), ("H", 8, "screw 6 mm", "pG", (4, 18, 4, 14), None),
-        ("I", 4, "screw 10 mm", "pK", (4, 15, 4, 11), None), ("J", 1, "poster putty", "pI", (2, 18, 2, 14), putty_cell))):
-    body.append(pcell(10 + i * 21.6, 126, 20, 52, lab, n, name, view, pad=pad, extra=ex, ns=2.3))
+        ("I", 4, "screw 10 mm", "pK", (4, 15, 4, 11), None))):
+    body.append(pcell(10 + i * 25.9, 126, 24.4, 52, lab, n, name, view, pad=(pad[0] + 2.2, pad[1], pad[2] + 2.2, pad[3]), extra=ex, ns=2.6))
 body.append(lines(10, 187, ["G and 4 of the screws H are only for soldering.", "Not included: a USB-C charger, 5 V 1 A."], 3.0))
+pages.append(page(2, "".join(body)))
+
+# ================================================================ 3 before you start ==========================
+body = [txt(10, 22, "Before you start", 7, weight=700)]
+tools = [("iron", "Soldering iron, 1 mm tip, 330 °C"), ("solder", "Solder: 1 m of 0.6 mm rosin core, leaded (in the bag)"), ("cut", "Flush cutters")]
+y = 38
+for kind, lab in tools:
+    if kind == "iron":
+        g = iron(0, 6, -28, 0.42)
+    elif kind == "solder":
+        g = (f'<circle cx="7" cy="2" r="6.2" fill="white" stroke="{INK}" stroke-width="0.5"/><circle cx="7" cy="2" r="2.2" fill="{LIGHT}" stroke="{INK}" stroke-width="0.4"/>'
+             f'<path d="M13.2,2 q6,0 8,6" fill="none" stroke="#999" stroke-width="0.9"/>')
+    elif kind == "cut":
+        g = cutters(0, 4, -30, 0.75)
+    elif kind == "ruler":
+        g = f'<rect x="-1" y="0" width="25" height="5" fill="white" stroke="{INK}" stroke-width="0.5"/>' + "".join(
+            f'<line x1="{i*2:.1f}" y1="0" x2="{i*2:.1f}" y2="{2.2 if i%5==0 else 1.2}" stroke="{INK}" stroke-width="0.3"/>' for i in range(12))
+    elif kind == "gift":
+        g = gift(-1, 9, 9, 8, 5) + gift(12, 9, 9, 8, 5, ribbon="#777")
+    body.append(f'<g transform="translate(16,{y})">{g}</g>' + txt(50, y + 4, lab, 3.6))
+    y += 15
+# how one joint is made: three small pictures of a pad, its lead and the iron
+def joint(x, y, stage, s=1.18):
+    """pad with a lead through it, seen from the side: 1 the iron alone, 2 iron and solder, 3 the finished cone."""
+    g = [f'<line x1="1" y1="20" x2="35" y2="20" stroke="{INK}" stroke-width="0.4"/>',
+         f'<ellipse cx="18" cy="20" rx="6.5" ry="1.5" fill="{LIGHT}" stroke="{INK}" stroke-width="0.35"/>']
+    if stage >= 2:   # the solder: a small pool with the wire in it, then the cone
+        g.append(f'<path d="M12,20 Q16.6,19.4 17.4,{15.5 if stage == 2 else 10.5} L18.6,{15.5 if stage == 2 else 10.5} Q19.4,19.4 24,20 Z" fill="#b9b9b9" stroke="{INK}" stroke-width="0.3"/>')
+    g.append(f'<line x1="18" y1="20" x2="18" y2="2" stroke="{INK}" stroke-width="0.8"/>')
+    if stage == 2:
+        g.append(f'<path d="M1,7 L16.2,18.4" fill="none" stroke="#999" stroke-width="1.0" stroke-linecap="round"/>')
+    if stage < 3:
+        g.append(iron(19.6, 19.0, -32, 0.3))
+    else:
+        g.append(iron(25.5, 12.5, -32, 0.3) + arrow([(22.5, 17.5), (25.2, 14.3)], 0.35))
+    return f'<g transform="translate({x},{y}) scale({s})">' + "".join(g) + "</g>"
+body.append(txt(12, 92, "Every joint", 4.4, weight=700))
+for k, (rows, bold) in enumerate(((["Tip on the pad and the lead", "together. Count to 3."], "1"), (["Feed solder in where they", "meet, until it flows round", "the lead."], "2"),
+                                  (["Solder away first,", "then the iron."], "3"))):
+    x = 12 + k * 44
+    body.append(joint(x, 95, k + 1) + txt(x, 127, bold, 4.2, weight=700) + lines(x + 5, 127, rows, 2.9))
+body.append(ok(15, 148, 2.6) + lines(20, 147.2, ["A small shiny cone that hugs the lead."], 3.0)
+            + no(80, 148, 2.6) + lines(85, 147.2, ["A dull ball on the pad: heat it again."], 3.0))
+yb = 186
+body += [man(20, yb, 0.62, hat=False, mood="sad"), txt(26, yb - 19, "?", 6, weight=700),
+         arrow([(30, yb - 8), (40, yb - 8)], 0.5),
+         f'<rect x="43" y="{yb-15}" width="7" height="12" rx="1.2" fill="white" stroke="{INK}" stroke-width="0.5"/><circle cx="46.5" cy="{yb-5}" r="0.7" fill="{INK}"/>',
+         txt(41, yb + 4, "Hermann", 2.8, weight=700), arrow([(53, yb - 8), (63, yb - 8)], 0.5),
+         man(72, yb, 0.62, hat=True, mood="happy"),
+         man(96, yb, 0.62, hat=True, mood="happy"), txt(106, yb - 9, "+", 6, "middle", 700), elf(116, yb, 0.5),
+         txt(86, yb + 6, "1 person + 1 elf is enough", 2.8, weight=700)]
 pages.append(page(3, "".join(body)))
 
 # ================================================================ 4 step 1 ==============================
@@ -320,7 +286,7 @@ fr = R.P((tx, ty - 8.0, 1.6))
 ring.append(txt(fr[0], fr[1] + 1, "front", 3.0, "middle", 700))
 body.append(f'<g transform="translate(106,62)">{clipcircle(0, 0, 30, "".join(ring))}</g>')
 body.append(txt(106, 28.5, "seen from above", 2.8, "middle", fill="#555"))
-body.append(lines(80, 100, ["Short lead over the square:", "it stays out of the holes.", "Digit to the front edge."], 3.2, weight=700))
+body.append(lines(80, 100, ["Short lead into the hole", "in the square.", "Digit to the front edge."], 3.2, weight=700))
 for i, (name, mark, mode) in enumerate((("s3c_bad", no, "bent"), ("s3c_ok", ok, "free"))):
     x0 = 66 + i * 38
     Dd = drawing(name, scale=1.45, anchor=(0, 0, 0), at=(x0 + 16, 140))
@@ -369,14 +335,14 @@ tx, ty = TUBES[0]
 body = [stepnum(2), D.svg(w_outline=0.36, w_sharp=0.2), leads(D, tx, ty, T3_Z, "free", 36, short_red=False, sw=0.14, stair=1.6)]
 body.append(arrow([D.P((tx - 9, ty, T3_Z + 12)), D.P((tx - 9, ty, T_BOARD + 16))], 0.55))
 body.append(lines(108, 40, ["Start at", "the left."], 3.8, weight=700)
-            + lines(108, 54, ["Leads into the", "ring, short lead", "over the square,", "digit to the", "front."], 3.2)
+            + lines(108, 54, ["Leads into the", "ring, short lead", "into the square,", "digit to the", "front."], 3.2)
             + lines(108, 82, ["All 8 tubes."], 3.6, weight=700))
 body.append(stepnum(3, 10, 128))
 K = drawing("s4k", scale=2.0, anchor=flip_pt((tx, ty, 0)), at=(0, 0))
 body.append(f'<g transform="translate(40,164)">{clipcircle(0, 0, 27, K.svg(w_outline=0.4, w_sharp=0.22))}</g>' + ok(64, 188, 4))
-body.append(lines(76, 140, ["Look underneath:"], 3.8, weight=700) + lines(76, 146.5, ["11 leads through 11 holes,", "on every tube."], 3.6, weight=700)
+body.append(lines(76, 140, ["Look underneath:"], 3.8, weight=700) + lines(76, 146.5, ["12 leads through 12 holes,", "on every tube."], 3.6, weight=700)
             + lines(76, 161, ["An empty hole, or two leads in", "one: lift the tube out and try", "again."], 3.2)
-            + lines(76, 178, ["On top, no lead lies folded on", "the board and the short lead", "rests on its square."], 3.2))
+            + lines(76, 178, ["The short lead comes 3–4 mm", "out of the hole in its square.", "On top, no lead lies folded on", "the board."], 3.2))
 pages.append(page(6, "".join(body)))
 
 # ================================================================ 7 step 4 =====================================
@@ -439,66 +405,27 @@ body.append(txt(12, 204, "Take your time: this is what everyone will look at.", 
 pages.append(page(9, "".join(body), footer=False))
 
 # ================================================================ 10 step 7 ====================================
-tx, ty = TUBES[0]
+D = drawing("s6", box=(6, 50, 136, 92))
+tf6 = lambda p: flip_pt(p, LIFT6)
 body = [stepnum(7)]
-S = drawing("s4b", box=(30, 32, 88, 100))
-cut = []
-for loops in S.extra.get("cut", []):
-    pl = loops[0]
-    zs = [p[2] for p in pl]
-    ys = [p[1] for p in pl]
-    zc, yc = sum(zs) / len(zs), sum(ys) / len(ys)
-    if (Z_PT - 0.1 <= zc <= Z_PTT + 0.1 or Z_GT - 0.1 <= zc <= Z_GTT + 0.1) and max(zs) - min(zs) < 3.2:
-        col = "#3a3a3a"
-    elif zc < T_BOARD + 0.2 and max(zs) - min(zs) < 1.7:
-        col = "#2b2b2b"
-    elif zc > Z_GTT and max(zs) - min(zs) < 3.6 and abs(yc - ty) > 4:
-        col = PUTTY
-    else:
-        col = "#dde9ee"
-    cut.append(loops_path(S, loops, col, INK, 0.2))
-body.append("".join(cut) + S.svg(w_outline=0.4, w_sharp=0.22))
-fa = S.P((tx, -3, Z_PTT + 7))
-body.append(arrow([(fa[0] + 2, fa[1]), (fa[0] - 10, fa[1])], 0.55) + txt(fa[0] - 10, fa[1] - 2, "front", 3.0, weight=700))
-pb = S.P((tx, ty + R_GLASS + 2.5, PUTTY_Z + 1.0))
-body.append(leader(pb, (122, pb[1] - 5), "putty"))
-for z, lab in ((Z_GTT - 1.5, "plate C"), (Z_PTT - 1.5, "plate B"), (0.75, "board")):
-    q = S.P((tx, 30, z))
-    body.append(leader(q, (122, q[1]), lab, 2.8))
-C = drawing("s4c", box=(12, 142, 56, 44))
-ins = []
-for i in range(3):
-    for c in putty_pair_c(*TUBES[i]):
-        ins.append(putty_fill(C, c))
-ins.append(C.svg(w_outline=0.3, w_sharp=0.18))
-for i in range(3):
-    x, y = TUBES[i]
-    ins.append(seg(C.P((x - 2.7, y - 1.3, 30)), C.P((x + 2.7, y - 1.3, 30)), INK, 0.7))
-body.append("".join(ins) + txt(40, 190, "from above", 2.6, "middle", fill="#555"))
-body.append(lines(76, 152, ["Putty in front of and", "behind each tube, on", "plate C."], 3.6, weight=700)
-            + lines(76, 170, ["It keeps the tube where it is", "while you solder. No room for", "putty at the sides."], 3.2))
+for x, y in TUBES:
+    body.append(tube_cover(D, x, y, Z_GLASS, tf=tf6))
+body.append(D.svg(**LW))
+body.append(digits(D, [(x, y, Z_GLASS, 0, "8", False, False) for x, y in TUBES], tf=tf6, unlit="#aaa"))
+body.append(arrow([(52, 56), (70, 46), (88, 56)], 0.7, curve=True) + txt(70, 42, "flip", 3.6, "middle", 700))
+body.append(lines(12, 158, ["Turn the clock over."], 3.6, weight=700))
 pages.append(page(10, "".join(body)))
 
 # ================================================================ 11 step 8 ==============================
-D = drawing("s6", box=(6, 34, 136, 92))
 tx, ty = TUBES[0]
-tf6 = lambda p: flip_pt(p, LIFT6)
 body = [stepnum(8)]
-for x, y in TUBES:
-    body.append(tube_cover(D, x, y, Z_GLASS, tf=tf6))
-for x, y in TUBES:
-    for c in putty_pair_c(x, y):
-        body.append(putty_fill(D, c, tf=tf6))
-body.append(D.svg(**LW))
-body.append(digits(D, [(x, y, Z_GLASS, 0, "8", False, False) for x, y in TUBES], tf=tf6, unlit="#aaa"))
-body.append(arrow([(52, 40), (70, 30), (88, 40)], 0.7, curve=True) + txt(70, 26, "flip", 3.6, "middle", 700))
-body.append(lines(12, 134, ["Turn the clock over."], 3.4, weight=700))
-B = drawing("s6b", scale=2.0, anchor=flip_pt((tx, ty, 0)), at=(0, 0))
+B = drawing("s6b", scale=3.3, anchor=flip_pt((tx, ty, 0)), at=(0, 0))
 fx, fy = B.P(flip_pt((tx + 5 * lead_dir(3)[0], ty + 5 * lead_dir(3)[1], -0.6)))
-inner = B.svg(w_outline=0.4, w_sharp=0.22) + iron(fx + 0.6, fy - 0.4, -32, 0.8)
-body.append(f'<g transform="translate(40,170)">{clipcircle(0, 0, 26, inner)}</g>')
-body.append(lines(72, 150, ["1. Solder ONE lead on each tube."], 3.6, weight=700) + lines(72, 155.5, ["Turn it over and check the line again", "(step 6). Easy to fix with one joint."], 3.0)
-            + lines(72, 173, ["2. Solder the other 10 on each."], 3.6, weight=700) + lines(72, 178.5, ["Not the short lead: it just", "sits over its square."], 3.0))
+inner = B.svg(w_outline=0.5, w_sharp=0.28) + iron(fx + 0.9, fy - 0.6, -32, 1.3)
+body.append(f'<g transform="translate(78,86)">{clipcircle(0, 0, 43, inner)}</g>')
+body.append(lines(12, 146, ["1. Solder ONE lead on each tube."], 3.6, weight=700)
+            + lines(12, 151.5, ["Turn it over and check the line again (step 6).", "Easy to fix with one joint."], 3.0)
+            + lines(12, 168, ["2. Solder the other 10 on each."], 3.6, weight=700) + lines(12, 173.5, ["Not the short lead: its hole has no pad."], 3.0))
 pages.append(page(11, "".join(body)))
 
 # ================================================================ 12 step 9 ==============================
@@ -513,21 +440,14 @@ cp = S7.P(flip_pt((tx + 5 * dx, ty + 5 * dy, -2.2)))
 inner += seg((cp[0] - 9, cp[1]), (cp[0] + 9, cp[1]), RED, 0.5, 'stroke-dasharray="1.4 0.9"')
 inner += cutters(cp[0] + 0.6, cp[1], 180 + 8, 1.15)
 body.append(cliprect(8, 30, 132, 104, inner))
-body.append(lines(12, 146, ["Trim the leads about 1 mm above the solder."], 3.6, weight=700))
+body.append(lines(12, 146, ["Trim the leads about 1 mm above the solder."], 3.6, weight=700) + lines(12, 152.5, ["The short lead too: about 1 mm above the board."], 3.2))
 body.append(gift(112, 196, 14, 12, 5) + lines(12, 186, ["Collect the offcuts. They don't belong", "under the tree (or on the board)."], 3.2))
 pages.append(page(12, "".join(body)))
 
 # ================================================================ 13 steps 10-11 ==============================
 body = [stepnum(10)]
-D9 = drawing("s9", box=(10, 30, 50, 50))
-tx, ty = TUBES[0]
-body.append(D9.svg(**LW))
-body.append(digits(D9, [(tx, ty, Z_GLASS, 0, "8", True, False)], unlit="#aaa", hide=[guide_hull(D9, tx - 12, tx + 12, 0, 24)]))
-pc = (tx + PUTTY9[0], ty - R_GLASS - 1.25 + PUTTY9[1], PUTTY_Z + PUTTY9[2])
-body.append(putty_fill(D9, pc, stroke=True))
-a9 = D9.P((tx - 3, ty - R_GLASS - 1.6, PUTTY_Z + 1)); b9 = D9.P((pc[0] + 3.8, pc[1] + 2, pc[2]))
-body.append(arrow([a9, b9], 0.5))
-body.append(lines(66, 44, ["All 8 tubes soldered and trimmed:", "turn it the right way up. Putty off.", "Dab off the last bits with the putty", "ball."], 3.2))
+body.append(arrow([(20, 58), (38, 46), (56, 58)], 0.7, curve=True) + txt(38, 42, "flip", 3.6, "middle", 700))
+body.append(lines(66, 48, ["All 8 tubes soldered and trimmed:", "turn it the right way up."], 3.2))
 body.append(stepnum(11, 10, 100))
 D10 = drawing("s10", box=(24, 86, 118, 100))
 body.append(D10.svg(w_outline=0.36, w_sharp=0.2))
@@ -614,7 +534,7 @@ body.append(txt(40, 52, REPO, 3.6, weight=700)
 body.append(txt(12, 79, "Point your AI agent at it", 4.4, weight=700))
 body.append(lines(12, 86, ["Give an AI coding agent (Claude Code or similar) the link", "and tell it what the clock should do. It writes the new",
                            "firmware and flashes it over the USB-C cable. For example:"], 3.2))
-body.append(f'<rect x="12" y="99" width="124" height="15" rx="2" fill="#eef6f1" stroke="{GREEN}" stroke-width="0.35"/>')
+body.append(f'<rect x="12" y="99" width="124" height="15" rx="2" fill="#f2f2f2" stroke="{GREEN}" stroke-width="0.35"/>')
 body.append(lines(16, 105, ["“Read github.com/HermannBjorgvin/Julklocka, change the firmware so", "the clock counts down the days to Christmas Eve, then flash it.”"],
                   3.0))
 body.append(txt(12, 124, "Ideas", 4.4, weight=700))

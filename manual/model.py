@@ -76,6 +76,9 @@ def board_clean():
     return out
 
 
+SHORT_LEAD = 9.0                # the short lead: long enough to come 3 to 4 mm out under the board
+
+
 def lead_lines(x, y, zg, mode="free", lead_len=36.0, short=True, stair=0.0):
     """centre lines of the leads of a loose tube, as 3D polylines: (points, is_short). stair: each lead that much
     shorter than the one before, going round from the short lead (the trimming tip)."""
@@ -85,7 +88,7 @@ def lead_lines(x, y, zg, mode="free", lead_len=36.0, short=True, stair=0.0):
         g = (x + 2.65 * dx, y + 2.65 * dy)
         if k == 12:
             if short:
-                out.append(([(g[0], g[1], zg), (g[0], g[1], zg - 7.0)], True))
+                out.append(([(g[0], g[1], zg), (g[0], g[1], zg - SHORT_LEAD)], True))
             continue
         if mode == "bent":
             p1 = (g[0], g[1], zg - 1.2)
@@ -196,8 +199,13 @@ def tube(x, y, zg=Z_GLASS, rot=0.0, leads="fitted", hollow=False, lead_len=36.0,
             dx, dy = lead_dir(k)
             g = (2.65 * dx, 2.65 * dy, 0)
             if k == 12:
-                L = 7.0
-                parts.append(Pos(*g) * Cylinder(r_lead, L, align=(Align.CENTER, Align.CENTER, Align.MAX)))
+                if leads in ("fitted", "trimmed"):   # through its own bare hole in the square: 3.5 mm out underneath, 1 mm once trimmed
+                    pad = (5.0 * dx, 5.0 * dy)
+                    p1 = Vector(pad[0], pad[1], T_BOARD + 0.3 - zg)
+                    parts.append(_rod(Vector(g[0], g[1], 0), p1, r_lead))
+                    parts.append(_rod(p1, Vector(pad[0], pad[1], -zg - (3.5 if leads == "fitted" else 1.0)), r_lead))
+                else:
+                    parts.append(Pos(*g) * Cylinder(r_lead, SHORT_LEAD, align=(Align.CENTER, Align.CENTER, Align.MAX)))
                 continue
             if leads == "free":
                 parts.append(Pos(*g) * Cylinder(r_lead, lead_len, align=(Align.CENTER, Align.CENTER, Align.MAX)))
@@ -292,10 +300,6 @@ def digit_polys(x, y, zg=Z_GLASS, rot=0.0, digit="8", dp=False, inset=1.3):
     (lit if dp else unlit).append(dpp)
     return lit, unlit
 
-
-def putty(x, y, z, sx=3.4, sy=1.9, sz=1.5):
-    s = Sphere(1.0)
-    return Pos(x, y, z) * scale(s, by=(sx, sy, sz))
 
 
 def coin_cell(x, y, z):

@@ -1,11 +1,13 @@
+import re
 """JULKLOCKA assembly booklet: IKEA-style A5 pages as HTML + inline SVG. usage: python3 make_manual.py -> manual.html"""
 import math, os
 
 INK = "#111"
 GREY = "#d6d6d6"
 LIGHT = "#efefef"
-GLASS = "#f7f9f9"
-RED = "#c8102e"
+GLASS = "#f8f8f8"
+RED = INK         # the booklet is black and white: what was red is ink, told apart by weight or dashes
+HAT = "#6e6e6e"   # hats, bows and handles
 W, H = 148, 210  # A5, mm
 
 # board geometry (mm). x left->right, d = distance back from the front edge, z up from the board top
@@ -144,11 +146,11 @@ def seven(cx, cy, w, h, digit, dp=False, lit=False, skew=0.0, sw=None):
         sk = lambda p: (p[0] + skew * (cy - p[1]) * 0.12, p[1])
         a, b = sk(a), sk(b)
         if k in on:
-            out.append(f'<line x1="{a[0]:.2f}" y1="{a[1]:.2f}" x2="{b[0]:.2f}" y2="{b[1]:.2f}" stroke="{INK if not lit else "#0a8f6a"}" stroke-width="{t:.2f}" stroke-linecap="round"/>')
+            out.append(f'<line x1="{a[0]:.2f}" y1="{a[1]:.2f}" x2="{b[0]:.2f}" y2="{b[1]:.2f}" stroke="{INK if not lit else INK}" stroke-width="{t:.2f}" stroke-linecap="round"/>')
         else:
             out.append(f'<line x1="{a[0]:.2f}" y1="{a[1]:.2f}" x2="{b[0]:.2f}" y2="{b[1]:.2f}" stroke="#ddd" stroke-width="{t*0.6:.2f}" stroke-linecap="round"/>')
     if dp:
-        out.append(f'<circle cx="{x1 + t*1.6:.2f}" cy="{y1:.2f}" r="{t*0.6:.2f}" fill="{INK if not lit else "#0a8f6a"}"/>')
+        out.append(f'<circle cx="{x1 + t*1.6:.2f}" cy="{y1:.2f}" r="{t*0.6:.2f}" fill="{INK if not lit else INK}"/>')
     return "".join(out)
 
 
@@ -179,13 +181,13 @@ def man(x, y, s=1.0, hat=True, mood="happy", arm="down", mug=False, antlers=Fals
     else:
         o.append(f'<line x1="{hx-1.6*s:.2f}" y1="{hy+2*s:.2f}" x2="{hx+1.6*s:.2f}" y2="{hy+2*s:.2f}" stroke="{INK}" stroke-width="0.4"/>')
     if hat:
-        o.append(f'<path d="M{hx-5.2*s:.2f},{hy-2.6*s:.2f} Q{hx-1*s:.2f},{hy-12*s:.2f} {hx+7.5*s:.2f},{hy-8*s:.2f} L{hx+5.2*s:.2f},{hy-2.6*s:.2f} Z" fill="{RED}" stroke="{INK}" stroke-width="0.4"/>')
+        o.append(f'<path d="M{hx-5.2*s:.2f},{hy-2.6*s:.2f} Q{hx-1*s:.2f},{hy-12*s:.2f} {hx+7.5*s:.2f},{hy-8*s:.2f} L{hx+5.2*s:.2f},{hy-2.6*s:.2f} Z" fill="{HAT}" stroke="{INK}" stroke-width="0.4"/>')
         o.append(f'<rect x="{hx-5.8*s:.2f}" y="{hy-3.6*s:.2f}" width="{11.6*s:.2f}" height="{2*s:.2f}" rx="{1*s:.2f}" fill="white" stroke="{INK}" stroke-width="0.4"/>')
         o.append(f'<circle cx="{hx+8*s:.2f}" cy="{hy-8*s:.2f}" r="{1.4*s:.2f}" fill="white" stroke="{INK}" stroke-width="0.4"/>')
     if antlers:
         for sg in (-1, 1):
             bx = hx + sg * 2.5 * s
-            o.append(f'<path d="M{bx:.2f},{hy-4.6*s:.2f} l{sg*1.5*s:.2f},{-4*s:.2f} m{-sg*0.6*s:.2f},{1.6*s:.2f} l{sg*2*s:.2f},{-0.8*s:.2f} m{-sg*1.6*s:.2f},{-1.8*s:.2f} l{-sg*0.4*s:.2f},{-1.8*s:.2f}" fill="none" stroke="#7a4b22" stroke-width="{0.7*s:.2f}" stroke-linecap="round"/>')
+            o.append(f'<path d="M{bx:.2f},{hy-4.6*s:.2f} l{sg*1.5*s:.2f},{-4*s:.2f} m{-sg*0.6*s:.2f},{1.6*s:.2f} l{sg*2*s:.2f},{-0.8*s:.2f} m{-sg*1.6*s:.2f},{-1.8*s:.2f} l{-sg*0.4*s:.2f},{-1.8*s:.2f}" fill="none" stroke="#555" stroke-width="{0.7*s:.2f}" stroke-linecap="round"/>')
         o.append(f'<circle cx="{hx:.2f}" cy="{hy+0.8*s:.2f}" r="{0.9*s:.2f}" fill="{RED}"/>')
     return "".join(o)
 
@@ -193,14 +195,14 @@ def man(x, y, s=1.0, hat=True, mood="happy", arm="down", mug=False, antlers=Fals
 def elf(x, y, s=1.0):
     o = [man(x, y, s, hat=False, mood="happy")]
     hx, hy = x, y - 22 * s
-    o.append(f'<path d="M{hx-5*s:.2f},{hy-2.5*s:.2f} L{hx+1*s:.2f},{hy-15*s:.2f} L{hx+5*s:.2f},{hy-2.5*s:.2f} Z" fill="#1d7a3a" stroke="{INK}" stroke-width="0.4"/>')
+    o.append(f'<path d="M{hx-5*s:.2f},{hy-2.5*s:.2f} L{hx+1*s:.2f},{hy-15*s:.2f} L{hx+5*s:.2f},{hy-2.5*s:.2f} Z" fill="#9a9a9a" stroke="{INK}" stroke-width="0.4"/>')
     o.append(f'<circle cx="{hx+1*s:.2f}" cy="{hy-15*s:.2f}" r="{1*s:.2f}" fill="{RED}" stroke="{INK}" stroke-width="0.3"/>')
     for sg in (-1, 1):
         o.append(f'<path d="M{hx+sg*4.8*s:.2f},{hy:.2f} l{sg*2.6*s:.2f},{-2.2*s:.2f} l{-sg*1*s:.2f},{3*s:.2f} Z" fill="white" stroke="{INK}" stroke-width="0.35"/>')
     return "".join(o)
 
 
-def gift(x, y, w, h, dep=6, ribbon=RED):
+def gift(x, y, w, h, dep=6, ribbon=HAT):
     o = [f'<path d="M{x:.2f},{y:.2f} h{w:.2f} v{-h:.2f} h{-w:.2f} Z" fill="white" stroke="{INK}" stroke-width="0.4"/>',
          f'<path d="M{x:.2f},{y-h:.2f} l{dep*0.7:.2f},{-dep*0.45:.2f} h{w:.2f} l{-dep*0.7:.2f},{dep*0.45:.2f} Z" fill="{LIGHT}" stroke="{INK}" stroke-width="0.4"/>',
          f'<path d="M{x+w:.2f},{y:.2f} l{dep*0.7:.2f},{-dep*0.45:.2f} v{-h:.2f} l{-dep*0.7:.2f},{dep*0.45:.2f} Z" fill="{GREY}" stroke="{INK}" stroke-width="0.4"/>',
@@ -269,13 +271,13 @@ def lead_angle(k):
 
 
 def ring_top(s=2.2, tube=False, short_ok=True, mirror=False, solder=None, show_digit=True):
-    """Top (or, mirrored, bottom) view of one tube position: 11 pads on a 10 mm ring + the square for the short lead."""
+    """Top (or, mirrored, bottom) view of one tube position: 11 pads on a 10 mm ring + the square with the short lead's bare hole."""
     m = -1 if mirror else 1
     o = [f'<circle cx="0" cy="0" r="{6.4*s:.2f}" fill="none" stroke="{INK}" stroke-width="0.35"/>']
     for k in range(1, 12):
         a = lead_angle(k)
         x, y = m * 5 * math.cos(a) * s, 5 * math.sin(a) * s
-        fill = "#c9a227" if (solder and k in solder) else "white"
+        fill = "#9a9a9a" if (solder and k in solder) else "white"
         o.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{0.75*s:.2f}" fill="{fill}" stroke="{INK}" stroke-width="0.35"/>')
         o.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{0.3*s:.2f}" fill="{INK}"/>')
     a = lead_angle(12)
@@ -330,6 +332,16 @@ body { font-family: 'Noto Sans', 'DejaVu Sans', Verdana, sans-serif; }
 svg text { font-family: "Noto Sans", "DejaVu Sans", Verdana, sans-serif; }
 """
 html = f"""<!doctype html><html><head><meta charset="utf-8"><title>JULKLOCKA assembly</title><style>{css}</style></head><body>{''.join(pages)}</body></html>"""
+def _grey(mo):
+    h = mo.group(1)
+    if len(h) == 3:
+        h = "".join(ch * 2 for ch in h)
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    if max(r, g, b) - min(r, g, b) < 6:
+        return mo.group(0)
+    v = round(0.2126 * r + 0.7152 * g + 0.0722 * b)
+    return "#%02x%02x%02x" % (v, v, v)
+html = re.sub(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", _grey, html)
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "manual.html")
 open(out, "w").write(html)
 print(out, len(pages), "pages")
