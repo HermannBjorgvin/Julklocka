@@ -271,7 +271,6 @@ def _():
 
 
 LIFT6 = 34.0 + Z_GTT + 1.9      # soldering: the guide plate's screw heads resting on 34 mm boxes
-LIFT11 = 34.0 + Z_PTT + 1.9     # bottom plate: the top plate's screw heads on them
 
 
 def boxes6():
@@ -366,33 +365,21 @@ def _():
     return s, azel(-28, 26), (0, 0, 1)
 
 
-TOP_SCREW_LIFT = 14.0
+# the final assembly, built from the bottom plate up: how far each layer is dropped or lifted in the picture
+X_I, X_C, X_F, X_E, X_B, X_H = -50.0, -27.0, -12.0, 11.0, 29.0, 43.0
 
 
-@scene("s11a")   # the four screws that take the long standoffs' place
+@scene("s13")
 def _():
-    s = populated() + hw_all() + [plate(True)] + _tubes8()
-    for x, y in HOLES:
-        s += [Pos(0, 0, TOP_SCREW_LIFT) * p for p in screw(x, y, Z_PTT)]
-    return s, azel(-28, 26), (0, 0, 1)
-
-
-BP_LIFT, BS_LIFT = 18.0, 20.0
-
-
-@scene("s11")
-def _():
-    s = populated() + hw_all(jig_screws=False) + [plate(True)]
-    for hx, hy in HOLES:
-        s += screw(hx, hy, Z_PTT)
+    up = lambda shapes, dz: [Pos(0, 0, dz) * p for p in shapes]
+    s = populated()
     for i in range(8):
         s += tube(*TUBES[i], leads="trimmed")
-    fl = flip(s, LIFT11)
-    bp = Pos(0, 0, BP_LIFT) * flip([plate(False)], LIFT11)[0]
-    sc = []
-    for hx, hy in HOLES:
-        sc += [Pos(0, 0, BP_LIFT + BS_LIFT) * p for p in flip(screw(hx, hy, Z_PB - 3.0, down=False, length=SCREW_LONG), LIFT11)]
-    return fl + [bp] + sc, azel(-28, 26), (0, 0, 1)
+    s += up([plate(False)], X_C) + up([plate(True)], X_B)
+    for x, y in HOLES:
+        s += up(screw(x, y, Z_PB - 3.0, down=False, length=SCREW_LONG), X_I)
+        s += up(standoff_f(x, y), X_F) + up(standoff_e(x, y), X_E) + up(screw(x, y, Z_PTT), X_H)
+    return s, azel(-28, 26), (0, 0, 1)
 
 
 @scene("s12a")

@@ -1,7 +1,7 @@
 # page layouts for make_manual.py (exec'd there: shares txt, lines, man, elf, gift, snowflake, ok, no, arrow, page, ...)
 import math
-from views import (drawing, flip_pt, LIFT6, LIFT11, E_LIFT, F_DROP, FS_DROP, PLATE_LIFT, G_LIFT, GUIDE_LIFT, SCREW_LIFT, T3_Z,
-                   BP_LIFT, BS_LIFT, OFF_G, OFF_GUIDE, OFF_SCREW, TOP_SCREW_LIFT)
+from views import (drawing, flip_pt, LIFT6, E_LIFT, F_DROP, FS_DROP, PLATE_LIFT, G_LIFT, GUIDE_LIFT, SCREW_LIFT, T3_Z,
+                   OFF_G, OFF_GUIDE, OFF_SCREW, X_I, X_C, X_F, X_E, X_B, X_H)
 from model import (lead_lines, TUBES, HOLES, STAND_BOT, SCREW_LONG, DIGIT_Z0, T_BOARD, Z_PT, Z_PTT, Z_PB, R_GLASS, Z_GLASS, BT1, USB, BUTTONS, digit_polys,
                    lead_dir, HC_GLASS, GLASS_TOP, BOARD_D, Z_GT, Z_GTT)
 
@@ -461,19 +461,29 @@ pages.append(page(13, "".join(body)))
 
 # ================================================================ 14 steps 12-13 ==============================
 body = [stepnum(12)]
-Da = drawing("s11a", box=(44, 24, 96, 62))
-body.append(Da.svg(w_outline=0.34, w_sharp=0.18))
-body.append(digits(Da, [(x, y, Z_GLASS, 0, "8", True, False) for x, y in TUBES], unlit="#aaa"))
+body.append(lines(44, 15, ["Take it apart again: plate B up and off the tubes,", "the 4 screws H out underneath, E and F off."], 3.3))
+body.append(stepnum(13, 10, 48))
+D13 = drawing("s13", box=(28, 30, 114, 136))
+body.append(D13.svg(w_outline=0.34, w_sharp=0.18))
+body.append(digits(D13, [(x, y, Z_GLASS, 0, "8", True, False) for x, y in TUBES], unlit="#aaa"))
 for x, y in HOLES:
-    body.append(arrow([Da.P((x, y, Z_PTT + TOP_SCREW_LIFT - 6.6)), Da.P((x, y, Z_PTT + 0.6))], 0.45))
-body.append(lines(12, 38, ["The same 4", "screws where", "the long", "standoffs were."], 3.2))
-body.append(stepnum(13, 10, 104))
-D11 = drawing("s11", box=(10, 112, 128, 82))
-body.append(D11.svg(w_outline=0.34, w_sharp=0.18))
-for x, y in HOLES:
-    p = flip_pt((x, y, Z_PB - 3.0), LIFT11)
-    body.append(arrow([D11.P((p[0], p[1], p[2] + BP_LIFT + BS_LIFT - SCREW_LONG - 0.6)), D11.P((p[0], p[1], p[2] + BP_LIFT + 3.6))], 0.45))
-body.append(lines(40, 94, ["Turn the clock over. The 4 screws out, F stays. Plate C on,", "its big holes away from the tubes. The 4 long screws I."], 3.3))
+    for z0, z1 in ((Z_PB - 3.0 + SCREW_LONG + X_I + 0.6, Z_PB - 3.0 + X_C - 0.6),     # I up to plate C
+                   (-STAND_BOT + X_F - 0.6, Z_PB + X_C + 0.6),                        # F down onto it
+                   (-0.8, X_F + 0.6),                                                 # the board down onto F
+                   (T_BOARD + X_E - 0.6, T_BOARD + 0.6),                              # E down onto the board
+                   (Z_PT + X_B - 0.6, Z_PT + X_E + 0.6),                              # plate B down onto E
+                   (Z_PTT + X_H - 6.6, Z_PTT + X_B + 0.6)):                           # H down into plate B
+        body.append(arrow([D13.P((x, y, z0)), D13.P((x, y, z1))], 0.45))
+for lab, n, z in (("H", "4x", Z_PTT + X_H), ("B", "", Z_PT + 1.5 + X_B), ("E", "4x", T_BOARD + 3.0 + X_E), ("A", "", 0.75),
+                  ("F", "4x", -1.5 + X_F), ("C", "", Z_PB - 1.5 + X_C), ("I", "4x", Z_PB - 3.0 + X_I + 5.0)):
+    q = D13.P((0, 46, z))
+    body.append(txt(q[0] - 3, q[1] + 1.8, lab, 5, "end", 700) + (txt(q[0] - 8, q[1] + 1.8, n, 4.4, "end", 700) if n else ""))
+yy = 172
+for n, rows in (("1", ["The 4 long screws I up through plate C, its big holes at the back.", "F screwed down tight on each."]),
+                ("2", ["The board down onto the 4 screws."]), ("3", ["E on each screw, finger tight."]),
+                ("4", ["Plate B down over the tubes, the 4 screws H."])):
+    body.append(txt(12, yy, n, 3.3, weight=700) + lines(18, yy, rows, 3.3))
+    yy += 4.7 * len(rows) + 0.8
 body.append(txt(12, 204, "Left over: the 4 long standoffs G and 4 screws H.", 3.0, fill="#555"))
 pages.append(page(14, "".join(body)))
 
@@ -531,26 +541,34 @@ body.append(lines(12, 34, ["Inside is an ESP32-C3 with Wi-Fi and Bluetooth, and"
 body.append(qr(10, 41, 27))
 body.append(txt(40, 52, REPO, 3.6, weight=700)
             + lines(40, 59, ["Schematic, board and firmware."], 3.0))
-body.append(txt(12, 79, "Point your AI agent at it", 4.4, weight=700))
-body.append(lines(12, 86, ["Give an AI coding agent (Claude Code or similar) the link", "and tell it what the clock should do. It writes the new",
+body.append(txt(12, 77, "Point your AI agent at it", 4.4, weight=700))
+body.append(lines(12, 84, ["Give an AI coding agent (Claude Code or similar) the link", "and tell it what the clock should do. It writes the new",
                            "firmware and flashes it over the USB-C cable. For example:"], 3.2))
-body.append(f'<rect x="12" y="99" width="124" height="15" rx="2" fill="#f2f2f2" stroke="{GREEN}" stroke-width="0.35"/>')
-body.append(lines(16, 105, ["“Read github.com/HermannBjorgvin/Julklocka, change the firmware so", "the clock counts down the days to Christmas Eve, then flash it.”"],
+body.append(f'<rect x="12" y="97" width="124" height="15" rx="2" fill="#f2f2f2" stroke="{GREEN}" stroke-width="0.35"/>')
+body.append(lines(16, 103, ["“Read github.com/HermannBjorgvin/Julklocka, change the firmware so", "the clock counts down the days to Christmas Eve, then flash it.”"],
                   3.0))
-body.append(txt(12, 124, "Ideas", 4.4, weight=700))
-yy = 131
+body.append(txt(12, 121, "Ideas", 4.4, weight=700))
+yy = 127.5
 for row in ("Sets its own time over Wi-Fi, summer time and all.", "Counts down to Christmas Eve, a birthday or New Year.",
             "Shows the temperature outside from the weather forecast.", "Kitchen or Pomodoro timer: the lights go red when time's up.",
-            "Set the time and the light colours from your phone (Bluetooth).", "Any number from the internet: bus departures, a share price,",
-            "   a Home Assistant sensor."):
+            "Set the time and the light colours from your phone (Bluetooth)."):
     if not row.startswith(" "):
         body.append(f'<circle cx="13.6" cy="{yy - 1.1:.2f}" r="0.8" fill="{GREEN}"/>')
     body.append(txt(17, yy, row.strip(), 3.1))
     yy += 4.4
-body.append(lines(12, 166, ["Computer can't find it? Paper clip in the small holes: hold BOOT (left), tap RESET (right),",
+body.append(lines(12, 152, ["Computer can't find it? Paper clip in the small holes: hold BOOT (left), tap RESET (right),",
                             "let go of BOOT, flash, then tap RESET once more."], 2.7))
-D2 = drawing("s12b", box=(10, 171, 92, 23))
-body.append(D2.svg(w_outline=0.3, w_sharp=0.18) + digits(D2, [(x, y, Z_GLASS, 0, "15-00-00"[i], False, True) for i, (x, y) in enumerate(TUBES)]))
+# the stories the clock tells, and where to watch them filmed
+PLAYLIST = "youtube.com/playlist?list=..."   # placeholder: the playlist's link goes here, and its QR code in the box
+body.append(txt(12, 166, "Christmas stories", 4.4, weight=700))
+body.append(lines(12, 172.5, ["Short presses on SET step through the pages. Four of them tell a story;", "UP / DOWN skip 10 seconds. Filmed, with sound:"], 3.1))
+yy = 182.6
+for name, title in (("CHr.CArOL", "A Christmas Carol, 17 minutes"), ("MAtCH.GrL", "The Little Match Girl, 10 minutes"),
+                    ("GrInCH", "The Grinch, 10 minutes"), ("nUt.CrACK", "The Nutcracker, 10 minutes")):
+    body.append(txt(12, yy, name, 3.0, weight=700) + txt(33, yy, title, 3.0))
+    yy += 3.9
+body.append(f'<rect x="86" y="179.5" width="16.5" height="16.5" fill="white" stroke="{INK}" stroke-width="0.35" stroke-dasharray="1.2 0.9"/>'
+            + txt(94.25, 188.9, "QR", 3.2, "middle", 700, "#888") + txt(94.25, 200.2, PLAYLIST, 2.5, "middle"))
 body.append(man(128, 198, 0.72, hat=True, mood="happy", mug=True))
 body.append(txt(12, 204, "God Jul!", 7, weight=700))
 pages.append(page(16, "".join(body), footer=False))

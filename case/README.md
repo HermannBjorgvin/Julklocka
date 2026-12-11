@@ -23,6 +23,9 @@ Hardware, at the four M3 holes, all black nylon (one M3 standoff kit):
   E, the long screws don't fit (they would go 5.5 mm into E without the bottom plate), so 4 screws H hold F and E from
   underneath instead: 6 mm through F and the board leaves 1.5 mm in E. Afterwards the plate goes underneath turned
   180°, tube holes at the back. See the booklet, steps 4, 5 and 11–13.
+- Final assembly goes from the bottom plate up, so no screw has to be driven through F and E at once: the 4 screws I
+  up through the bottom plate with F tightened down on each, the board dropped onto the screws, E turned onto each
+  screw above the board, then the top plate and its 4 screws H (booklet step 13).
 
 The top plate's upper face ends 10.5 mm above the board's underside. The tubes sit with the glass bottom about 4.5 mm
 up; their height is set by eye, the bottoms of the eight digits in one line (the glass varies from tube to tube).
