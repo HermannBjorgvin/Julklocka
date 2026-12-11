@@ -205,7 +205,7 @@ pages.append(page(0, "".join(body), footer=False))
 
 # ================================================================ 2 before you start ==========================
 body = [txt(10, 22, "Before you start", 7, weight=700)]
-tools = [("iron", "Soldering iron, fine tip, about 330 °C"), ("solder", "Solder (in the bag)"), ("cut", "Flush cutters"),
+tools = [("iron", "Soldering iron, 1 mm tip, 330 °C"), ("solder", "Solder: 1 m of 0.6 mm rosin core, leaded (in the bag)"), ("cut", "Flush cutters"),
          ("putty", "Poster putty (in the bag)")]
 y = 38
 for kind, lab in tools:
@@ -225,7 +225,29 @@ for kind, lab in tools:
         g = (f'<path d="M1,6 q2,-8 9,-6 q7,-1 8,5 q-1,5 -8,4 q-8,2 -9,-3 Z" fill="{PUTTY}" stroke="{INK}" stroke-width="0.5"/>'
              + snowflake(10, 3, 2.4, 0.3, "white"))
     body.append(f'<g transform="translate(16,{y})">{g}</g>' + txt(50, y + 4, lab, 3.6))
-    y += 17
+    y += 15
+# how one joint is made: three small pictures of a pad, its lead and the iron
+def joint(x, y, stage):
+    """pad with a lead through it, seen from the side: 1 the iron alone, 2 iron and solder, 3 the finished cone."""
+    g = [f'<line x1="1" y1="20" x2="35" y2="20" stroke="{INK}" stroke-width="0.4"/>',
+         f'<ellipse cx="18" cy="20" rx="6.5" ry="1.5" fill="{LIGHT}" stroke="{INK}" stroke-width="0.35"/>']
+    if stage >= 2:   # the solder: a small pool with the wire in it, then the cone
+        g.append(f'<path d="M12,20 Q16.6,19.4 17.4,{15.5 if stage == 2 else 10.5} L18.6,{15.5 if stage == 2 else 10.5} Q19.4,19.4 24,20 Z" fill="#b9b9b9" stroke="{INK}" stroke-width="0.3"/>')
+    g.append(f'<line x1="18" y1="20" x2="18" y2="2" stroke="{INK}" stroke-width="0.8"/>')
+    if stage == 2:
+        g.append(f'<path d="M1,7 L16.2,18.4" fill="none" stroke="#999" stroke-width="1.0" stroke-linecap="round"/>')
+    if stage < 3:
+        g.append(iron(19.6, 19.0, -32, 0.3))
+    else:
+        g.append(iron(25.5, 12.5, -32, 0.3) + arrow([(22.5, 17.5), (25.2, 14.3)], 0.35))
+    return f'<g transform="translate({x},{y})">' + "".join(g) + "</g>"
+body.append(txt(12, 103, "Every joint", 4.4, weight=700))
+for k, (rows, bold) in enumerate(((["Tip on the pad and the lead", "together. Count to 3."], "1"), (["Feed solder in where they", "meet, until it flows round", "the lead."], "2"),
+                                  (["Solder away first,", "then the iron."], "3"))):
+    x = 12 + k * 44
+    body.append(joint(x, 105, k + 1) + txt(x, 132, bold, 4.2, weight=700) + lines(x + 5, 132, rows, 2.9))
+body.append(ok(15, 150, 2.6) + lines(20, 149.2, ["A small shiny cone that hugs the lead."], 3.0)
+            + no(80, 150, 2.6) + lines(85, 149.2, ["A dull ball on the pad: heat it again."], 3.0))
 yb = 186
 body += [man(20, yb, 0.62, hat=False, mood="sad"), txt(26, yb - 19, "?", 6, weight=700),
          arrow([(30, yb - 8), (40, yb - 8)], 0.5),

@@ -14,6 +14,9 @@ Hardware, at the four M3 holes, all black nylon (one M3 standoff kit):
 - Top: 4 × M3 × 6 mm pan-head screws (H) through the top plate, 3 mm into E.
 - Bottom: 4 × M3 × 10 mm screws (I) up through the bottom plate (3), F (3) and the board (1.5), 2.5 mm into E. E is
   6 mm deep and takes both screws: 3 + 2.5 = 5.5 mm, so M3 × 10 is the longest that fits (M3 × 12 meets the top screw).
+- From the 580-piece kit: E is its M3*6 standoff, H its PM3*6 screw, G its M3*15+6. The kit has no 3 mm standoff and
+  no 10 mm screw, so F is an M3*6 standoff cut to 3 mm and I a PM3*12 screw cut to 10 mm, both cut before the clocks
+  are handed out. The booklet lists them at their cut lengths.
 - For soldering only: 4 × M3 × 15 + 6 male-female standoffs (G) and 4 more M3 × 6 screws. G goes through the top plate
   3 mm into E in place of the top screw and carries the bottom plate 15 mm above the top plate as a tube guide (its
   tube holes over the tubes, top face 1.8 mm below the end of the straight glass), held by 4 screws H. While G is in
