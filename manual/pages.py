@@ -497,22 +497,27 @@ for j, name in enumerate(["SET", "UP", "DOWN"]):
 body.append(txt(12, 34, "seen from the back, right end", 2.8, fill="#555"))
 u = D.P((USB[0], BOARD_D + 7.0, T_BOARD + 1.6))
 body.append(leader(u, (u[0] - 22, 98), "USB-C, 5 V 1 A", 3.0, "end"))
-body.append(txt(12, 109, "Set the time", 4.4, weight=700))
+body.append(lines(44, 14.5, ["Plug it in. Any USB-C phone charger will do."], 3.4, weight=700))
+body.append(txt(12, 109, "Setting the clock", 4.4, weight=700))
 yy = 116.5
-for n, row in (("1", "Hold SET for 1 second. The hours blink."), ("2", "UP / DOWN to change them. Hold to go faster."),
-               ("3", "SET: on to the minutes. Same again."), ("4", "SET saves the time, with the seconds at 00."),
-               ("", "Press it just as the minute changes on your phone.")):
-    body.append(txt(12, yy, n, 3.3, weight=700) + txt(18, yy, row, 3.3))
-    yy += 4.6
-body.append(txt(18, yy + 0.6, "No button for 30 s: it stops without saving.", 2.9, fill="#555"))
-body.append(txt(12, 152, "Brightness", 4.4, weight=700)
-            + lines(12, 159.5, ["UP / DOWN, any time you're not setting the time.", "It remembers."], 3.3))
-body.append(lines(12, 174, ["All the digits blinking: the clock needs the time set."], 2.9))
-body.append(txt(12, 185, "Battery", 4.4, weight=700)
-            + lines(12, 192.5, ["A Philips lithium coin cell (CR2032), already fitted, keeps the time", "while the clock is unplugged. It lasts 10 years or more."], 3.3))
+for n, rows in (("1", ["Hold SET for a second."]),
+                ("2", ["The clock asks for eight things, one at a time: zone, summer time,", "24 or 12 hours, year, month, day, hours, minutes."]),
+                ("3", ["UP and DOWN change whatever is blinking. SET moves on."]),
+                ("4", ["SET on the minutes starts the clock at 00 seconds, so press it", "as the minute turns on your phone."])):
+    body.append(txt(12, yy, n, 3.3, weight=700) + lines(18, yy, rows, 3.3))
+    yy += 4.5 * len(rows) + 0.7
+body.append(txt(18, yy + 0.4, "No button for 30 seconds and it goes back without saving.", 2.9, fill="#555"))
+body.append(txt(12, 157, "A short press on SET", 4.4, weight=700))
+body.append(lines(12, 164, ["goes to the next page. In order: the time, the time with the date,",
+                            "the seconds left until Christmas, SEt, then nine effects, the four",
+                            "stories on the back page, and a fire, a snow globe, candles, frost",
+                            "and a sleigh. UP and DOWN do something on most of them."], 3.3))
+body.append(lines(12, 186.5, ["A second off? UP or DOWN while it shows the time.",
+                              "All eight tubes blinking: it has lost the time. Set it again.",
+                              "The coin cell (CR2032) keeps time while the clock is unplugged."], 3.0))
 pages.append(page(15, "".join(body)))
 
-# ================================================================ 16 make it your own ===========================
+# ================================================================ 16 the stories; changing the firmware ========
 REPO = "github.com/HermannBjorgvin/Julklocka"
 
 
@@ -536,39 +541,28 @@ def qr(x, y, size):
     return "".join(o)
 
 
-body = [txt(10, 22, "Make it your own", 7, weight=700), elf(134, 26, 0.42)]
-body.append(lines(12, 34, ["Inside is an ESP32-C3 with Wi-Fi and Bluetooth, and", "everything about the clock is open:"], 3.4))
-body.append(qr(10, 41, 27))
-body.append(txt(40, 52, REPO, 3.6, weight=700)
-            + lines(40, 59, ["Schematic, board and firmware."], 3.0))
-body.append(txt(12, 77, "Point your AI agent at it", 4.4, weight=700))
-body.append(lines(12, 84, ["Give an AI coding agent (Claude Code or similar) the link", "and tell it what the clock should do. It writes the new",
-                           "firmware and flashes it over the USB-C cable. For example:"], 3.2))
-body.append(f'<rect x="12" y="97" width="124" height="15" rx="2" fill="#f2f2f2" stroke="{GREEN}" stroke-width="0.35"/>')
-body.append(lines(16, 103, ["“Read github.com/HermannBjorgvin/Julklocka, change the firmware so", "the clock counts down the days to Christmas Eve, then flash it.”"],
-                  3.0))
-body.append(txt(12, 121, "Ideas", 4.4, weight=700))
-yy = 127.5
-for row in ("Sets its own time over Wi-Fi, summer time and all.", "Counts down to Christmas Eve, a birthday or New Year.",
-            "Shows the temperature outside from the weather forecast.", "Kitchen or Pomodoro timer: the lights go red when time's up.",
-            "Set the time and the light colours from your phone (Bluetooth)."):
-    if not row.startswith(" "):
-        body.append(f'<circle cx="13.6" cy="{yy - 1.1:.2f}" r="0.8" fill="{GREEN}"/>')
-    body.append(txt(17, yy, row.strip(), 3.1))
-    yy += 4.4
-body.append(lines(12, 152, ["Computer can't find it? Paper clip in the small holes: hold BOOT (left), tap RESET (right),",
-                            "let go of BOOT, flash, then tap RESET once more."], 2.7))
-# the stories the clock tells, and where to watch them filmed
-PLAYLIST = "youtube.com/playlist?list=..."   # placeholder: the playlist's link goes here, and its QR code in the box
-body.append(txt(12, 166, "Christmas stories", 4.4, weight=700))
-body.append(lines(12, 172.5, ["Short presses on SET step through the pages. Four of them tell a story;", "UP / DOWN skip 10 seconds. Filmed, with sound:"], 3.1))
-yy = 182.6
-for name, title in (("CHr.CArOL", "A Christmas Carol, 17 minutes"), ("MAtCH.GrL", "The Little Match Girl, 10 minutes"),
-                    ("GrInCH", "The Grinch, 10 minutes"), ("nUt.CrACK", "The Nutcracker, 10 minutes")):
-    body.append(txt(12, yy, name, 3.0, weight=700) + txt(33, yy, title, 3.0))
-    yy += 3.9
-body.append(f'<rect x="86" y="179.5" width="16.5" height="16.5" fill="white" stroke="{INK}" stroke-width="0.35" stroke-dasharray="1.2 0.9"/>'
-            + txt(94.25, 188.9, "QR", 3.2, "middle", 700, "#888") + txt(94.25, 200.2, PLAYLIST, 2.5, "middle"))
+PLAYLIST = "youtube.com/playlist?list=..."   # placeholder: the playlist's link goes here, and its QR code in the dashed box
+body = [txt(10, 22, "Four stories", 7, weight=700), elf(134, 26, 0.42)]
+body.append(lines(12, 33, ["Press SET until one of these names comes up, then leave it alone.", "UP and DOWN skip ten seconds."], 3.3))
+yy = 49
+for name, title, mins in (("CHr.CArOL", "A Christmas Carol", "18 min"), ("MAtCH.GrL", "The Little Match Girl", "10 min"),
+                          ("GrInCH", "The Grinch", "10 min"), ("nUt.CrACK", "The Nutcracker", "10 min")):
+    body.append(txt(12, yy, name, 3.5, weight=700) + txt(38, yy, title, 3.5) + txt(96, yy, mins, 3.1, "end", fill="#555"))
+    body.append(f'<line x1="12" y1="{yy + 2.2:.1f}" x2="96" y2="{yy + 2.2:.1f}" stroke="#bbb" stroke-width="0.2"/>')
+    yy += 6.4
+body.append(f'<rect x="106" y="43" width="26" height="26" fill="white" stroke="{INK}" stroke-width="0.35" stroke-dasharray="1.2 0.9"/>'
+            + txt(119, 57.2, "QR", 3.6, "middle", 700, "#888")
+            + txt(119, 73.5, "On YouTube, with sound:", 2.6, "middle") + txt(119, 77.3, PLAYLIST, 2.6, "middle", 700))
+
+body.append(txt(10, 95, "Change what it does", 7, weight=700))
+body.append(qr(10, 100, 27))
+body.append(lines(40, 110, ["Schematic, board and firmware:"], 3.2) + txt(40, 117, REPO, 3.6, weight=700))
+body.append(lines(12, 135, ["The chip is an ESP32-C3. It has Wi-Fi and Bluetooth, and the clock uses", "neither so far."], 3.2))
+body.append(lines(12, 146, ["You don't need to be a programmer. Plug the clock into a computer, give", "a coding agent (Claude Code, for one) the link and say what you want:"], 3.2))
+body.append(f'<rect x="12" y="155.5" width="124" height="13.5" rx="2" fill="#f2f2f2" stroke="{INK}" stroke-width="0.3"/>')
+body.append(lines(16, 161, ['"Read github.com/HermannBjorgvin/Julklocka. Make the clock set its own', 'time over my Wi-Fi, then flash it."'], 3.0))
+body.append(lines(12, 176, ["Not built yet, if you want a project: the temperature", "outside, a kitchen timer, colours picked from your phone."], 3.2))
+body.append(lines(12, 188, ["Computer can't see the clock? Paper clip into the two small holes:", "hold BOOT (left), tap RESET (right), let go of BOOT, flash, tap RESET."], 2.6))
 body.append(man(128, 198, 0.72, hat=True, mood="happy", mug=True))
 body.append(txt(12, 204, "God Jul!", 7, weight=700))
 pages.append(page(16, "".join(body), footer=False))
