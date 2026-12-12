@@ -11,16 +11,15 @@ from build123d import *
 HERE = os.path.dirname(os.path.abspath(__file__))
 T_BOARD = 1.51
 BOARD_D = 46.0
-STAND_TOP, STAND_BOT = 6.0, 3.0  # E: female-female 6 mm standoff (on the board in the jig, a foot in the end); F: nut, drawn 3 mm
-SCREW, SCREW_LONG = 6.0, 20.0   # H: the jig's screws; I: down through the top plate, the board and the nuts into the foot
+STAND_TOP, STAND_BOT = 6.0, 2.4  # E: female-female 6 mm standoff (on the board in the jig, a foot in the end); F: the M3 nut
+SCREW, SCREW_LONG = 6.0, 20.0   # H: the jig's screws; I: down through both plates, the board and the nuts into the foot
 WASHER = 1.0                    # J: M3 x 6 x 1
 Z_PT = T_BOARD + STAND_TOP      # top plate underside while it is part of the jig (on E)
 Z_PTT = Z_PT + 3.0              # top plate top, in the jig
-Z_PB = -STAND_BOT               # underside of the nut F below the board
+Z_PB = -STAND_BOT               # bottom plate top: it lies under the nut F below the board
 Z_FT = T_BOARD + WASHER + STAND_BOT + WASHER   # the finished clock: top plate underside (washer, nut, washer on the board)
 Z_FTT = Z_FT + 3.0              # ... and its top
-Z_FOOT = -STAND_BOT - STAND_TOP  # underside of the feet: nut F, then E
-SCREW_FIT = Z_FTT - Z_FOOT - 0.5  # the long screw as drawn in the clock: its end just inside the foot, not proud
+Z_FOOT = Z_PB - 3.0 - STAND_TOP  # underside of the feet E, under the bottom plate. The 20 mm screw ends 0.3 mm short of it
 STAND_JIG = 15.0                # G: male-female 15 + 6, on the clock only while the tubes are soldered
 Z_GT = Z_PTT + STAND_JIG        # the bottom plate as tube guide: underside ...
 Z_GTT = Z_GT + 3.0              # ... and top, 1.8 mm below the end of the straight glass
@@ -343,7 +342,7 @@ def usb_plug(z_mid):
 
 def clock(top_plate=True, tubes=8, comps=True, leads="trimmed", tube_kw=None):
     """the finished clock, as a list of shapes: at each corner a long screw down through the top plate, a washer, a
-    nut, a washer, the board and a nut into a 6 mm standoff, which is the foot. No bottom plate."""
+    nut, a washer, the board, a nut and the bottom plate into a 6 mm standoff, which is the foot."""
     s = [board_clean()]
     if comps:
         s += components() + [coin_cell(BT1[0], BT1[1], T_BOARD + 0.25)]
@@ -351,7 +350,8 @@ def clock(top_plate=True, tubes=8, comps=True, leads="trimmed", tube_kw=None):
         s += washer(x, y, T_BOARD) + standoff_f(x, y, Z_FT - WASHER) + washer(x, y, Z_FT - WASHER)
         s += standoff_f(x, y) + standoff_e(x, y, Z_FOOT)
         if top_plate:
-            s += screw(x, y, Z_FTT, length=SCREW_FIT)
+            s += screw(x, y, Z_FTT, length=SCREW_LONG)
+    s.append(plate(False))
     if top_plate:
         s.append(plate(True, z0=Z_FT))
     for i in range(tubes):

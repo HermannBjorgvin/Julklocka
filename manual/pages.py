@@ -1,7 +1,7 @@
 # page layouts for make_manual.py (exec'd there: shares txt, lines, man, elf, gift, snowflake, ok, no, arrow, page, ...)
 import math
 from views import (drawing, flip_pt, LIFT6, E_LIFT, F_DROP, FS_DROP, PLATE_LIFT, G_LIFT, GUIDE_LIFT, SCREW_LIFT, T3_Z,
-                   OFF_G, OFF_GUIDE, OFF_SCREW, X_I, X_B, X_J2, X_FU, X_J1, X_FL, X_E)
+                   OFF_G, OFF_GUIDE, OFF_SCREW, X_I, X_B, X_J2, X_FU, X_J1, X_FL, X_C, X_E)
 from model import (lead_lines, TUBES, HOLES, STAND_BOT, SCREW_LONG, WASHER, Z_FT, Z_FTT, DIGIT_Z0, T_BOARD, Z_PT, Z_PTT, Z_PB, R_GLASS, Z_GLASS, BT1, USB, BUTTONS, digit_polys,
                    lead_dir, HC_GLASS, GLASS_TOP, BOARD_D, Z_GT, Z_GTT)
 
@@ -202,7 +202,7 @@ def red_lead(Dc, when):
 
 body.append(pcell(10, 30, 62, 44, "A", 1, "clock board, all parts and the battery fitted", "pA"))
 body.append(pcell(76, 30, 62, 44, "B", 1, "top plate (2 small holes)", "pB"))
-body.append(pcell(10, 78, 62, 44, "C", 1, "tube guide (2nd plate), only for soldering", "pC"))
+body.append(pcell(10, 78, 62, 44, "C", 1, "bottom plate, first the tube guide", "pC"))
 body.append(cell(76, 78, 62, 44, "D", 8, "IV-3A tube"))
 Dt = drawing("pD", scale=0.78, anchor=(0, 0, 0), at=(0, 0))
 body.append(f'<g transform="translate(107,101) rotate(-90) translate(0,2)">' + Dt.svg(w_outline=0.36, w_sharp=0.2)
@@ -212,7 +212,7 @@ for i, (lab, n, name, view, pad, ex) in enumerate((
         ("G", 4, "standoff 15 mm", "pJ", (5, 10, 5, 7), None), ("H", 8, "screw 6 mm", "pG", (4, 18, 4, 14), None),
         ("I", 4, "screw 20 mm", "pK", (4, 11, 4, 7), None), ("J", 8, "washer", "pW", (3, 20, 3, 16), None))):
     body.append(pcell(10 + i * 21.6, 126, 20, 52, lab, n, name, view, pad=pad, extra=ex, ns=2.3))
-body.append(lines(10, 187, ["C, G and H are only for soldering.", "Not included: a USB-C charger, 5 V 1 A."], 3.0))
+body.append(lines(10, 187, ["G and H are only for soldering.", "Not included: a USB-C charger, 5 V 1 A."], 3.0))
 pages.append(page(2, "".join(body)))
 
 # ================================================================ 3 before you start ==========================
@@ -375,7 +375,7 @@ for lab, n, z in (("H", "4x", Z_GTT + SCREW_LIFT), ("C", "", Z_GT + GUIDE_LIFT +
     q = D.P((0, 46, z))   # left of the rear-left corner, the leftmost point of the drawing
     body.append(txt(q[0] - 3, q[1] + 1.8, lab, 5, "end", 700) + (txt(q[0] - 8, q[1] + 1.8, n, 4.4, "end", 700) if n else ""))
 body.append(lines(12, 182, ["Plate B (2 small holes) down over the tubes,", "then the 4 long standoffs G."], 3.3, weight=700))
-body.append(lines(12, 193, ["Plate C on top, 4 screws H. The two plates hold the tubes upright", "while you solder."], 3.3))
+body.append(lines(12, 193, ["Plate C on top, 4 screws H. The two plates hold the tubes upright;", "plate C goes underneath at the end."], 3.3))
 pages.append(page(8, "".join(body)))
 
 # ================================================================ 9 step 6 ==============================
@@ -473,20 +473,22 @@ for x, y in HOLES:
                    (T_BOARD + WASHER + X_FU - 0.6, T_BOARD + WASHER + X_J1 + 0.6),     # down onto the washer on the board
                    (T_BOARD + X_J1 - 0.6, T_BOARD + 0.6),
                    (X_FL + 0.6, -1.0),                                                # the nut up under the board
-                   (-STAND_BOT + X_E + 0.6, -STAND_BOT + X_FL - 0.6)):                 # the foot up onto the nut
+                   (Z_PB + X_C + 0.6, Z_PB + X_FL - 0.6),                              # plate C up under the nut
+                   (Z_PB - 3.0 + X_E + 0.6, Z_PB - 3.0 + X_C - 0.6)):                  # the foot up under plate C
         body.append(arrow([D13.P((x, y, z0)), D13.P((x, y, z1))], 0.45))
 for lab, n, z in (("I", "4x", Z_FTT + X_I - 9.0), ("B", "", Z_FT + 1.5 + X_B), ("J", "4x", Z_FT - 0.5 + X_J2), ("F", "4x", Z_FT - 2.5 + X_FU),
-                  ("J", "4x", T_BOARD + 0.5 + X_J1), ("A", "", 0.75), ("F", "4x", -1.5 + X_FL), ("E", "4x", -6.0 + X_E)):
+                  ("J", "4x", T_BOARD + 0.5 + X_J1), ("A", "", 0.75), ("F", "4x", -1.2 + X_FL), ("C", "", Z_PB - 1.5 + X_C),
+                  ("E", "4x", Z_PB - 6.0 + X_E)):
     q = D13.P((0, 46, z))
     body.append(txt(q[0] - 3, q[1] + 1.6, lab, 4.4, "end", 700) + (txt(q[0] - 7.5, q[1] + 1.6, n, 3.8, "end", 700) if n else ""))
-yy = 171
+yy = 169.5
 for n, rows in (("1", ["A screw I down through each corner of plate B. Under the plate:", "a washer J, then a nut F, tight."]),
                 ("2", ["A washer J on each corner hole of the board."]),
                 ("3", ["Plate B down over the tubes, the 4 screws through the board."]),
-                ("4", ["Underneath: a nut F on each screw, then E as a foot."])):
+                ("4", ["Underneath: a nut F on each screw, then plate C with its big holes", "at the back, then E as a foot."])):
     body.append(txt(12, yy, n, 3.3, weight=700) + lines(18, yy, rows, 3.3))
     yy += 4.6 * len(rows) + 0.8
-body.append(txt(12, 204, "Left over: plate C, the 4 long standoffs G and the 8 screws H.", 3.0, fill="#555"))
+body.append(txt(12, 204, "Left over: the 4 long standoffs G and the 8 screws H.", 3.0, fill="#555"))
 pages.append(page(14, "".join(body)))
 
 # ================================================================ 15 step 14 ==============================

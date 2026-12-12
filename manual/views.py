@@ -371,8 +371,8 @@ def _():
 
 
 # the final assembly: how far each layer is lifted or dropped in the picture. From the top: the long screws I, plate
-# B, a washer, a nut and a washer above the board; a nut and the foot E below it
-X_I, X_B, X_J2, X_FU, X_J1, X_FL, X_E = 51.0, 24.0, 18.0, 12.0, 6.0, -6.0, -12.0
+# B, a washer, a nut and a washer above the board; a nut, plate C and the foot E below it
+X_I, X_B, X_J2, X_FU, X_J1, X_FL, X_C, X_E = 51.0, 24.0, 18.0, 12.0, 6.0, -6.0, -12.0, -18.0
 
 
 @scene("s13")
@@ -381,7 +381,7 @@ def _():
     s = populated()
     for i in range(8):
         s += tube(*TUBES[i], leads="trimmed")
-    s += up([plate(True, z0=Z_FT)], X_B)
+    s += up([plate(True, z0=Z_FT)], X_B) + up([plate(False)], X_C)
     for x, y in HOLES:
         s += up(screw(x, y, Z_FTT, length=SCREW_LONG), X_I)
         s += up(washer(x, y, Z_FT - WASHER), X_J2) + up(standoff_f(x, y, Z_FT - WASHER), X_FU) + up(washer(x, y, T_BOARD), X_J1)
