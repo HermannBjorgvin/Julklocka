@@ -515,7 +515,7 @@ for n, rows in (("1", ["Hold SET for one second."]),
 body.append(txt(18, yy + 0.4, "After 30 seconds without a button press, the clock exits without saving.", 2.9, fill="#555"))
 body.append(txt(12, 157, "Tap SET for the next page", 4.4, weight=700))
 body.append(lines(12, 164, ["Time → time and date → seconds until Christmas → SEt",
-                            "→ nine effects → four stories (overleaf) → fire → snow globe",
+                            "→ nine effects → four stories (next page) → fire → snow globe",
                             "→ candles → frost → sleigh",
                             "UP and DOWN work on most pages."], 3.3))
 body.append(lines(12, 186.5, ["With the time showing, tap UP to add a second or DOWN to subtract one.",
