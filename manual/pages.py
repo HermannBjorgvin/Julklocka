@@ -525,9 +525,10 @@ pages.append(page(15, "".join(body)))
 REPO = "github.com/HermannBjorgvin/Julklocka"
 
 
-def qr(x, y, size):
-    """QR code for https://REPO (qr_github.txt: segno.make(url, error="m"), one row of 0/1 per line)."""
-    rows = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "qr_github.txt")).read().split()
+def qr(x, y, size, name="qr_github.txt"):
+    """QR code from a file of 0/1 rows (segno.make(url, error="m").matrix): qr_github.txt is https://REPO,
+    qr_manual.txt is https://MANUAL_URL."""
+    rows = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name)).read().split()
     m = size / (len(rows) + 4)   # 2-module quiet zone
     o = [f'<rect x="{x}" y="{y}" width="{size}" height="{size}" fill="white"/>']
     for j, r in enumerate(rows):
@@ -570,3 +571,22 @@ body.append(lines(12, 188, ["Computer can't see the clock? Paper clip into the t
 body.append(man(128, 198, 0.72, hat=True, mood="happy", mug=True))
 body.append(txt(12, 204, "God Jul!", 7, weight=700))
 pages.append(page(16, "".join(body), footer=False))
+
+# ================================================================ the printed sheet ===========================
+# The one page that goes in the box: the clock, and where the booklet is. make_manual.py writes it to sheet.html.
+MANUAL_URL = REPO + "/raw/main/manual/julklocka-assembly.pdf"
+D = drawing("cover", box=(6, 50, 136, 80))
+tip = D.P((TUBES[7][0], TUBES[7][1], Z_GLASS + GLASS_TOP + 0.3))
+body = [txt(12, 34, "JULKLOCKA", 15, weight=700), txt(12, 43, "8-rörs VFD-klocka · IV-3A", 4.2),
+        snowflake(128, 30, 7, 0.5), snowflake(112, 46, 3.2, 0.35, "#aaa"),
+        D.svg(**LW),
+        digits(D, [(x, y, Z_GLASS, 0, "24122026"[i], i in (1, 3), True) for i, (x, y) in enumerate(TUBES)]),
+        star(tip[0], tip[1] - 2.2, 3.4),
+        qr(9, 133, 50, "qr_manual.txt"),
+        txt(64, 146, "Assembly instructions", 5.6, weight=700),
+        lines(64, 154, ["16 pages, with pictures. Scan the code", "with your phone, or go to"], 3.3),
+        lines(64, 165.5, [REPO, "/raw/main/manual/julklocka-assembly.pdf"], 2.7, weight=700),
+        man(126, 199, 0.8, hat=True, mood="happy", arm="up"),
+        txt(12, 193, "Christmas 2026", 4.4, weight=700), txt(12, 199.5, "From: Hermann", 4.4, weight=700),
+        txt(12, 205.5, "002.512.24", 3.0, fill="#888")]
+sheet = page(0, "".join(body), footer=False)

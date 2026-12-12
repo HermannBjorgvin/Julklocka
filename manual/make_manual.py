@@ -345,3 +345,7 @@ html = re.sub(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", _grey, html)
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "manual.html")
 open(out, "w").write(html)
 print(out, len(pages), "pages")
+# the single printed sheet that points at the booklet
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sheet.html")
+open(out, "w").write(re.sub(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", _grey, f"""<!doctype html><html><head><meta charset="utf-8"><title>JULKLOCKA</title><style>{css}</style></head><body>{sheet}</body></html>"""))
+print(out)
