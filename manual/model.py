@@ -11,11 +11,16 @@ from build123d import *
 HERE = os.path.dirname(os.path.abspath(__file__))
 T_BOARD = 1.51
 BOARD_D = 46.0
-STAND_TOP, STAND_BOT = 6.0, 3.0  # E: female-female 6 mm above the board; F: female-female 3 mm below it
-SCREW, SCREW_LONG = 6.0, 10.0   # H: top plate (and the jig); I: up through the bottom plate, F and the board into E
-Z_PT = T_BOARD + STAND_TOP      # top plate underside
-Z_PTT = Z_PT + 3.0              # top plate top
-Z_PB = -STAND_BOT               # bottom plate top
+STAND_TOP, STAND_BOT = 6.0, 3.0  # E: female-female 6 mm standoff (on the board in the jig, a foot in the end); F: nut, drawn 3 mm
+SCREW, SCREW_LONG = 6.0, 20.0   # H: the jig's screws; I: down through the top plate, the board and the nuts into the foot
+WASHER = 1.0                    # J: M3 x 6 x 1
+Z_PT = T_BOARD + STAND_TOP      # top plate underside while it is part of the jig (on E)
+Z_PTT = Z_PT + 3.0              # top plate top, in the jig
+Z_PB = -STAND_BOT               # underside of the nut F below the board
+Z_FT = T_BOARD + WASHER + STAND_BOT + WASHER   # the finished clock: top plate underside (washer, nut, washer on the board)
+Z_FTT = Z_FT + 3.0              # ... and its top
+Z_FOOT = -STAND_BOT - STAND_TOP  # underside of the feet: nut F, then E
+SCREW_FIT = Z_FTT - Z_FOOT - 0.5  # the long screw as drawn in the clock: its end just inside the foot, not proud
 STAND_JIG = 15.0                # G: male-female 15 + 6, on the clock only while the tubes are soldered
 Z_GT = Z_PTT + STAND_JIG        # the bottom plate as tube guide: underside ...
 Z_GTT = Z_GT + 3.0              # ... and top, 1.8 mm below the end of the straight glass
@@ -151,8 +156,14 @@ def standoff_e(x, y, z0=T_BOARD):
     return [Pos(x, y, 0) * h]
 
 
+def washer(x, y, z0):
+    """flat washer J lying on z0."""
+    w = Cylinder(3.0, WASHER, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Cylinder(1.6, 4.0)
+    return [Pos(x, y, z0) * w]
+
+
 def standoff_f(x, y, z_top=0.0):
-    """female-female standoff below the board: hex STAND_BOT down from z_top, threaded right through."""
+    """the nut F: hex STAND_BOT down from z_top, threaded right through."""
     h = _hex(STAND_BOT, z_top - STAND_BOT)
     h = h - Pos(0, 0, z_top - STAND_BOT - 0.2) * Cylinder(1.25, STAND_BOT + 0.4, align=(Align.CENTER, Align.CENTER, Align.MIN))
     return [Pos(x, y, 0) * h]
@@ -330,25 +341,19 @@ def usb_plug(z_mid):
     return [body, tip, cable]
 
 
-def clock(top_plate=True, bottom_plate=True, tubes=8, screws_top=True, screws_bottom=True, comps=True, leads="trimmed",
-          tube_kw=None):
-    """the assembled stack, as a list of shapes."""
+def clock(top_plate=True, tubes=8, comps=True, leads="trimmed", tube_kw=None):
+    """the finished clock, as a list of shapes: at each corner a long screw down through the top plate, a washer, a
+    nut, a washer, the board and a nut into a 6 mm standoff, which is the foot. No bottom plate."""
     s = [board_clean()]
     if comps:
         s += components() + [coin_cell(BT1[0], BT1[1], T_BOARD + 0.25)]
     for x, y in HOLES:
-        s += standoff_e(x, y)
-        s += standoff_f(x, y)
+        s += washer(x, y, T_BOARD) + standoff_f(x, y, Z_FT - WASHER) + washer(x, y, Z_FT - WASHER)
+        s += standoff_f(x, y) + standoff_e(x, y, Z_FOOT)
+        if top_plate:
+            s += screw(x, y, Z_FTT, length=SCREW_FIT)
     if top_plate:
-        s.append(plate(True))
-        if screws_top:
-            for x, y in HOLES:
-                s += screw(x, y, Z_PTT)
-    if bottom_plate:
-        s.append(plate(False))
-        if screws_bottom:
-            for x, y in HOLES:
-                s += screw(x, y, Z_PB - 3.0, down=False, length=SCREW_LONG)
+        s.append(plate(True, z0=Z_FT))
     for i in range(tubes):
         kw = dict(leads=leads)
         if tube_kw and i in tube_kw:

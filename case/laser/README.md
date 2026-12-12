@@ -28,6 +28,9 @@ Black acrylic cuts with the Falcon2's blue diode; clear or see-through tinted ac
 
 ## Bent front (test piece)
 
+Drawn for the earlier case with a bottom plate (H = 16.5). The finished clock now has no bottom plate and stands on
+its standoffs, so the lengths below no longer apply as they are.
+
 `bent_front.py` writes `bent_front_test.dxf/.svg`: one top plate cut 18.78 mm longer at the front, plus two 20 mm
 practice strips of the same length. Heated along a line and bent 90° down over a former with a 6 mm edge radius, the
 extra length becomes a quarter-round and a 7.5 mm apron that hides the lights on the board from in front and ends

@@ -5,32 +5,35 @@ Cut lines are red 0.1 mm in the SVGs; seen from above with the front edge at the
 
 - Top plate: 8 × Ø11.2 tube holes (IV-3A glass is 10.8 mm max), 4 × Ø3.4 screw holes, 2 × Ø2.2 holes over BOOT and
   RESET (poke with a paper clip).
-- Bottom plate: 4 × Ø3.4 screw holes.
+- Second plate (`bottom_plate` in the file names): the same outline and screw holes, with tube holes. It is the tube
+  guide of the soldering jig and is not part of the finished clock, which has no bottom plate.
 
-Hardware, at the four M3 holes, all black nylon (one M3 standoff kit):
+Hardware, at the four M3 holes: black nylon parts from one 580-piece M3 kit, used as they come.
 
-- Above the board: 4 × M3 × 6 mm female-female hex standoffs (E).
-- Below the board: 4 × M3 × 3 mm female-female hex standoffs (F).
-- Top: 4 × M3 × 6 mm pan-head screws (H) through the top plate, 3 mm into E.
-- Bottom: 4 × M3 × 10 mm screws (I) up through the bottom plate (3), F (3) and the board (1.5), 2.5 mm into E. E is
-  6 mm deep and takes both screws: 3 + 2.5 = 5.5 mm, so M3 × 10 is the longest that fits (M3 × 12 meets the top screw).
-- From the 580-piece kit: E is its M3*6 standoff, H its PM3*6 screw, G its M3*15+6. The kit has no 3 mm standoff and
-  no 10 mm screw, so F is an M3*6 standoff cut to 3 mm and I a PM3*12 screw cut to 10 mm, both cut before the clocks
-  are handed out. The booklet lists them at their cut lengths.
-- For soldering only: 4 × M3 × 15 + 6 male-female standoffs (G) and 4 more M3 × 6 screws. G goes through the top plate
-  3 mm into E in place of the top screw and carries the bottom plate 15 mm above the top plate as a tube guide (its
-  tube holes over the tubes, top face 1.8 mm below the end of the straight glass), held by 4 screws H. While G is in
-  E, the long screws don't fit (they would go 5.5 mm into E without the bottom plate), so 4 screws H hold F and E from
-  underneath instead: 6 mm through F and the board leaves 1.5 mm in E. Afterwards the plate goes underneath turned
-  180°, tube holes at the back. See the booklet, steps 4, 5 and 11–13.
-- Final assembly goes from the bottom plate up, so no screw has to be driven through F and E at once: the 4 screws I
-  up through the bottom plate with F tightened down on each, the board dropped onto the screws, E turned onto each
-  screw above the board, then the top plate and its 4 screws H (booklet step 13).
+The finished clock, at each corner from the top:
 
-The top plate's upper face ends 10.5 mm above the board's underside. The tubes sit with the glass bottom about 4.5 mm
-up; their height is set by eye, the bottoms of the eight digits in one line (the glass varies from tube to tube).
-Nothing is fitted under the board. The 3 mm under it has to clear the trimmed tube leads (solder + 1 mm, about 2 mm)
-and J1's shell legs. Bottom of the bottom plate to the top of the top plate is 16.5 mm.
+- a PM3*20 screw (I) down through the top plate,
+- an M3*6*1 washer (J), an M3 nut (F) and a second washer (J) between the top plate and the board,
+- the board,
+- an M3 nut (F) under the board, then an M3*6 female-female standoff (E), which is the foot.
+
+The top plate stands about 5 mm above the board, 1 mm lower than on a 6 mm standoff, so the lights under the tubes are
+hidden from the front and what shows is the lit glass. The screw's end sits just inside the foot, a little below its
+underside, so the clock stands on the four standoffs. Under the board there is about 9 mm of room: the trimmed tube
+leads (solder + 1 mm, about 2 mm) and J1's shell legs are well clear of the table.
+
+For soldering only (the jig): E on the board and F under it, held by a PM3*6 screw (H) up through F and the board,
+about 1.5 mm into E. The top plate lies on E. An M3*15+6 male-female standoff (G) goes through the top plate 3 mm into
+E and carries the second plate 15 mm above the top plate as a tube guide (its tube holes over the tubes, top face
+1.8 mm below the end of the straight glass), held by 4 more screws H. Per clock: 4 E, 8 F, 4 G, 8 H, 4 I, 8 J. The
+second plate, G and H are left over at the end. See the booklet, steps 4, 5 and 11 to 13.
+
+Final assembly never drives one screw through two threaded parts at once: I through the top plate with J and F
+tightened under it, a washer J on each corner hole of the board, the plate down over the tubes with its screws through
+the board, then F and E from underneath (booklet step 13).
+
+The tubes sit with the glass bottom about 4.5 mm above the board's underside; their height is set by eye in the jig,
+the bottoms of the eight digits in one line (the glass varies from tube to tube).
 
 The coin cell is fitted before the clocks are handed out (see ../README.md, bring-up step 5), so it's in before the standoffs.
 

@@ -1,8 +1,8 @@
 # page layouts for make_manual.py (exec'd there: shares txt, lines, man, elf, gift, snowflake, ok, no, arrow, page, ...)
 import math
 from views import (drawing, flip_pt, LIFT6, E_LIFT, F_DROP, FS_DROP, PLATE_LIFT, G_LIFT, GUIDE_LIFT, SCREW_LIFT, T3_Z,
-                   OFF_G, OFF_GUIDE, OFF_SCREW, X_I, X_C, X_F, X_E, X_B, X_H)
-from model import (lead_lines, TUBES, HOLES, STAND_BOT, SCREW_LONG, DIGIT_Z0, T_BOARD, Z_PT, Z_PTT, Z_PB, R_GLASS, Z_GLASS, BT1, USB, BUTTONS, digit_polys,
+                   OFF_G, OFF_GUIDE, OFF_SCREW, X_I, X_B, X_J2, X_FU, X_J1, X_FL, X_E)
+from model import (lead_lines, TUBES, HOLES, STAND_BOT, SCREW_LONG, WASHER, Z_FT, Z_FTT, DIGIT_Z0, T_BOARD, Z_PT, Z_PTT, Z_PB, R_GLASS, Z_GLASS, BT1, USB, BUTTONS, digit_polys,
                    lead_dir, HC_GLASS, GLASS_TOP, BOARD_D, Z_GT, Z_GTT)
 
 pages = []
@@ -202,17 +202,17 @@ def red_lead(Dc, when):
 
 body.append(pcell(10, 30, 62, 44, "A", 1, "clock board, all parts and the battery fitted", "pA"))
 body.append(pcell(76, 30, 62, 44, "B", 1, "top plate (2 small holes)", "pB"))
-body.append(pcell(10, 78, 62, 44, "C", 1, "bottom plate, first the tube guide", "pC"))
+body.append(pcell(10, 78, 62, 44, "C", 1, "tube guide (2nd plate), only for soldering", "pC"))
 body.append(cell(76, 78, 62, 44, "D", 8, "IV-3A tube"))
 Dt = drawing("pD", scale=0.78, anchor=(0, 0, 0), at=(0, 0))
 body.append(f'<g transform="translate(107,101) rotate(-90) translate(0,2)">' + Dt.svg(w_outline=0.36, w_sharp=0.2)
             + leads(Dt, 0, 0, 0, "free", 30, sw=0.13) + '</g>')
 for i, (lab, n, name, view, pad, ex) in enumerate((
-        ("E", 4, "standoff 6 mm", "pE", (3, 15, 3, 11), None), ("F", 4, "standoff 3 mm", "pF", (3, 18, 3, 14), None),
+        ("E", 4, "standoff 6 mm", "pE", (3, 15, 3, 11), None), ("F", 8, "nut", "pF", (3, 18, 3, 14), None),
         ("G", 4, "standoff 15 mm", "pJ", (5, 10, 5, 7), None), ("H", 8, "screw 6 mm", "pG", (4, 18, 4, 14), None),
-        ("I", 4, "screw 10 mm", "pK", (4, 15, 4, 11), None))):
-    body.append(pcell(10 + i * 25.9, 126, 24.4, 52, lab, n, name, view, pad=(pad[0] + 2.2, pad[1], pad[2] + 2.2, pad[3]), extra=ex, ns=2.6))
-body.append(lines(10, 187, ["G and 4 of the screws H are only for soldering.", "Not included: a USB-C charger, 5 V 1 A."], 3.0))
+        ("I", 4, "screw 20 mm", "pK", (4, 11, 4, 7), None), ("J", 8, "washer", "pW", (3, 20, 3, 16), None))):
+    body.append(pcell(10 + i * 21.6, 126, 20, 52, lab, n, name, view, pad=pad, extra=ex, ns=2.3))
+body.append(lines(10, 187, ["C, G and H are only for soldering.", "Not included: a USB-C charger, 5 V 1 A."], 3.0))
 pages.append(page(2, "".join(body)))
 
 # ================================================================ 3 before you start ==========================
@@ -375,7 +375,7 @@ for lab, n, z in (("H", "4x", Z_GTT + SCREW_LIFT), ("C", "", Z_GT + GUIDE_LIFT +
     q = D.P((0, 46, z))   # left of the rear-left corner, the leftmost point of the drawing
     body.append(txt(q[0] - 3, q[1] + 1.8, lab, 5, "end", 700) + (txt(q[0] - 8, q[1] + 1.8, n, 4.4, "end", 700) if n else ""))
 body.append(lines(12, 182, ["Plate B (2 small holes) down over the tubes,", "then the 4 long standoffs G."], 3.3, weight=700))
-body.append(lines(12, 193, ["Plate C on top, 4 screws H. The two plates hold the tubes upright;", "plate C goes underneath at the end."], 3.3))
+body.append(lines(12, 193, ["Plate C on top, 4 screws H. The two plates hold the tubes upright", "while you solder."], 3.3))
 pages.append(page(8, "".join(body)))
 
 # ================================================================ 9 step 6 ==============================
@@ -456,7 +456,7 @@ for x, y in HOLES:
     body.append(arrow([D10.P((x, y, Z_GTT + OFF_GUIDE + 0.6)), D10.P((x, y, Z_GTT + OFF_SCREW - 6.6))], 0.45))   # screws up
     body.append(arrow([D10.P((x, y, Z_GT + OFF_G + 0.6)), D10.P((x, y, Z_GT + OFF_GUIDE - 0.6))], 0.45))          # plate C up
     body.append(arrow([D10.P((x, y, Z_PTT + 0.6)), D10.P((x, y, Z_PTT + OFF_G - 6.6))], 0.45))                    # standoffs up
-body.append(lines(12, 194, ["The 4 screws out (keep them), plate C up and off the", "tubes, the 4 long standoffs G out."], 3.3, weight=700))
+body.append(lines(12, 194, ["The 4 screws out, plate C up and off the tubes,", "the 4 long standoffs G out."], 3.3, weight=700))
 pages.append(page(13, "".join(body)))
 
 # ================================================================ 14 steps 12-13 ==============================
@@ -467,24 +467,26 @@ D13 = drawing("s13", box=(28, 30, 114, 136))
 body.append(D13.svg(w_outline=0.34, w_sharp=0.18))
 body.append(digits(D13, [(x, y, Z_GLASS, 0, "8", True, False) for x, y in TUBES], unlit="#aaa"))
 for x, y in HOLES:
-    for z0, z1 in ((Z_PB - 3.0 + SCREW_LONG + X_I + 0.6, Z_PB - 3.0 + X_C - 0.6),     # I up to plate C
-                   (-STAND_BOT + X_F - 0.6, Z_PB + X_C + 0.6),                        # F down onto it
-                   (-0.8, X_F + 0.6),                                                 # the board down onto F
-                   (T_BOARD + X_E - 0.6, T_BOARD + 0.6),                              # E down onto the board
-                   (Z_PT + X_B - 0.6, Z_PT + X_E + 0.6),                              # plate B down onto E
-                   (Z_PTT + X_H - 6.6, Z_PTT + X_B + 0.6)):                           # H down into plate B
+    for z0, z1 in ((Z_FTT + X_I - SCREW_LONG - 0.6, Z_FTT + X_B + 0.6),               # I down into plate B
+                   (Z_FT + X_B - 0.6, Z_FT + X_J2 + 0.6),                              # plate B, the washer under it
+                   (Z_FT - WASHER + X_J2 - 0.6, Z_FT - WASHER + X_FU + 0.6),           # ... and the nut
+                   (T_BOARD + WASHER + X_FU - 0.6, T_BOARD + WASHER + X_J1 + 0.6),     # down onto the washer on the board
+                   (T_BOARD + X_J1 - 0.6, T_BOARD + 0.6),
+                   (X_FL + 0.6, -1.0),                                                # the nut up under the board
+                   (-STAND_BOT + X_E + 0.6, -STAND_BOT + X_FL - 0.6)):                 # the foot up onto the nut
         body.append(arrow([D13.P((x, y, z0)), D13.P((x, y, z1))], 0.45))
-for lab, n, z in (("H", "4x", Z_PTT + X_H), ("B", "", Z_PT + 1.5 + X_B), ("E", "4x", T_BOARD + 3.0 + X_E), ("A", "", 0.75),
-                  ("F", "4x", -1.5 + X_F), ("C", "", Z_PB - 1.5 + X_C), ("I", "4x", Z_PB - 3.0 + X_I + 5.0)):
+for lab, n, z in (("I", "4x", Z_FTT + X_I - 9.0), ("B", "", Z_FT + 1.5 + X_B), ("J", "4x", Z_FT - 0.5 + X_J2), ("F", "4x", Z_FT - 2.5 + X_FU),
+                  ("J", "4x", T_BOARD + 0.5 + X_J1), ("A", "", 0.75), ("F", "4x", -1.5 + X_FL), ("E", "4x", -6.0 + X_E)):
     q = D13.P((0, 46, z))
-    body.append(txt(q[0] - 3, q[1] + 1.8, lab, 5, "end", 700) + (txt(q[0] - 8, q[1] + 1.8, n, 4.4, "end", 700) if n else ""))
-yy = 172
-for n, rows in (("1", ["The 4 long screws I up through plate C, its big holes at the back.", "F screwed down tight on each."]),
-                ("2", ["The board down onto the 4 screws."]), ("3", ["E on each screw, finger tight."]),
-                ("4", ["Plate B down over the tubes, the 4 screws H."])):
+    body.append(txt(q[0] - 3, q[1] + 1.6, lab, 4.4, "end", 700) + (txt(q[0] - 7.5, q[1] + 1.6, n, 3.8, "end", 700) if n else ""))
+yy = 171
+for n, rows in (("1", ["A screw I down through each corner of plate B. Under the plate:", "a washer J, then a nut F, tight."]),
+                ("2", ["A washer J on each corner hole of the board."]),
+                ("3", ["Plate B down over the tubes, the 4 screws through the board."]),
+                ("4", ["Underneath: a nut F on each screw, then E as a foot."])):
     body.append(txt(12, yy, n, 3.3, weight=700) + lines(18, yy, rows, 3.3))
-    yy += 4.7 * len(rows) + 0.8
-body.append(txt(12, 204, "Left over: the 4 long standoffs G and 4 screws H.", 3.0, fill="#555"))
+    yy += 4.6 * len(rows) + 0.8
+body.append(txt(12, 204, "Left over: plate C, the 4 long standoffs G and the 8 screws H.", 3.0, fill="#555"))
 pages.append(page(14, "".join(body)))
 
 # ================================================================ 15 step 14 ==============================

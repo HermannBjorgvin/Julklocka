@@ -189,6 +189,11 @@ def _():
     return screw(0, 0, 0, length=SCREW_LONG), azel(-28, 28), (0, 0, 1)
 
 
+@scene("pW")
+def _():
+    return washer(0, 0, 0), azel(-28, 32), (0, 0, 1)
+
+
 @scene("pJ")
 def _():
     return standoff_g(0, 0, 0), azel(-28, 22), (0, 0, 1)
@@ -365,8 +370,9 @@ def _():
     return s, azel(-28, 26), (0, 0, 1)
 
 
-# the final assembly, built from the bottom plate up: how far each layer is dropped or lifted in the picture
-X_I, X_C, X_F, X_E, X_B, X_H = -50.0, -27.0, -12.0, 11.0, 29.0, 43.0
+# the final assembly: how far each layer is lifted or dropped in the picture. From the top: the long screws I, plate
+# B, a washer, a nut and a washer above the board; a nut and the foot E below it
+X_I, X_B, X_J2, X_FU, X_J1, X_FL, X_E = 51.0, 24.0, 18.0, 12.0, 6.0, -6.0, -12.0
 
 
 @scene("s13")
@@ -375,10 +381,11 @@ def _():
     s = populated()
     for i in range(8):
         s += tube(*TUBES[i], leads="trimmed")
-    s += up([plate(False)], X_C) + up([plate(True)], X_B)
+    s += up([plate(True, z0=Z_FT)], X_B)
     for x, y in HOLES:
-        s += up(screw(x, y, Z_PB - 3.0, down=False, length=SCREW_LONG), X_I)
-        s += up(standoff_f(x, y), X_F) + up(standoff_e(x, y), X_E) + up(screw(x, y, Z_PTT), X_H)
+        s += up(screw(x, y, Z_FTT, length=SCREW_LONG), X_I)
+        s += up(washer(x, y, Z_FT - WASHER), X_J2) + up(standoff_f(x, y, Z_FT - WASHER), X_FU) + up(washer(x, y, T_BOARD), X_J1)
+        s += up(standoff_f(x, y), X_FL) + up(standoff_e(x, y, Z_FOOT), X_E)
     return s, azel(-28, 26), (0, 0, 1)
 
 
