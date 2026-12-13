@@ -345,7 +345,11 @@ html = re.sub(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", _grey, html)
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "manual.html")
 open(out, "w").write(html)
 print(out, len(pages), "pages")
-# the single printed sheet that points at the booklet
+# the single printed sheet that points at the booklet: the same drawing scaled up to A4 (A5 x 1.414)
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sheet.html")
-open(out, "w").write(re.sub(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", _grey, f"""<!doctype html><html><head><meta charset="utf-8"><title>JULKLOCKA</title><style>{css}</style></head><body>{sheet}</body></html>"""))
+css_a4 = css.replace("148mm", "210mm").replace("210mm 210mm", "210mm 297mm").replace("height: 210mm", "height: 297mm")
+assert "size: 210mm 297mm" in css_a4 and "width: 210mm; height: 297mm" in css_a4, css_a4
+sheet_a4 = sheet.replace(f'width="{W}mm" height="{H}mm"', 'width="210mm" height="297mm"')
+assert sheet_a4 != sheet
+open(out, "w").write(re.sub(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", _grey, f"""<!doctype html><html><head><meta charset="utf-8"><title>JULKLOCKA</title><style>{css_a4}</style></head><body>{sheet_a4}</body></html>"""))
 print(out)
