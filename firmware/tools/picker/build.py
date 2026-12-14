@@ -5,9 +5,9 @@ site/index.html lists everything in ../../features.json with a switch each; site
 every feature as the firmware itself plays it: the simulator (../../sim) runs the real setup() and loop() and its
 tubes and lights are recorded 25 times a second. The page is published as a Claude artifact with a database; the
 picks land there, one document a feature (picks/ID: {keep, note}), and state/build says when they are final.
-Turning picks into firmware: save them as {"keep": {ID: true/false}} and run ../make_features.py on that file.
+Turning picks into firmware: save them as {"keep": {ID: true/false}} in ../../picks.json and run ../make_features.py.
 """
-import base64, json, os, re, subprocess, sys, tempfile
+import base64, json, os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 FW = os.path.normpath(os.path.join(HERE, "..", ".."))
 SITE = os.path.join(HERE, "site")
@@ -72,8 +72,12 @@ def pack(frames):
 def main():
     os.makedirs(SITE, exist_ok=True)
     spec = json.load(open(os.path.join(FW, "features.json")))
-    sim = os.path.join(tempfile.mkdtemp(), "sim")
-    subprocess.run(["g++", "-std=gnu++17", "-O2", "-w", "-Isim/stubs", "-o", sim, "sim/sim.cpp"], cwd=FW, check=True)
+    # the simulator, from a copy of the firmware with every feature in it, whatever this build leaves out
+    tmp = tempfile.mkdtemp()
+    for d in ("src", "sim"): shutil.copytree(os.path.join(FW, d), os.path.join(tmp, d))
+    subprocess.run([sys.executable, os.path.join(FW, "tools", "make_features.py"), "all", "-o", os.path.join(tmp, "src", "features.h")], check=True, capture_output=True)
+    sim = os.path.join(tmp, "sim", "sim-all")
+    subprocess.run(["g++", "-std=gnu++17", "-O2", "-w", "-Isim/stubs", "-o", sim, "sim/sim.cpp"], cwd=tmp, check=True)
     previews, total = {}, 0
     for f in spec["features"]:
         script, says = PREVIEW[f["id"]]

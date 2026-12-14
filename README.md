@@ -158,8 +158,7 @@ what is showing:
 
 | Step | The tubes show | UP / DOWN |
 |---|---|---|
-| region | `AFrICA`, `AMErICA`, `AntArCtICA`, `ArCtIC`, `ASIA`, `AtLAntIC`, `AUStrALIA`, `EUrOPE`, `IndIAn`, `PACIFIC`, `UtC` | the next region, or the one before |
-| city | the region's cities in alphabetical order: `rEYKJAVIK`, `StOCKHOLM`, `nEW YOrK` | a press: the next city, or the one before. Held: from letter to letter |
+| zone | one of thirty, west to east round the world: `EAStErn`, `ICELAnd`, `LOndOn`, `PArIS`, `tOKYO` | UP: the next one to the east. DOWN: to the west. Hold to keep going |
 | hours | `24 H` or `12 H` (12-hour: no leading zero, the last decimal point is PM) | the other one |
 | year, month, day | the date, the part being set blinking | change it (hold to repeat) |
 | hours, minutes | the time, the part being set blinking | change it (hold to repeat) |
@@ -167,19 +166,36 @@ what is showing:
 After the minutes it is all saved. If the date or the time was changed, the clock starts from it at seconds = 0; if
 only the zone or the hour format was, it runs on undisturbed. 30 s without a button leaves without saving.
 
-Region and city are a zone of the IANA tz database, all of them: the 418 of its `zone.tab` (the list a phone
-offers) and UTC. The clock knows each zone's offset from UTC and its summer time, so there is no summer-time setting.
-A name longer than the eight tubes stands still for a second, moves along to its end, stands there and starts again;
-names do not blink (the lights under them do). The date and time offered after the city are the clock's own, as that
-zone has them: a clock that was right needs only SET pressed through. The zone also decides the order of the date
-and the countdown: in the zones of the USA `12-24-26` and Christmas Day 00:00, everywhere else `24-12-26` and
-Christmas Eve 18:00.
+The zones are a world-time watch's ring: a well-known place for each hour, the half hours a traveller meets, North
+America's zones by their own names, UTC, and Iceland (London's time without its summer time). By their offset from
+UTC in winter:
+
+| | | | |
+|---|---|---|---|
+| −11 `PAGOPAGO` | −4 `AtLAntIC` (Halifax) | 0 `UtC` | +5:30 `dELHI` |
+| −10 `HAWAII` | −4 `CArACAS` | 0 `ICELAnd` | +6 `dHAKA` |
+| −9 `ALASKA` | −3:30 `St JOHnS` | 0 `LOndOn` | +7 `bAnGKOK` |
+| −8 `PACIFIC` | −3 `rIO` | +1 `PArIS` | +8 `bEIJInG` |
+| −7 `MOUntAIn` | −2 `GrEEnLAnd` | +2 `AtHEnS` | +9 `tOKYO` |
+| −6 `CEntrAL` | −1 `AZOrES` | +3 `MOSCOW` | +9:30 `AdELAIdE` |
+| −5 `EAStErn` | | +4 `dUbAI` | +10 `SYdnEY` |
+| | | +5 `KArACHI` | +11 `nOUMEA` |
+| | | | +12 `AUCKLAnd` |
+
+Each is a zone of the IANA tz database (`PArIS` is Europe/Paris) with that zone's summer time, so there is no
+summer-time setting. A place that is not in the ring takes the entry that keeps its time: `PArIS` for Stockholm
+or Berlin, `bEIJInG` for Singapore. `GrEEnLAnd`, the one name longer than the eight tubes, stands still for a second,
+moves along to its end, stands there and starts again; names do not blink (the lights under them do). The date and
+time offered after the zone are the clock's own, as that zone has them: a clock that was right needs only SET
+pressed through. The zone also decides the order of the date and the countdown: in the zones of the USA (`PAGOPAGO`
+to `EAStErn`) `12-24-26` and Christmas Day 00:00, everywhere else `24-12-26` and Christmas Eve 18:00.
 
 The RTC runs on UTC and the zone's offset is added for the display, so a change of zone or of season never rewrites
 the clock and a power cut cannot apply one twice. The zones are in `firmware/src/tzdata.h`, which
-`firmware/tools/make_tzdata.py` writes from the tz database on the computer it runs on (now 2026f): each zone's rule
-as numbers, and the spans of time in which the database's tables differ from the rule, worked out twelve years
-ahead. `sim tz | firmware/tools/check_tz.py` checks every zone's offset, day by day for those twelve years, against
+`firmware/tools/make_tzdata.py` writes from its list and the tz database on the computer it runs on (now 2026f):
+each zone's rule as numbers, the spans of time in which the database's tables differ from the rule, worked out
+twelve years ahead, and for every other zone of the database the entry whose time is closest to its own (a clock
+saved as Europe/Stockholm comes up as `PArIS`). `sim tz | firmware/tools/check_tz.py` checks every zone's offset, day by day for those twelve years, against
 Python's `zoneinfo`.
 
 **Christmas.** From the countdown's target until the end of 26 December (in the USA zone: Christmas Day) the clock
@@ -234,8 +250,8 @@ lightning, a snake, a rave and fireworks in the middle; `W 1` is the ceremony, `
 strikes: the time spins in, then one pulse of gold light per hour (`C 0` never, `C 1` on the hour, `C 2` every minute
 for showing it off).
 
-Serial commands (115200): `T hh:mm:ss` and `D yyyy-mm-dd` set the local time and date, `Z Europe/Stockholm` the
-zone by its IANA name (`Z` alone prints it, `Z Europe` lists a region), `M 12` / `M 24` the hour format, `B 1..9` tube brightness, `V volts` the tube supply,
+Serial commands (115200): `T hh:mm:ss` and `D yyyy-mm-dd` set the local time and date, `Z PArIS` or `Z Europe/Paris` the
+zone (`Z` alone prints it, `Z ?` lists them; another zone of the tz database gets the entry closest to it), `M 12` / `M 24` the hour format, `B 1..9` tube brightness, `V volts` the tube supply,
 `G 0..25` and `H 0..359` the lights, `U 1..4` every light that many times up the brightness scale until the next
 power cycle (for trying them behind a cover), `L tube r g b` one light's colour, `F tube r g b seconds` a flashing light,
 `N from to` the hours the tubes are off, `C`, `W`, `J` as above, `P n` jumps to a page, `K 1` / `K -1` press UP / DOWN,
@@ -244,9 +260,11 @@ as hex, `X hh` lights a segment pattern on all tubes for 5 s, `?` prints everyth
 
 **Leaving things out.** `firmware/features.json` lists what a build can do without: two of the faces, the
 `SEt tIME` page, each effect, story and Christmas page, the strike, the power-on show and Christmas on the faces.
-`firmware/tools/make_features.py picks.json` writes `firmware/src/features.h` from a file of choices
-(`{"keep": {"sparkle": false}}`; what it does not name is kept, and without a file everything is). What is left out
-is not compiled in: SET passes over its page, `P n` refuses it, and `?` lists it. `firmware/tools/picker/` holds the
+`firmware/tools/make_features.py` writes `firmware/src/features.h` from `firmware/picks.json`, the choices this
+firmware is built from (`{"keep": {"sparkle": false}}`; what it does not name is kept; `make_features.py all`
+keeps everything). What is left out is not compiled in: SET passes over its page, `P n` refuses it, and `?` lists
+it. Left out now: Sparkle, Slots, the Christmas show, The Grinch, The Nutcracker, the snow globe, the candles, the
+frosted pane, the sleigh and the strike on the hour. `firmware/tools/picker/` holds the
 page on which the choices are made: `build.py` records a few seconds of every feature from the simulator and writes
 the page, which saves each choice as it is made and gives them as that JSON.
 

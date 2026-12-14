@@ -35,8 +35,8 @@ colours, text on seven segments). This file is the rules.
   settings store, the three buttons and the serial port, and prints the tubes as text (the commands are at `ui()` in
   `sim.cpp`). Setting the clock and stepping through the pages are tried there before they are flashed.
 - `firmware/src/tzdata.h` (the time zones) and `firmware/src/features.h` (what a build includes) are generated:
-  `firmware/tools/make_tzdata.py` and `firmware/tools/make_features.py`. A change starts in the script or in
-  `firmware/features.json`. After a change to the zone code, `./sim tz | python3 firmware/tools/check_tz.py`.
+  `firmware/tools/make_tzdata.py` (the list of zones is at its top) and `firmware/tools/make_features.py`. A change
+  starts in the script, in `firmware/features.json` or in `firmware/picks.json` (what this build leaves out). After a change to the zone code, `./sim tz | python3 firmware/tools/check_tz.py`.
 - The limits in the code are there for the parts: the tubes' duty and supply voltage (the comments at `LEVEL_TICKS`
   and the tube supply), the lights' ceiling (`LED_MAX`, `LED_CAP`). Read [TUNING.md](TUNING.md) before moving any of
   them.

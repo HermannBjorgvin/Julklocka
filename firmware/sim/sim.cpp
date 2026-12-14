@@ -38,15 +38,13 @@ static void printFrame(uint32_t ms) {
 }
 
 // ---- sim tz
-// "Region/City offset-in-minutes" for the first second of 2026 (UTC), then "  yyyy-mm-dd hh:mm offset" for every change
+// "Region/City offset-in-minutes" (the zone's name in the tz database) for the first second of 2026 (UTC), then "  yyyy-mm-dd hh:mm offset" for every change
 // (UTC, found to the quarter hour: no zone changes at any other time).
 static void zones() {
   for (int z = 0; z < tz::ZONES; ++z) {
-    char name[48];
-    tz::fullName(z, name, sizeof name);
     DateTime u{2026, 1, 1, 0, 0, 0};
     int32_t off = tz::offset(z, u);
-    printf("%s %d\n", name, off / 60);
+    printf("%s %d\n", tz::ZONE[z].name, off / 60);
     for (int q = 0; q < 12 * 366 * 96; ++q, u = plusSeconds(u, 900)) {
       int32_t o = tz::offset(z, u);
       if (o != off) printf("  %04d-%02d-%02d %02d:%02d %d\n", u.y, u.mo, u.d, u.h, u.mi, o / 60);
@@ -156,6 +154,7 @@ int main(int argc, char **argv) {
   buildPaths();
   for (auto &c : glow) c = hueColour(ledHue);
   timeValid = true;
+  zoneIx = max(tz::find("Atlantic/Reykjavik"), 0);  // as setup() has it on a clock that was never set: UTC, the day first
   filming = getenv("FILM") != nullptr;  // FILM=1: as on camera (the Match Girl's count is from Christmas Day)
   const uint32_t start = 5000;
   // the pages without an end: sim NAME [step ms] [seconds to run] [second of the minute to start at] [day of December]

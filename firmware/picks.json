@@ -1,0 +1,28 @@
+{
+  "keep": {
+    "face_date": true,
+    "face_countdown": true,
+    "set_page": true,
+    "light_show": true,
+    "sparkle": false,
+    "fireworks": true,
+    "wave": true,
+    "rain": true,
+    "snake": true,
+    "slots": false,
+    "grand_show": true,
+    "xmas_show": false,
+    "carol": true,
+    "match": true,
+    "grinch": false,
+    "nutcracker": false,
+    "hearth": true,
+    "snow_globe": false,
+    "candles": false,
+    "frost": false,
+    "sleigh": false,
+    "hour_strike": false,
+    "power_on_show": true,
+    "xmas_on_faces": true
+  }
+}

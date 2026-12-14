@@ -49,12 +49,11 @@
 //   lights and snow in the decimal points on the time and datetime faces, a Christmas scene every five minutes, the
 //   whole Christmas show on the hour in place of the strike, and the scenes in a loop on the countdown face.
 // Hold SET for 1 s to set the clock:
-//   the zone, in two steps: its region ("AFrICA", "AMErICA", ... "EUrOPE", ... "UtC"), then its city ("rEYKJAVIK",
-//     "StOCKHOLM", "nEW YOrK"). These are the IANA tz database's zones, every one of them (tzdata.h), so the clock
-//     knows each place's offset from UTC and its summer time; there is no summer-time setting. The cities of a region
-//     are in alphabetical order: a press of UP / DOWN is the next or the one before, holding one goes from letter to
-//     letter. A name longer than the tubes stands for a second, then passes through. The name does not blink; the
-//     lights under it do.
+//   the zone: one of a world-time watch's ring of thirty (tzdata.h), west to east from "PAGOPAGO" to "AUCKLAnd":
+//     a place for each hour ("LOndOn", "PArIS", "tOKYO"), North America's zones by name ("PACIFIC", "EAStErn"),
+//     "UtC" and "ICELAnd". The clock knows each one's offset from UTC and its summer time; there is no summer-time
+//     setting. UP goes east, DOWN west (hold to keep going). A name longer than the tubes stands for a second, then
+//     moves along. The name does not blink; the lights under it do.
 //   "24 H" or "12 H" (12-hour: no leading zero, the last decimal point is PM),
 //   year, month, day, hours, minutes: the time in the zone just chosen.
 //   UP / DOWN change the blinking field (hold to repeat), SET goes on; after the minutes it is all saved. If the
@@ -69,8 +68,9 @@
 //   hour: one pulse of gold light and tube brightness per hour, 1..12.
 //   Everything set this way is saved. The setting pages go back to the clock after 30 s without a button.
 // USB serial (115200): "T hh:mm:ss" sets the time and "D yyyy-mm-dd" the date (both local, as displayed), "B n" sets
-//   brightness 1..9, "?" prints the time and the settings, "Z Europe/Stockholm" sets the zone by its IANA name (the
-//   time on the tubes follows; "Z" alone prints the zone, "Z Europe" lists a region's zones),
+//   brightness 1..9, "?" prints the time and the settings, "Z PArIS" or "Z Europe/Paris" sets the zone (the time on the
+//   tubes follows; another zone of the tz database gets the one of the list closest to it; "Z" alone prints the zone,
+//   "Z ?" lists them),
 //   "M 12" / "M 24" the hour format,
 //   "V v" sets the tube supply to v volts (50..70.3, saved),
 //   "N a b" turns the tubes off from hour a to hour b every night to save tube life (default 1 to 6; "N 0 0" = never),
@@ -547,9 +547,10 @@ bool booting = true;  // the power-on show is running
 uint8_t bootShow = 1;  // 0 none, 1 the ceremony, 2 the grand show; saved
 
 // Time model. The RTC runs on UTC; the zone's offset and its summer time are added for the display only, so a change
-// of zone or of season never rewrites the clock and a power cut cannot apply one twice. The zone is one of the IANA
-// tz database's (tzdata.h); it also decides the order of the date and which Christmas the countdown aims at.
-uint16_t zoneIx = 0;     // the zone, as its place in tz::ZONE; saved by its name ("tz"), which outlives a new list
+// of zone or of season never rewrites the clock and a power cut cannot apply one twice. The zone is one of a short
+// list (tzdata.h), each a zone of the IANA tz database with its rule; it also decides the order of the date and which
+// Christmas the countdown aims at.
+uint16_t zoneIx = 0;     // the zone, as its place in tz::ZONE; saved by its tz database name ("tz"), which outlives a new list
 bool hours12 = false;    // 12-hour display, a decimal point on the last tube for PM; saved
 DateTime utcNow{2026, 1, 1, 0, 0, 0}, locNow{2026, 1, 1, 0, 0, 0};  // RTC (UTC) time and what the display shows
 int nudge = 0;           // seconds to add at the next tick (UP / DOWN on the time)
@@ -576,34 +577,25 @@ bool summer(const Rule &r, const DateTime &s) {
 // seconds to add to UTC in zone z at the UTC time u: by the zone's rule, unless the tz database's tables say otherwise
 int32_t offset(int z, const DateTime &u) {
   uint32_t minute = uint32_t(dayNumber(u.y, u.mo, u.d) - 10957) * 1440 + u.h * 60 + u.mi;  // since 2000-01-01
-  for (const Span &s : SPAN)
-    if (s.zone == z && minute >= s.from && minute < s.to) return s.offset * 60;
+  for (int k = 0; k < SPANS; ++k)
+    if (const Span &s = SPAN[k]; s.zone == z && minute >= s.from && minute < s.to) return s.offset * 60;
   const Rule &r = RULE[ZONE[z].rule];
   return (summer(r, plusSeconds(u, r.std * 60)) ? r.dst : r.std) * 60;
 }
-// a zone's IANA name ("Europe/Stockholm"; n >= 48 holds any of them)
-void fullName(int z, char *out, size_t n) {
-  if (strcmp(REGION[ZONE[z].region], ZONE[z].name) == 0) snprintf(out, n, "%s", ZONE[z].name);  // UTC
-  else snprintf(out, n, "%s/%s", REGION[ZONE[z].region], ZONE[z].name);
-}
-// text as the tubes show a name: capitals (glyph() picks the small form where that reads better), a space for "_"
-void capitals(const char *from, char *out, size_t n) {
-  size_t k = 0;
-  for (; from[k] && k + 1 < n; ++k) out[k] = from[k] == '_' ? ' ' : toupper(from[k]);
-  out[k] = 0;
-}
-// the name a zone goes by on the tubes: the last part of its IANA name ("BUENOS AIRES"); n >= 24 holds any of them
-void shown(int z, char *out, size_t n) {
-  const char *last = strrchr(ZONE[z].name, '/');
-  capitals(last ? last + 1 : ZONE[z].name, out, n);
-}
-// the zone with this IANA name, capitals or not; -1 if there is none
-int find(const char *name) {
-  char full[48];
-  for (int z = 0; z < ZONES; ++z) {
-    fullName(z, full, sizeof full);
-    if (strcasecmp(full, name) == 0) return z;
-  }
+// The zone of the list that a name means: what the tubes show ("EAStErn") or its name in the tz database
+// ("America/New_York"), capitals or not. Any other zone of the database leads to the one of the list whose time is
+// closest to its own ("Europe/Stockholm" to PArIS); *differs then says whether the two ever disagree. -1: no such zone.
+int find(const char *name, bool *differs = nullptr) {
+  if (differs) *differs = false;
+  for (int z = 0; z < ZONES; ++z)
+    if (strcasecmp(ZONE[z].label, name) == 0 || strcasecmp(ZONE[z].name, name) == 0) return z;
+  uint32_t h = 2166136261u;  // FNV-1a
+  for (const char *c = name; *c; ++c) h = (h ^ uint8_t(tolower(*c))) * 16777619u;
+  for (int k = 0; k < ALIASES; ++k)
+    if (ALIAS_HASH[k] == h) {
+      if (differs) *differs = ALIAS_ZONE[k] & 0x80;
+      return ALIAS_ZONE[k] & 0x7F;
+    }
   return -1;
 }
 }  // namespace tz
@@ -626,10 +618,9 @@ DateTime toUtc(const DateTime &local) { return toUtc(local, zoneIx); }
 bool monthFirstIn(int z) { return tz::ZONE[z].flags & 1; }
 bool monthFirst() { return monthFirstIn(zoneIx); }  // 12-24-26 rather than 24-12-26
 
-// set mode (hold SET): the zone's region, its city, 12 or 24 hours, year, month, day, hours, minutes; SET steps on,
-// the last one saves
-enum : uint8_t { F_REGION, F_CITY, F_H12, F_YEAR, F_MONTH, F_DAY, F_HOUR, F_MINUTE, F_COUNT };
-uint8_t field = F_REGION, editRegion = 0;
+// set mode (hold SET): the zone, 12 or 24 hours, year, month, day, hours, minutes; SET steps on, the last one saves
+enum : uint8_t { F_ZONE, F_H12, F_YEAR, F_MONTH, F_DAY, F_HOUR, F_MINUTE, F_COUNT };
+uint8_t field = F_ZONE;
 uint16_t editZone = 0;
 uint32_t editSince = 0;  // millis() when the name on the tubes last changed: a long one starts passing through from here
 bool editH12 = false;
@@ -803,16 +794,14 @@ void showClock(uint32_t now) {
   if (!timeValid && (now / 250) & 1) memset(f, 0, DIGITS);
   setFrame(f);
 }
-// set mode: the zone's region and city, then the date, then the time (24-hour), the field being set blinking. A name
-// stands still instead (it may be passing through, and a text that moves and blinks cannot be read): a long one for
+// set mode: the zone, then the date, then the time (24-hour), the field being set blinking. The zone's name stands
+// still instead (a name longer than the tubes moves, and a text that moves and blinks cannot be read): a long one for
 // a second, then it moves along to its end, stands there and starts again. The lights under it blink all the same.
 void showSet(uint32_t now) {
   uint8_t f[DIGITS];
   bool mdy = monthFirstIn(editZone), off = (now / 250) & 1;
-  if (field <= F_CITY) {
-    char name[24];
-    if (field == F_REGION) tz::capitals(tz::REGION[editRegion], name, sizeof name);
-    else tz::shown(editZone, name, sizeof name);
+  if (field == F_ZONE) {
+    const char *name = tz::ZONE[editZone].label;
     marqueeFrame(f, name, (now - editSince) % marqueeMs(name, 250), 250);
     setFirst = -1;
   } else if (field == F_H12) {
@@ -1646,16 +1635,15 @@ void saveIfDue(uint32_t now) {
   if (prefs.getBytes("glow", g, sizeof g) != sizeof g || memcmp(g, glow, sizeof g)) prefs.putBytes("glow", glow, sizeof glow);
 }
 
-const char COMMANDS[] = "commands: T hh:mm:ss | D yyyy-mm-dd | Z Region/City | M 12/24 | B 1..9 | V volts | N from to | "
+const char COMMANDS[] = "commands: T hh:mm:ss | D yyyy-mm-dd | Z zone | M 12/24 | B 1..9 | V volts | N from to | "
                         "G 0..25 | H 0..359 | L tube r g b | F tube r g b seconds | C 0..2 | W 0..2 | P 0..26 | "
                         "K 1/-1/0/2 | J 0/1 | U 1..4 | Y 0/1 | X hex | R | ?";
 
-// The zone is saved by its IANA name, so a firmware with a newer list still finds it.
+// The zone is saved by its name in the tz database, so a firmware with another list still finds it.
 void saveZone() {
-  char name[48], had[48] = "";
-  tz::fullName(zoneIx, name, sizeof name);
+  char had[48] = "";
   if (prefs.isKey("tz")) prefs.getString("tz", had, sizeof had);
-  if (strcmp(had, name)) prefs.putString("tz", name);
+  if (strcmp(had, tz::ZONE[zoneIx].name)) prefs.putString("tz", tz::ZONE[zoneIx].name);
 }
 void printZone();
 // A clock set by the firmware before the zone list has no "tz". It had four zones ("zone": Iceland, Europe, Britain,
@@ -1663,7 +1651,7 @@ void printZone();
 // time. Each of the four becomes a zone of the list and the RTC is moved to UTC, so that the tubes show the time they
 // showed. "tz" is saved last: a clock whose RTC could not be written tries again at the next power-on.
 namespace legacy {
-const char *const ZONE[] = {"Atlantic/Reykjavik", "Europe/Berlin", "Europe/London", "America/New_York"};
+const char *const ZONE[] = {"Atlantic/Reykjavik", "Europe/Paris", "Europe/London", "America/New_York"};
 bool summer(int zone, int dstMode, const DateTime &t) {  // as that firmware had it, for a standard time t
   if (dstMode) return dstMode == 2;
   if (zone == 0) return false;
@@ -1693,11 +1681,10 @@ void migrateClock() {
   printZone();
 }
 void printZone() {
-  char name[48];
-  tz::fullName(zoneIx, name, sizeof name);
   const tz::Rule &r = tz::RULE[tz::ZONE[zoneIx].rule];
   int off = tz::offset(zoneIx, utcNow) / 60;
-  Serial.printf("zone %s | UTC%c%02d:%02d | summer time %s | tz database %s\n", name, off < 0 ? '-' : '+', abs(off) / 60,
+  Serial.printf("zone %s (%s) | UTC%c%02d:%02d | summer time %s | tz database %s\n", tz::ZONE[zoneIx].label,
+                tz::ZONE[zoneIx].name, off < 0 ? '-' : '+', abs(off) / 60,
                 abs(off) % 60, r.dst == r.std ? "none" : off == r.dst ? "by the zone's rule, now on" : "by the zone's rule, now off",
                 tz::VERSION);
 }
@@ -1734,25 +1721,22 @@ void handleSerial() {
       }
     } else if (line == "Z") {
       printZone();
-    } else if (char zn[48]; sscanf(line.c_str(), "Z %47s", zn) == 1) {  // a zone, or a region to list
-      if (int z = tz::find(zn); z >= 0) {
+    } else if (line.c_str()[0] == 'Z' && line.c_str()[1] == ' ') {  // a zone by either of its names; anything else lists them
+      const char *zn = line.c_str() + 2;
+      while (*zn == ' ') ++zn;
+      bool differs;
+      if (int z = tz::find(zn, &differs); z >= 0) {
+        if (strcasecmp(tz::ZONE[z].label, zn) && strcasecmp(tz::ZONE[z].name, zn))
+          Serial.printf("%s is not in the clock's list: %s\n", zn, differs ? "this is the closest to it" : "this keeps the same time");
         zoneIx = z;
         saveZone();
         locNow = toLocal(utcNow); hh = locNow.h; mm = locNow.mi; ss = locNow.s;
         printZone();
       } else {
-        int rg = 0;
-        while (rg < tz::REGIONS && strcasecmp(tz::REGION[rg], zn)) ++rg;
-        if (rg == tz::REGIONS) {
-          Serial.print("no such zone. Z Region/City sets one; Z Region lists a region:");
-          for (const char *r : tz::REGION) Serial.printf(" %s", r);
-          Serial.println();
-        } else {
-          for (int z = tz::REGION_FIRST[rg]; z < tz::REGION_FIRST[rg + 1]; ++z) {
-            char full[48];
-            tz::fullName(z, full, sizeof full);
-            Serial.println(full);
-          }
+        for (const tz::Zone &z : tz::ZONE) {
+          const tz::Rule &r = tz::RULE[z.rule];
+          Serial.printf("%-9s  %-20s UTC%c%02d:%02d%s\n", z.label, z.name, r.std < 0 ? '-' : '+', abs(r.std) / 60, abs(r.std) % 60,
+                        r.dst == r.std ? "" : ", summer time");
         }
       }
     } else if (int hm; sscanf(line.c_str(), "M %d", &hm) == 1 && (hm == 12 || hm == 24)) {
@@ -1858,11 +1842,13 @@ void handleSerial() {
       printZone();
       Serial.printf("%d-hour | face %d | %s\n", hours12 ? 12 : 24, face, mode == Mode::Set ? "setting the clock" : "running");
       Serial.print("left out of this firmware (features.h):");
-      bool all = FEAT_HOUR_STRIKE && FEAT_POWER_ON_SHOW && FEAT_XMAS_ON_FACES;
+      int out = 0;
       for (int k = 0; k < int(Page::Count); ++k)
-        if (!PAGE_ON[k] && k != int(Page::Spare)) { Serial.printf(" page %d,", k); all = false; }
-      Serial.printf("%s%s%s%s\n", FEAT_HOUR_STRIKE ? "" : " the strike,", FEAT_POWER_ON_SHOW ? "" : " the power-on show,",
-                    FEAT_XMAS_ON_FACES ? "" : " Christmas on the faces,", all ? " nothing" : "");
+        if (!PAGE_ON[k] && k != int(Page::Spare)) Serial.printf("%s page %d", out++ ? "," : "", k);
+      if (!FEAT_HOUR_STRIKE) Serial.printf("%s the strike", out++ ? "," : "");
+      if (!FEAT_POWER_ON_SHOW) Serial.printf("%s the power-on show", out++ ? "," : "");
+      if (!FEAT_XMAS_ON_FACES) Serial.printf("%s Christmas on the faces", out++ ? "," : "");
+      Serial.println(out ? "" : " nothing");
     } else if (line.length()) {
       Serial.println(COMMANDS);
     }
@@ -1891,8 +1877,17 @@ void setup() {
   bootShow = prefs.getUChar("bootshow", 1);
   zoneIx = max(tz::find("Atlantic/Reykjavik"), 0);  // a clock that has never been set
   if (char name[48] = ""; prefs.isKey("tz") && prefs.getString("tz", name, sizeof name)) {
-    if (int z = tz::find(name); z >= 0) zoneIx = z;
-    else Serial.printf("the saved zone %s is not in tz database %s\n", name, tz::VERSION);
+    bool differs;
+    if (int z = tz::find(name, &differs); z >= 0) {
+      zoneIx = z;
+      if (strcmp(tz::ZONE[z].name, name)) {  // set by a firmware with a longer list
+        Serial.printf("the saved zone %s is not in the clock's list: %s (%s) %s\n", name, tz::ZONE[z].label, tz::ZONE[z].name,
+                      differs ? "is the closest to it" : "keeps the same time");
+        saveZone();
+      }
+    } else {
+      Serial.printf("the saved zone %s is not in tz database %s\n", name, tz::VERSION);
+    }
   }
   hours12 = prefs.getUChar("h12", 0);
   face = min<uint8_t>(prefs.getUChar("face", 0), uint8_t(Page::Countdown));
@@ -2008,7 +2003,7 @@ void loop() {
       }
       int step = (bUp.pressed || bUp.repeat) ? 1 : (bDown.pressed || bDown.repeat) ? -1 : keyStep;
       if (setHeld || (step && (page == Page::Set || page == Page::Spare))) {  // set the clock
-        mode = Mode::Set; field = F_REGION; edit = locNow; editZone = zoneIx; editRegion = tz::ZONE[zoneIx].region;
+        mode = Mode::Set; field = F_ZONE; edit = locNow; editZone = zoneIx;
         editH12 = hours12; editSince = now; editTime = false;
         lastInput = now;
         open(Page(face), false);
@@ -2158,37 +2153,19 @@ void loop() {
     case Mode::Set: {
       bool press = bUp.pressed || bDown.pressed || keyStep;
       int step = (bUp.pressed || bUp.repeat) ? 1 : (bDown.pressed || bDown.repeat) ? -1 : keyStep;
-      // The names go by more slowly while a button is held (every third repeat, 360 ms): each has to be read.
+      // The zones go by more slowly while a button is held (every third repeat, 360 ms): each has to be read.
       static uint8_t repeats = 0;
       repeats = press ? 0 : step ? repeats + 1 : repeats;
       if (step) lastInput = now;
-      if (field <= F_CITY && !press && repeats % 3) step = 0;
+      if (field == F_ZONE && !press && repeats % 3) step = 0;
       if (step) {
         auto wrap = [&](int v, int lo, int hi) { return v + step > hi ? lo : v + step < lo ? hi : v + step; };
         if (field > F_H12) editTime = true;
         switch (field) {
-          case F_REGION:  // back in the region the clock is set to, its own zone is the one offered
-            editRegion = wrap(editRegion, 0, tz::REGIONS - 1);
-            editZone = editRegion == tz::ZONE[zoneIx].region ? zoneIx : tz::REGION_FIRST[editRegion];
+          case F_ZONE:  // UP goes east round the world, DOWN west
+            editZone = wrap(editZone, 0, tz::ZONES - 1);
             editSince = now;
             break;
-          case F_CITY: {
-            // A press: the next city of the region, or the one before. Held: from letter to letter, to the first
-            // city of the next one, or back to the first of this one and then of the one before.
-            int lo = tz::REGION_FIRST[editRegion], hi = tz::REGION_FIRST[editRegion + 1] - 1, z = editZone;
-            auto initial = [](int k) { const char *s = strrchr(tz::ZONE[k].name, '/'); return toupper(s ? s[1] : tz::ZONE[k].name[0]); };
-            if (press) {
-              z = wrap(z, lo, hi);
-            } else if (step > 0) {
-              do z = z < hi ? z + 1 : lo; while (initial(z) == initial(editZone) && z != editZone);
-            } else {
-              z = z > lo ? z - 1 : hi;
-              while (z > lo && initial(z - 1) == initial(z)) --z;
-            }
-            editZone = z;
-            editSince = now;
-            break;
-          }
           case F_H12: editH12 = !editH12; break;
           case F_YEAR: edit.y = wrap(edit.y, 2025, 2099); break;
           case F_MONTH: edit.mo = wrap(edit.mo, 1, 12); break;
@@ -2200,8 +2177,8 @@ void loop() {
       }
       if (setTap) {
         editSince = now;
-        // the city is chosen: the date and time offered next are the clock's own, as that zone has them
-        if (field == F_CITY && timeValid) edit = toLocal(utcNow, editZone);
+        // the zone is chosen: the date and time offered next are the clock's own, as that zone has them
+        if (field == F_ZONE && timeValid) edit = toLocal(utcNow, editZone);
         if (++field >= F_COUNT) {
           zoneIx = editZone;  // the zone first: it decides what this time means
           saveZone();

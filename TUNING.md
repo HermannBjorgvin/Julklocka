@@ -71,7 +71,7 @@ sentence written normally ("Hello Falador") comes out as `HELLO FALAdor`.
 **Choosing words.** The clock's own words (the names of its faces and pages) are picked from letters graded 7 and
 up. A word with K, M, V, W or X is replaced by one without where a natural one exists: the face labels were `tIME`
 and `dAtEtIME` and are `HOUrS` and `dAtE`. What stays as it is: names and greetings (`MErrY CHrIStMAS`), the
-names of the time zones, and `SEt tIME`, which is the phrase everyone looks for; its M comes last but one, after
+names of the time zones (`MOSCOW`, `HAWAII`, `tOKYO`: the place people look for, weak letters or not), and `SEt tIME`, which is the phrase everyone looks for; its M comes last but one, after
 `SEt tI`, and the page follows it with `And dAtE`.
 
 - Case picks the shape, so mixed case is deliberate: c, h, n, o, r, u read better small; A, E, F, H, L, P, U as
