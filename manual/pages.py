@@ -507,16 +507,15 @@ body.append(lines(44, 14.5, ["Plug the clock into a USB-C phone charger."], 3.4,
 body.append(txt(12, 109, "Set the time and date", 4.4, weight=700))
 yy = 116.5
 for n, rows in (("1", ["Hold SET for one second."]),
-                ("2", ["Work through the eight settings in order.", "Time zone, summer time, 24 or 12 hours, year, month, day, hour, minute."]),
-                ("3", ["UP and DOWN change the flashing value. SET moves to the next."]),
+                ("2", ["Work through the seven settings in order.", "Time zone, 24 or 12 hours, year, month, day, hour, minute."]),
+                ("3", ["UP and DOWN change the value. SET moves to the next.", "For the time zone, UP goes east and DOWN west through 30 cities.", "Summer time follows the zone on its own."]),
                 ("4", ["With the minutes flashing, press SET as the minute changes", "on your phone. The clock starts at 00 seconds."])):
     body.append(txt(12, yy, n, 3.3, weight=700) + lines(18, yy, rows, 3.3))
     yy += 4.5 * len(rows) + 0.7
 body.append(txt(18, yy + 0.4, "After 30 seconds without a button press, the clock exits without saving.", 2.9, fill="#555"))
-body.append(txt(12, 157, "Tap SET for the next page", 4.4, weight=700))
-body.append(lines(12, 164, ["Time → time and date → seconds until Christmas → SEt",
-                            "→ nine effects → four stories (next page) → fire → snow globe",
-                            "→ candles → frost → sleigh",
+body.append(txt(12, 162, "Tap SET for the next page", 4.4, weight=700))
+body.append(lines(12, 169, ["Time → time and date → seconds until Christmas → SEt tIME",
+                            "→ six effects → two stories (next page) → fire",
                             "UP and DOWN work on most pages."], 3.3))
 body.append(lines(12, 186.5, ["With the time showing, tap UP to add a second or DOWN to subtract one.",
                               "If all eight tubes blink, the clock has lost the time. Set it again.",
@@ -549,11 +548,10 @@ def qr(x, y, size, name="qr_github.txt"):
 
 
 PLAYLIST = "youtube.com/playlist?list=..."   # placeholder: the playlist's link goes here, and its QR code in the dashed box
-body = [txt(10, 22, "Four stories", 7, weight=700), elf(134, 26, 0.42)]
+body = [txt(10, 22, "Two stories", 7, weight=700), elf(134, 26, 0.42)]
 body.append(lines(12, 33, ["Tap SET until you see one of these titles. The story starts on its own.", "Skip ten seconds forward with UP or back with DOWN."], 3.3))
 yy = 49
-for name, title, mins in (("CHr.CArOL", "A Christmas Carol", "18 min"), ("MAtCH.GrL", "The Little Match Girl", "10 min"),
-                          ("GrInCH", "The Grinch", "10 min"), ("nUt.CrACK", "The Nutcracker", "10 min")):
+for name, title, mins in (("CHr.CArOL", "A Christmas Carol", "18 min"), ("MAtCH.GrL", "The Little Match Girl", "10 min")):
     body.append(txt(12, yy, name, 3.5, weight=700) + txt(38, yy, title, 3.5) + txt(96, yy, mins, 3.1, "end", fill="#555"))
     body.append(f'<line x1="12" y1="{yy + 2.2:.1f}" x2="96" y2="{yy + 2.2:.1f}" stroke="#bbb" stroke-width="0.2"/>')
     yy += 6.4
