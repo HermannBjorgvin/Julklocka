@@ -1,6 +1,8 @@
 // The little of the Arduino core that main.cpp touches, for running the shows on a PC (see ../sim.cpp).
 #pragma once
 #include <ctype.h>
+#include <stdarg.h>
+#include <strings.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -33,7 +35,8 @@ inline void delay(uint32_t) {}
 inline void delayMicroseconds(uint32_t) {}
 inline void pinMode(int, int) {}
 inline void digitalWrite(int, int) {}
-inline int digitalRead(int) { return HIGH; }
+extern bool simPressed[32];  // the buttons: true = held down (the pins read LOW)
+inline int digitalRead(int p) { return simPressed[p & 31] ? LOW : HIGH; }
 long random(long n);
 void randomSeed(unsigned long seed);
 inline uint32_t esp_random() { return 1; }
@@ -57,12 +60,20 @@ class String {
   const char *c_str() const { return s.c_str(); }
   bool operator==(const char *o) const { return s == o; }
 };
-struct SerialStub {
+struct SerialStub {  // in: what was typed, waiting to be read; out: what the clock printed
+  std::string in, out;
   void begin(int) {}
-  int available() { return 0; }
-  int read() { return -1; }
-  void printf(const char *, ...) {}
-  void println(const char * = "") {}
-  void print(const char *) {}
+  int available() { return int(in.size()); }
+  int read() { if (in.empty()) return -1; int c = uint8_t(in[0]); in.erase(0, 1); return c; }
+  void printf(const char *fmt, ...) {
+    char b[512];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(b, sizeof b, fmt, ap);
+    va_end(ap);
+    out += b;
+  }
+  void println(const char *t = "") { out += t; out += '\n'; }
+  void print(const char *t) { out += t; }
 };
 extern SerialStub Serial;

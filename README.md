@@ -142,7 +142,7 @@ A short press on SET steps through the pages; UP / DOWN act on the page that is 
 | time | `HOUrS` for a moment, then `HH-MM-SS` | move the clock one second forwards or back (drift trim) |
 | datetime | `dAtE`, then the time, with the date for two seconds in every ten | the same |
 | countdown | "Seconds until Christmas 2026" passes through, then the seconds left for 20 s, and again | |
-| `SEt` | setting the clock | start (the same as holding SET) |
+| `SEt tIME` | `SEt tIME` and `And dAtE`, turn about: setting the clock | start (the same as holding SET) |
 | effects | light show, sparkle, fireworks, wave, rain, snake, slots, the grand show, the Christmas show, A Christmas Carol, The Little Match Girl, The Grinch, The Nutcracker | in the shows: skip 10 s forwards / back |
 | `HEArtH` | a fire; the time glows in its embers as each minute turns | throw a log on / look at the embers |
 | `SnO.GLObE` | snow that settles in the shape of the time | shake it |
@@ -150,23 +150,37 @@ A short press on SET steps through the pages; UP / DOWN act on the page that is 
 | `FrOSt` | the time behind a pane that frosts over | thaw it |
 | `SLEIGH` | a sleigh over a street of eight houses | |
 
-The first three are the faces: the one in use is saved and comes back at power-on and after `SEt` has been left
-alone for 30 s.
+The first three are the faces: the one in use is saved and comes back at power-on and after `SEt tIME` has been
+left alone for 30 s.
 
-Hold SET for 1 s (or press UP or DOWN on `SEt`) to set the clock: zone, summer time (`dSt AUtO` by the zone's rule,
-`OFF`, `On`), `24 H` or `12 H` (12-hour: no leading zero, the last decimal point is PM), year, month, day, hours,
-minutes. UP / DOWN change the blinking field, SET goes to the next, and after the minutes it is all saved and the
-clock starts at seconds = 0. The zone comes first because the rest depends on it:
+Hold SET for 1 s (or press UP or DOWN on `SEt tIME`) to set the clock. SET goes to the next step, UP / DOWN change
+what is showing:
 
-| Zone | Summer time (`dSt AUtO`) | Date | Countdown aims at |
-|---|---|---|---|
-| ICELAnd | none | 24-12-26 | Christmas Eve 18:00 |
-| EUrOPE | last Sunday of March to last Sunday of October, 02:00 standard time | 24-12-26 | Christmas Eve 18:00 |
-| britAIn | the same days, 01:00 | 24-12-26 | Christmas Eve 18:00 |
-| USA | second Sunday of March to first Sunday of November, 02:00 | 12-24-26 | Christmas Day 00:00 |
+| Step | The tubes show | UP / DOWN |
+|---|---|---|
+| region | `AFrICA`, `AMErICA`, `AntArCtICA`, `ArCtIC`, `ASIA`, `AtLAntIC`, `AUStrALIA`, `EUrOPE`, `IndIAn`, `PACIFIC`, `UtC` | the next region, or the one before |
+| city | the region's cities in alphabetical order: `rEYKJAVIK`, `StOCKHOLM`, `nEW YOrK` | a press: the next city, or the one before. Held: from letter to letter |
+| hours | `24 H` or `12 H` (12-hour: no leading zero, the last decimal point is PM) | the other one |
+| year, month, day | the date, the part being set blinking | change it (hold to repeat) |
+| hours, minutes | the time, the part being set blinking | change it (hold to repeat) |
 
-The RTC always runs on standard time and the summer hour is added for the display, so switching it never rewrites
-the clock and a power cut cannot apply it twice.
+After the minutes it is all saved. If the date or the time was changed, the clock starts from it at seconds = 0; if
+only the zone or the hour format was, it runs on undisturbed. 30 s without a button leaves without saving.
+
+Region and city are a zone of the IANA tz database, all of them: the 418 of its `zone.tab` (the list a phone
+offers) and UTC. The clock knows each zone's offset from UTC and its summer time, so there is no summer-time setting.
+A name longer than the eight tubes stands still for a second, moves along to its end, stands there and starts again;
+names do not blink (the lights under them do). The date and time offered after the city are the clock's own, as that
+zone has them: a clock that was right needs only SET pressed through. The zone also decides the order of the date
+and the countdown: in the zones of the USA `12-24-26` and Christmas Day 00:00, everywhere else `24-12-26` and
+Christmas Eve 18:00.
+
+The RTC runs on UTC and the zone's offset is added for the display, so a change of zone or of season never rewrites
+the clock and a power cut cannot apply one twice. The zones are in `firmware/src/tzdata.h`, which
+`firmware/tools/make_tzdata.py` writes from the tz database on the computer it runs on (now 2026f): each zone's rule
+as numbers, and the spans of time in which the database's tables differ from the rule, worked out twelve years
+ahead. `sim tz | firmware/tools/check_tz.py` checks every zone's offset, day by day for those twelve years, against
+Python's `zoneinfo`.
 
 **Christmas.** From the countdown's target until the end of 26 December (in the USA zone: Christmas Day) the clock
 celebrates. The moment the countdown reaches zero, and on every hour after it, the 43-second Christmas show plays in
@@ -220,12 +234,20 @@ lightning, a snake, a rave and fireworks in the middle; `W 1` is the ceremony, `
 strikes: the time spins in, then one pulse of gold light per hour (`C 0` never, `C 1` on the hour, `C 2` every minute
 for showing it off).
 
-Serial commands (115200): `T hh:mm:ss` and `D yyyy-mm-dd` set the local time and date, `Z 0..3` the zone, `A 0..2`
-summer time (by rule, off, on), `M 12` / `M 24` the hour format, `B 1..9` tube brightness, `V volts` the tube supply,
+Serial commands (115200): `T hh:mm:ss` and `D yyyy-mm-dd` set the local time and date, `Z Europe/Stockholm` the
+zone by its IANA name (`Z` alone prints it, `Z Europe` lists a region), `M 12` / `M 24` the hour format, `B 1..9` tube brightness, `V volts` the tube supply,
 `G 0..25` and `H 0..359` the lights, `U 1..4` every light that many times up the brightness scale until the next
 power cycle (for trying them behind a cover), `L tube r g b` one light's colour, `F tube r g b seconds` a flashing light,
-`N from to` the hours the tubes are off, `C`, `W`, `J` as above, `P n` jumps to a page, `R` prints what the tubes and lights show
+`N from to` the hours the tubes are off, `C`, `W`, `J` as above, `P n` jumps to a page, `K 1` / `K -1` press UP / DOWN,
+`K 0` presses SET and `K 2` holds it, `R` prints what the tubes and lights show
 as hex, `X hh` lights a segment pattern on all tubes for 5 s, `?` prints everything.
+
+**Leaving things out.** `firmware/features.json` lists what a build can do without: two of the faces, the
+`SEt tIME` page, each effect, story and Christmas page, the strike, the power-on show and Christmas on the faces.
+`firmware/tools/make_features.py picks.json` writes `firmware/src/features.h` from a file of choices
+(`{"keep": {"sparkle": false}}`; what it does not name is kept, and without a file everything is). What is left out
+is not compiled in: SET passes over its page, `P n` refuses it, and `?` lists it. `firmware/tools/picker/` holds the
+page on which the choices are made.
 
 Defaults: tube brightness 9, 70 V, lights 15 at hue 139; why, the brightness limits of the lights and how text is
 drawn on seven segments are in [TUNING.md](TUNING.md). The tubes can rest at night: `N 1 6` switches them off from 01:00 to 06:00 (`N 0 0` = never,
