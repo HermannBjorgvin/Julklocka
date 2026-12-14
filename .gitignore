@@ -20,3 +20,6 @@ hardware/route/fr.log
 # caches, and downloads that are not ours to redistribute
 manual/cad/cache*/
 tools/freerouting/*.jar
+
+# the picker page as built (firmware/tools/picker/build.py)
+firmware/tools/picker/site/

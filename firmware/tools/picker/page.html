@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julklocka feature picks</title>
+<meta name="claude:search" content="A checklist of everything the Julklocka tube clock's firmware includes: its faces, effects, stories, Christmas pages and automatic shows. Each one has a moving preview of the eight seven-segment tubes and a switch to keep it or leave it out, with room for a note. The picks are saved and become the next firmware build. Also called a feature picker or firmware options page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of groups; each feature is a row with its tubes on the left and its switch on the right.
+   The tubes are always a dark glass panel with phosphor-coloured segments, in both themes. */
+:root {
+  --bg: #eef1ee;
+  --surface: #ffffff;
+  --ink: #17211f;
+  --muted: #5a6865;
+  --line: #d3dad6;
+  --accent: #0c6f63;
+  --accent-ink: #ffffff;
+  --drop: #a5362b;
+  --drop-bg: #f6e7e4;
+  --glass: #0a1211;
+  --glass-edge: #22302d;
+  --phosphor: #8dfbe6;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1514; --surface: #172120; --ink: #e5edea; --muted: #93a29e; --line: #2a3735;
+    --accent: #52d3bf; --accent-ink: #06211d; --drop: #ee8577; --drop-bg: #33201d;
+    --glass: #050908; --glass-edge: #26332f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1514; --surface: #172120; --ink: #e5edea; --muted: #93a29e; --line: #2a3735;
+  --accent: #52d3bf; --accent-ink: #06211d; --drop: #ee8577; --drop-bg: #33201d;
+  --glass: #050908; --glass-edge: #26332f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--body); }
+main { max-width: 920px; margin: 0 auto; padding: 28px 16px 72px; display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 5vw, 40px); font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 500; }
+p { margin: 0; }
+.lede { max-width: 62ch; color: var(--muted); margin-top: 10px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* the bar that follows you down the page */
+.bar { position: sticky; top: 0; z-index: 5; margin: 0 -16px; padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--line);
+       display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.bar .count { font-family: var(--display); font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+.bar .detail { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.bar .saved { margin-left: auto; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.ok { background: var(--accent); }
+.dot.busy { background: #c98a12; }
+.dot.bad { background: var(--drop); }
+
+.group { display: flex; flex-direction: column; gap: 12px; }
+.group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.group-head .note { color: var(--muted); font-size: 15px; flex: 1 1 320px; }
+.group-head .all { display: flex; gap: 8px; }
+.link.add { align-self: flex-start; padding: 0; font-size: 13px; }
+.link { background: none; border: 0; padding: 4px 2px; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+
+.feature { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid;
+           grid-template-columns: minmax(0, 344px) minmax(0, 1fr); gap: 12px 18px; align-items: start; }
+.feature.out { background: transparent; border-style: dashed; }
+.feature.out .text h3, .feature.out .text .what { color: var(--muted); }
+.feature.out .text h3 { text-decoration: line-through; text-decoration-thickness: 1px; }
+.feature.out .tubes canvas { opacity: 0.45; }
+.tubes { display: flex; flex-direction: column; gap: 6px; }
+.tubes canvas { display: block; width: 100%; aspect-ratio: 344 / 96; background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 8px; }
+.tubes .cap { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.tubes .cap button { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-size: 12.5px; }
+.text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.top h3 { flex: 1 1 180px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12.5px; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--muted); white-space: nowrap; }
+.chip.tube { font-family: var(--mono); color: var(--ink); letter-spacing: 0.04em; }
+.what { font-size: 15px; max-width: 62ch; }
+.buttons { font-size: 14px; color: var(--muted); }
+
+/* the switch: a real checkbox */
+.pick { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; font-weight: 600; font-size: 14px; min-width: 112px; }
+.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pick .track { width: 44px; height: 26px; border-radius: 999px; background: var(--drop); position: relative; flex: none; transition: background 0.15s; }
+.pick .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.pick input:checked + .track { background: var(--accent); }
+.pick input:checked + .track::after { transform: translateX(18px); }
+.pick input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 3px; }
+.pick .word { color: var(--drop); }
+.pick input:checked ~ .word { color: var(--accent); }
+.fixed { font-size: 14px; font-weight: 600; color: var(--muted); }
+.note-row[hidden] { display: none; }
+.note-row { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+.note-row label { font-size: 12.5px; color: var(--muted); }
+.note-row textarea { font: 400 14px/1.4 var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; resize: vertical; min-height: 34px; width: 100%; }
+@media (prefers-reduced-motion: reduce) { .pick .track, .pick .track::after { transition: none; } }
+@media (max-width: 640px) { .feature { grid-template-columns: minmax(0, 1fr); } }
+
+.always, .finish { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.always ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 15px; max-width: 70ch; }
+.finish .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; }
+.btn.quiet { background: transparent; color: var(--accent); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.out-list { font-size: 15px; max-width: 70ch; }
+.out-list b { color: var(--drop); font-weight: 600; }
+.small { font-size: 14px; color: var(--muted); max-width: 70ch; }
+pre.json { margin: 0; font: 400 12.5px/1.45 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Julklocka feature picks</h1>
+    <p class="lede">Everything the clock's firmware includes. Each row plays a few seconds of the feature exactly as the firmware draws it. Switch off what the next build should leave out; your picks are saved as you go.</p>
+  </header>
+
+  <div class="bar" role="status" aria-live="polite">
+    <span class="count" id="count">…</span>
+    <span class="detail" id="cycle"></span>
+    <span class="saved"><span class="dot" id="dot"></span><span id="saved">Loading your picks…</span></span>
+  </div>
+
+  <div id="groups"></div>
+
+  <section class="always" aria-labelledby="always-h">
+    <h2 id="always-h">Always in the firmware</h2>
+    <ul>
+      <li>The time face, and setting the clock by holding SET: zone (region, then city), 12 or 24 hours, date, time.</li>
+      <li>UP / DOWN on a face move the clock a second forwards or back.</li>
+      <li>The tuning pages over USB (<code>P 3</code> to <code>P 6</code>): tube brightness, tube supply, brightness and hue of the lights.</li>
+      <li>The night-off window (<code>N from to</code>) and every other serial command.</li>
+    </ul>
+  </section>
+
+  <section class="finish" aria-labelledby="finish-h">
+    <h2 id="finish-h">When you have been through the list</h2>
+    <p class="out-list" id="outlist"></p>
+    <div class="row">
+      <button class="btn" id="done" type="button">These are my picks: build this</button>
+      <button class="btn quiet" id="copy" type="button">Copy picks as JSON</button>
+      <span class="small" id="donemsg"></span>
+    </div>
+    <p class="small">Nothing changes on the clock until the firmware is built from these picks and flashed. The first button marks them final, so the build knows you are done; change a switch afterwards and it asks again.</p>
+    <pre class="json" id="json" hidden></pre>
+  </section>
+</main>
+
+<script>
+const DATA = /*DATA*/null;
+const SPEC = DATA.spec, GLYPHS = DATA.glyphs;
+const FEATURES = SPEC.features, BY_ID = Object.fromEntries(FEATURES.map(f => [f.id, f]));
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+// ---------------------------------------------------------------- the picks
+const keep = {}, notes = {};            // what the page shows
+const touched = new Set();              // changed here before the saved picks arrived: these win
+for (const f of FEATURES) { keep[f.id] = true; notes[f.id] = ""; }
+let db = null, dbTried = false, finalDone = false, doneAt = null;
+const LOCAL = "julklocka-picks-v1";
+const chain = {};                       // one write at a time per document
+let pending = 0, failed = false;
+
+function status(kind, text) { $("dot").className = "dot " + kind; $("saved").textContent = text; }
+function showSaved() {
+  if (failed) return status("bad", "Could not save. Your picks are still on this page: copy them as JSON below.");
+  if (pending) return status("busy", "Saving…");
+  if (db) return status("ok", "Saved");
+  if (dbTried) return status("bad", "Not saved to Claude: kept in this browser only");
+}
+function localSave() { try { localStorage.setItem(LOCAL, JSON.stringify({ keep, notes })); } catch (e) {} }
+function write(path, data) {
+  localSave();
+  if (!db) { showSaved(); return; }
+  ++pending; showSaved();
+  chain[path] = (chain[path] || Promise.resolve()).then(() => db.doc(path).set(data)).then(
+    () => { --pending; failed = false; showSaved(); },
+    () => { --pending; failed = true; showSaved(); });
+}
+const stamp = () => new Date().toISOString();
+function savePick(id) { write("picks/" + id, { keep: keep[id], note: notes[id], at: stamp() }); }
+function saveDone(done) {
+  finalDone = done; doneAt = done ? stamp() : null;
+  const out = FEATURES.filter(f => !keep[f.id]).map(f => f.id);
+  write("state/build", { done, at: stamp(), leftOut: out });
+  renderDone();
+}
+function changed(id) {
+  touched.add(id);
+  savePick(id);
+  if (finalDone) saveDone(false);
+  renderRow(id); renderSummary();
+}
+
+// ---------------------------------------------------------------- the tubes
+// A frame is 56 bytes: segments of the 8 tubes (bit 0 = a ... 6 = g, 7 = the point), their brightness, the 8 lights
+// as RGB (FF = the lights' cap), a second, fainter set of segments and its brightness.
+const TW = 43, TH = 96;  // one tube's cell in drawing units; the canvas is 8 cells wide
+const SEGS = (() => {
+  const x0 = 9, x1 = 31, yT = 14, yM = 40, yB = 66, t = 3.1;
+  const h = y => [[x0 + 2, y], [x0 + 4.6, y - t], [x1 - 4.6, y - t], [x1 - 2, y], [x1 - 4.6, y + t], [x0 + 4.6, y + t]];
+  const v = (x, ya, yb) => [[x, ya + 2], [x + t, ya + 4.6], [x + t, yb - 4.6], [x, yb - 2], [x - t, yb - 4.6], [x - t, ya + 4.6]];
+  return [h(yT), v(x1, yT, yM), v(x1, yM, yB), h(yB), v(x0, yM, yB), v(x0, yT, yM), h(yM)];
+})();
+function glyph(c) {
+  const better = { g: "G", R: "r", N: "n", Q: "q", m: "M", w: "W", l: "L", e: "E", a: "A" };
+  c = better[c] || c;
+  const k = c.charCodeAt(0);
+  return k >= 32 && k < 128 ? GLYPHS[k - 32] : 0;
+}
+function labelFrame(text) {  // a text standing on the tubes, a "." joining the tube before it
+  const f = new Uint8Array(56), cells = [];
+  for (const c of text) { if (c === "." && cells.length) cells[cells.length - 1] |= 0x80; else cells.push(glyph(c)); }
+  const at = Math.max(0, Math.floor((8 - cells.length) / 2));
+  cells.slice(0, 8).forEach((g, i) => { f[at + i] = g; });
+  for (let i = 0; i < 8; ++i) { f[8 + i] = 255; f[16 + 3 * i + 1] = 92; f[16 + 3 * i + 2] = 29; }
+  return f;
+}
+function unpack(b64) {
+  const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), frames = [];
+  let cur = raw.slice(0, 56), p = 56;
+  frames.push(cur);
+  while (p + 7 <= raw.length) {
+    const next = cur.slice();
+    const mask = raw.subarray(p, p + 7); p += 7;
+    for (let k = 0; k < 56; ++k) if (mask[k >> 3] >> (k & 7) & 1) next[k] = raw[p++];
+    frames.push(cur = next);
+  }
+  return frames;
+}
+const lit = b => b ? 0.16 + 0.84 * Math.pow(b / 255, 0.65) : 0;
+function draw(canvas, f) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = canvas.clientWidth || 344;
+  const s = w / (8 * TW), H = Math.round(TH * s * dpr), W = Math.round(w * dpr);
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  const g = canvas.getContext("2d");
+  g.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
+  g.clearRect(0, 0, 8 * TW, TH);
+  for (let i = 0; i < 8; ++i) {
+    g.save();
+    g.translate(i * TW, 0);
+    const r = f[16 + 3 * i], gr = f[17 + 3 * i], b = f[18 + 3 * i], m = Math.max(r, gr, b);
+    if (m) {  // the light in the ring under the tube
+      const k = 255 / m, glow = g.createRadialGradient(TW / 2, 84, 1, TW / 2, 84, 30);
+      const rgb = Math.round(r * k) + "," + Math.round(gr * k) + "," + Math.round(b * k);
+      glow.addColorStop(0, "rgba(" + rgb + "," + (0.25 + 0.6 * m / 255) + ")");
+      glow.addColorStop(1, "rgba(" + rgb + ",0)");
+      g.fillStyle = glow;
+      g.fillRect(0, 50, TW, 46);
+    }
+    g.strokeStyle = "rgba(160,200,190,0.13)";
+    g.lineWidth = 1;
+    g.beginPath(); g.roundRect(3.5, 5.5, TW - 7, 70, 9); g.stroke();
+    const a = f[i], second = f[40 + i], la = lit(f[8 + i]), lb = lit(f[48 + i]);
+    for (let k = 0; k < 8; ++k) {
+      const bit = 1 << k, on = Math.max(a & bit ? la : 0, second & bit ? lb : 0);
+      g.beginPath();
+      if (k < 7) { const p = SEGS[k]; g.moveTo(p[0][0], p[0][1]); for (let q = 1; q < 6; ++q) g.lineTo(p[q][0], p[q][1]); g.closePath(); }
+      else g.arc(37, 67, 2.4, 0, 6.3);
+      if (on) { g.fillStyle = "rgba(141,251,230," + on + ")"; g.shadowColor = "rgba(90,240,215," + 0.8 * on + ")"; g.shadowBlur = 7 * s * dpr; }
+      else { g.fillStyle = "rgba(141,251,230,0.045)"; g.shadowBlur = 0; }
+      g.fill();
+    }
+    g.restore();
+  }
+}
+const shows = {};   // id -> {canvas, frames, at, playing, still}
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+let visible = new Set();
+const seen = new IntersectionObserver(es => { for (const e of es) (e.isIntersecting ? visible.add(e.target.dataset.id) : visible.delete(e.target.dataset.id)); }, { rootMargin: "80px" });
+function tick(now) {
+  for (const id of visible) {
+    const s = shows[id];
+    if (!s || !s.frames) continue;
+    if (!s.playing) { if (s.dirty) { draw(s.canvas, s.frames[s.still]); s.dirty = false; } continue; }
+    if (s.t0 == null) s.t0 = now;
+    const span = s.frames.length * 40 + 1200;            // the clip, a pause on its last frame, and again
+    const k = Math.min(s.frames.length - 1, Math.floor(((now - s.t0) % span) / 40));
+    if (k !== s.shown) { draw(s.canvas, s.frames[k]); s.shown = k; }
+  }
+  requestAnimationFrame(tick);
+}
+
+// ---------------------------------------------------------------- the page
+const rows = {};
+function build() {
+  const host = $("groups");
+  host.style.display = "flex"; host.style.flexDirection = "column"; host.style.gap = "28px";
+  for (const grp of SPEC.groups) {
+    const sec = el("section", "group");
+    const head = el("div", "group-head");
+    head.append(el("h2", null, grp.title), el("p", "note", grp.note));
+    const all = el("div", "all");
+    for (const [word, value] of [["Keep all", true], ["Leave all out", false]]) {
+      const b = el("button", "link", word); b.type = "button";
+      b.addEventListener("click", () => { for (const f of FEATURES) if (f.group === grp.id && f.macro && keep[f.id] !== value) { keep[f.id] = value; changed(f.id); } });
+      all.append(b);
+    }
+    if (FEATURES.some(f => f.group === grp.id && f.macro)) head.append(all);
+    sec.append(head);
+    for (const f of FEATURES.filter(x => x.group === grp.id)) sec.append(row(f));
+    host.append(sec);
+  }
+}
+function row(f) {
+  const art = el("article", "feature");
+  const tubes = el("div", "tubes"), canvas = el("canvas");
+  canvas.dataset.id = f.id; canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "The eight tubes showing " + f.name);
+  const cap = el("div", "cap"), says = el("span", null, f.tubes ? "the page's name on the tubes" : ""), play = el("button", null, "");
+  play.type = "button"; play.hidden = true;
+  cap.append(says, play); tubes.append(canvas, cap);
+  const text = el("div", "text"), top = el("div", "top");
+  top.append(el("h3", null, f.name));
+  let box = null;
+  if (f.macro) {
+    const lab = el("label", "pick"); box = el("input"); box.type = "checkbox"; box.id = "keep-" + f.id; box.checked = true;
+    const word = el("span", "word", "Keep");
+    lab.append(box, el("span", "track"), word);
+    box.addEventListener("change", () => { keep[f.id] = box.checked; changed(f.id); });
+    top.append(lab);
+    rows[f.id] = { art, box, word };
+  } else {
+    top.append(el("span", "fixed", "Always there"));
+    rows[f.id] = { art };
+  }
+  const meta = el("div", "meta");
+  if (f.tubes) meta.append(el("span", "chip tube", f.tubes.length > 12 ? f.tubes.slice(0, 8) + "…" : f.tubes));
+  meta.append(el("span", "chip", f.length));
+  if (f.page != null) meta.append(el("span", "chip", "P " + f.page));
+  text.append(top, meta, el("p", "what", f.what));
+  if (f.buttons) text.append(el("p", "buttons", f.buttons));
+  if (f.macro) {
+    const nr = el("div", "note-row"), lab = el("label", null, "Note for the build"), ta = el("textarea"), add = el("button", "link add", "Add a note");
+    ta.id = "note-" + f.id; ta.rows = 2; lab.htmlFor = ta.id; ta.maxLength = 500; add.type = "button"; nr.hidden = true;
+    let timer = 0;
+    ta.addEventListener("input", () => { notes[f.id] = ta.value; touched.add(f.id); clearTimeout(timer); timer = setTimeout(() => savePick(f.id), 900); });
+    add.addEventListener("click", () => { nr.hidden = false; add.hidden = true; ta.focus(); });
+    nr.append(lab, ta); text.append(add, nr);
+    rows[f.id].note = ta; rows[f.id].noteRow = nr; rows[f.id].add = add;
+  }
+  art.append(tubes, text);
+  shows[f.id] = { canvas, frames: [labelFrame(f.tubes || "20-14-52")], still: 0, playing: false, dirty: true, says, play };
+  seen.observe(canvas);
+  play.addEventListener("click", () => { const s = shows[f.id]; s.playing = !s.playing; s.t0 = null; s.shown = -1; s.dirty = true; play.textContent = s.playing ? "Pause" : "Play"; });
+  return art;
+}
+function renderRow(id) {
+  const r = rows[id]; if (!r || !r.box) return;
+  r.box.checked = keep[id];
+  r.word.textContent = keep[id] ? "Keep" : "Leave out";
+  r.art.classList.toggle("out", !keep[id]);
+  if (r.note && document.activeElement !== r.note && r.note.value !== notes[id]) r.note.value = notes[id];
+  if (r.note && notes[id] && r.noteRow.hidden) { r.noteRow.hidden = false; r.add.hidden = true; }
+}
+function renderSummary() {
+  const can = FEATURES.filter(f => f.macro), out = can.filter(f => !keep[f.id]);
+  const pages = FEATURES.filter(f => f.page != null && keep[f.id]).length;
+  $("count").textContent = out.length ? out.length + " of " + can.length + " left out" : "Everything kept";
+  $("cycle").textContent = pages + " pages on SET, so " + pages + " presses go all the way round";
+  const list = $("outlist"); list.textContent = "";
+  if (!out.length) list.textContent = "Nothing is left out: the build would be the firmware as it is now.";
+  else { list.append("Left out of the next build: "); out.forEach((f, i) => { if (i) list.append(", "); list.append(el("b", null, f.name)); }); list.append("."); }
+  if (!$("json").hidden) $("json").textContent = picksJson();
+}
+function renderDone() {
+  $("done").disabled = finalDone;
+  $("donemsg").textContent = finalDone ? "Marked final" + (doneAt ? " at " + new Date(doneAt).toLocaleString() : "") + ". Tell Claude to build the firmware from your picks." : "";
+}
+function picksJson() {
+  const k = {}, n = {};
+  for (const f of FEATURES) if (f.macro) { k[f.id] = keep[f.id]; if (notes[f.id]) n[f.id] = notes[f.id]; }
+  return JSON.stringify({ keep: k, notes: n }, null, 2);
+}
+$("done").addEventListener("click", () => saveDone(true));
+$("copy").addEventListener("click", async () => {
+  const text = picksJson(), pre = $("json");
+  pre.hidden = false; pre.textContent = text;
+  try { await navigator.clipboard.writeText(text); $("copy").textContent = "Copied"; }
+  catch (e) { $("copy").textContent = "Select the text below to copy"; }
+  setTimeout(() => { $("copy").textContent = "Copy picks as JSON"; }, 2500);
+});
+
+function take(id, d) {  // a saved pick, unless it was changed here in the meantime
+  if (!BY_ID[id] || !BY_ID[id].macro || touched.has(id) || !d) return;
+  if (typeof d.keep === "boolean") keep[id] = d.keep;
+  if (typeof d.note === "string") notes[id] = d.note.slice(0, 500);
+  renderRow(id);
+}
+async function load() {
+  try { const l = JSON.parse(localStorage.getItem(LOCAL) || "null"); if (l) for (const id in l.keep) take(id, { keep: l.keep[id], note: (l.notes || {})[id] }); } catch (e) {}
+  renderSummary();
+  const slow = setTimeout(() => { if (!dbTried) status("busy", "Still reaching your saved picks… you can start; changes are kept"); }, 10000);
+  try {
+    const cap = window.claude && window.claude.use ? await window.claude.use("db") : null;
+    if (cap) {
+      const [snap, state] = await Promise.all([cap.collection("picks").get(), cap.doc("state/build").get()]);
+      for (const d of snap.docs) take(d.id, d.data());
+      if (state.exists) { const s = state.data(); finalDone = !!s.done && !touched.size; doneAt = finalDone ? s.at : null; }
+      db = cap;
+      for (const id of touched) savePick(id);   // what was changed while this was loading
+    }
+  } catch (e) { db = null; }
+  clearTimeout(slow);
+  dbTried = true;
+  renderSummary(); renderDone(); showSaved();
+}
+async function loadPreviews() {
+  try {
+    const r = await fetch("previews.json");
+    if (!r.ok) return;
+    const all = await r.json();
+    for (const id in all) {
+      const s = shows[id]; if (!s) continue;
+      s.frames = unpack(all[id].data);
+      s.still = Math.min(s.frames.length - 1, Math.round(s.frames.length * 0.45));
+      s.says.textContent = "From the firmware: " + all[id].says;
+      s.play.hidden = false;
+      s.playing = !reduce.matches; s.t0 = null; s.shown = -1; s.dirty = true;
+      s.play.textContent = s.playing ? "Pause" : "Play";
+    }
+  } catch (e) {}
+}
+build();
+for (const f of FEATURES) renderRow(f.id);
+renderSummary(); renderDone();
+requestAnimationFrame(tick);
+window.addEventListener("resize", () => { for (const id in shows) { shows[id].dirty = true; shows[id].shown = -1; } });
+load();
+loadPreviews();
+</script>
+</body>
+</html>

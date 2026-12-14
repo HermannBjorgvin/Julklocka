@@ -247,7 +247,8 @@ as hex, `X hh` lights a segment pattern on all tubes for 5 s, `?` prints everyth
 `firmware/tools/make_features.py picks.json` writes `firmware/src/features.h` from a file of choices
 (`{"keep": {"sparkle": false}}`; what it does not name is kept, and without a file everything is). What is left out
 is not compiled in: SET passes over its page, `P n` refuses it, and `?` lists it. `firmware/tools/picker/` holds the
-page on which the choices are made.
+page on which the choices are made: `build.py` records a few seconds of every feature from the simulator and writes
+the page, which saves each choice as it is made and gives them as that JSON.
 
 Defaults: tube brightness 9, 70 V, lights 15 at hue 139; why, the brightness limits of the lights and how text is
 drawn on seven segments are in [TUNING.md](TUNING.md). The tubes can rest at night: `N 1 6` switches them off from 01:00 to 06:00 (`N 0 0` = never,
