@@ -515,10 +515,11 @@ for n, rows in (("1", ["Hold SET for 1 second."]),
     yy += 4.5 * len(rows) + 0.7
 body.append(txt(18, yy + 0.4, "If no button is pressed for 30 seconds, the menu closes without saving.", 2.9, fill="#555"))
 body.append(txt(12, 162, "Display pages", 4.4, weight=700))
-body.append(lines(12, 169, ["Tap SET to change pages. UP and DOWN work on most pages.",
+body.append(lines(12, 169, ["Tap SET to change pages.",
                             "Time → time and date → seconds until Christmas → SEt tIME",
                             "→ 6 effects → CHr.CArOL → MAtCH.GrL → HEArtH (fire)"], 3.3))
 body.append(lines(12, 186.5, ["On the time display, UP adds 1 second and DOWN subtracts 1 second.",
+                              "In CHr.CArOL and MAtCH.GrL, UP and DOWN skip 10 seconds.",
                               "The CR2032 battery keeps time while the clock is unplugged.",
                               "If all 8 tubes blink, set the time again."], 3.0))
 pages.append(page(15, "".join(body)))
@@ -555,8 +556,7 @@ body.append(lines(12, 67, ["The firmware does not use the ESP32-C3’s Wi-Fi or 
 body.append(lines(12, 77, ["Connect the clock to a computer. If using a coding agent, include", "the link in your instructions."], 3.2))
 body.append(f'<rect x="12" y="87.5" width="124" height="13.5" rx="2" fill="#f2f2f2" stroke="{INK}" stroke-width="0.3"/>')
 body.append(lines(16, 93, ['“Use the code at github.com/HermannBjorgvin/Julklocka. Add automatic', 'time sync over Wi-Fi and flash the firmware to the clock.”'], 3.0))
-body.append(lines(12, 108, ["You can also add a kitchen timer or an outdoor temperature display.", "Another option is to set the light colours from a phone."], 3.2))
-body.append(lines(12, 120, ["If the computer does not detect the clock, use a paper clip through the 2 small holes.",
+body.append(lines(12, 110, ["If the computer does not detect the clock, use a paper clip through the 2 small holes.",
                               "Hold BOOT (left) while you press RESET (right). Release BOOT.",
                               "Flash the firmware and press RESET again."], 2.6))
 body.append(man(128, 198, 0.72, hat=True, mood="happy", mug=True))
