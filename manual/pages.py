@@ -479,16 +479,24 @@ for x, y in HOLES:
                    (Z_PB + X_C + 0.6, Z_PB + X_FL - 0.6),                              # plate C up under the nut
                    (Z_PB - 3.0 + X_E + 0.6, Z_PB - 3.0 + X_C - 0.6)):                  # the foot up under plate C
         body.append(arrow([D13.P((x, y, z0)), D13.P((x, y, z1))], 0.45))
+lab_y = []
 for lab, n, z in (("I", "4x", Z_FTT + X_I - 9.0), ("B", "", Z_FT + 1.5 + X_B), ("J", "4x", Z_FT - 0.5 + X_J2), ("F", "4x", Z_FT - 2.5 + X_FU),
                   ("J", "4x", T_BOARD + 0.5 + X_J1), ("A", "", 0.75), ("F", "4x", -1.2 + X_FL), ("C", "", Z_PB - 1.5 + X_C),
                   ("E", "4x", Z_PB - 6.0 + X_E)):
     q = D13.P((0, 46, z))
+    lab_y.append(q[1])
     body.append(txt(q[0] - 3, q[1] + 1.6, lab, 4.4, "end", 700) + (txt(q[0] - 7.5, q[1] + 1.6, n, 3.8, "end", 700) if n else ""))
-yy = 169.5
-for n, rows in (("1", ["Push screw I down through each corner of B. Fit washer J from", "below and tighten nut F against the washer."]),
-                ("2", ["Centre a washer J over each corner hole in the board."]),
-                ("3", ["Lower B over the tubes. Guide the 4 screws through J and the board."]),
-                ("4", ["Fit a nut F to each screw under the board. Position C with the", "large holes at the back. Screw on the feet E."])):
+for n, a, b in (("1", 0, 3), ("2", 4, 4), ("4", 6, 8)):                       # which labels each step covers
+    y0, y1 = lab_y[a] - 2.6, lab_y[b] + 0.4
+    body.append(f'<path d="M13.6 {y0:.2f} H12.6 V{y1:.2f} H13.6" fill="none" stroke="{INK}" stroke-width="0.3"/>'
+                f'<circle cx="9" cy="{(y0 + y1) / 2:.2f}" r="2.1" fill="white" stroke="{INK}" stroke-width="0.35"/>'
+                + txt(9, (y0 + y1) / 2 + 1.05, n, 3.0, "middle", 700))
+yy = 167
+for n, rows in (("1", ["Push a screw I down through each corner of B.", "Fit a washer J and a nut F from below. Tighten."]),
+                ("2", ["Place a washer J over each corner hole in the board."]),
+                ("3", ["Lower B over the tubes. Guide the screws through J and the board."]),
+                ("4", ["Under the board, fit a nut F to each screw and tighten.", "Fit C with its large holes at the back. Screw on the feet E.",
+                       "Each screw end should sit just inside its foot."])):
     body.append(txt(12, yy, n, 3.3, weight=700) + lines(18, yy, rows, 3.3))
     yy += 4.6 * len(rows) + 0.8
 body.append(txt(12, 204, "The 4 long standoffs G and 8 screws H are left over.", 3.0, fill="#555"))
