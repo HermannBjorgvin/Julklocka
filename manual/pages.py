@@ -548,23 +548,15 @@ def qr(x, y, size, name="qr_github.txt"):
     return "".join(o)
 
 
-body = [txt(10, 22, "Stories", 7, weight=700), elf(134, 26, 0.42)]
-body.append(lines(12, 33, ["Tap SET until the title appears. Playback starts automatically.", "Tap UP to skip ahead 10 seconds or DOWN to go back 10 seconds."], 3.3))
-yy = 49
-for name, title, mins in (("CHr.CArOL", "A Christmas Carol", "18 min"), ("MAtCH.GrL", "The Little Match Girl", "10 min")):
-    body.append(txt(12, yy, name, 3.5, weight=700) + txt(38, yy, title, 3.5) + txt(96, yy, mins, 3.1, "end", fill="#555"))
-    body.append(f'<line x1="12" y1="{yy + 2.2:.1f}" x2="96" y2="{yy + 2.2:.1f}" stroke="#bbb" stroke-width="0.2"/>')
-    yy += 6.4
-
-body.append(txt(10, 95, "Firmware", 7, weight=700))
-body.append(qr(10, 100, 27))
-body.append(lines(40, 110, ["Firmware, schematic and board layout"], 3.2) + txt(40, 117, REPO, 3.6, weight=700))
-body.append(lines(12, 135, ["The firmware does not use the ESP32-C3’s Wi-Fi or Bluetooth."], 3.2))
-body.append(lines(12, 145, ["Connect the clock to a computer. If using a coding agent, include", "the link in your instructions."], 3.2))
-body.append(f'<rect x="12" y="155.5" width="124" height="13.5" rx="2" fill="#f2f2f2" stroke="{INK}" stroke-width="0.3"/>')
-body.append(lines(16, 161, ['“Use the code at github.com/HermannBjorgvin/Julklocka. Add automatic', 'time sync over Wi-Fi and flash the firmware to the clock.”'], 3.0))
-body.append(lines(12, 176, ["You can also add a kitchen timer or an outdoor temperature display.", "Another option is to set the light colours from a phone."], 3.2))
-body.append(lines(12, 188, ["If the computer does not detect the clock, use a paper clip through the 2 small holes.",
+body = [txt(10, 22, "Firmware", 7, weight=700), elf(134, 26, 0.42)]
+body.append(qr(10, 31, 27))
+body.append(lines(40, 41, ["Firmware, schematic and board layout"], 3.2) + txt(40, 48, REPO, 3.6, weight=700))
+body.append(lines(12, 67, ["The firmware does not use the ESP32-C3’s Wi-Fi or Bluetooth."], 3.2))
+body.append(lines(12, 77, ["Connect the clock to a computer. If using a coding agent, include", "the link in your instructions."], 3.2))
+body.append(f'<rect x="12" y="87.5" width="124" height="13.5" rx="2" fill="#f2f2f2" stroke="{INK}" stroke-width="0.3"/>')
+body.append(lines(16, 93, ['“Use the code at github.com/HermannBjorgvin/Julklocka. Add automatic', 'time sync over Wi-Fi and flash the firmware to the clock.”'], 3.0))
+body.append(lines(12, 108, ["You can also add a kitchen timer or an outdoor temperature display.", "Another option is to set the light colours from a phone."], 3.2))
+body.append(lines(12, 120, ["If the computer does not detect the clock, use a paper clip through the 2 small holes.",
                               "Hold BOOT (left) while you press RESET (right). Release BOOT.",
                               "Flash the firmware and press RESET again."], 2.6))
 body.append(man(128, 198, 0.72, hat=True, mood="happy", mug=True))
