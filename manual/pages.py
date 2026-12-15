@@ -547,7 +547,6 @@ def qr(x, y, size, name="qr_github.txt"):
     return "".join(o)
 
 
-PLAYLIST = "youtube.com/playlist?list=..."   # placeholder: the playlist's link goes here, and its QR code in the dashed box
 body = [txt(10, 22, "Two stories", 7, weight=700), elf(134, 26, 0.42)]
 body.append(lines(12, 33, ["Tap SET until you see one of these titles. The story starts on its own.", "Skip ten seconds forward with UP or back with DOWN."], 3.3))
 yy = 49
@@ -555,9 +554,6 @@ for name, title, mins in (("CHr.CArOL", "A Christmas Carol", "18 min"), ("MAtCH.
     body.append(txt(12, yy, name, 3.5, weight=700) + txt(38, yy, title, 3.5) + txt(96, yy, mins, 3.1, "end", fill="#555"))
     body.append(f'<line x1="12" y1="{yy + 2.2:.1f}" x2="96" y2="{yy + 2.2:.1f}" stroke="#bbb" stroke-width="0.2"/>')
     yy += 6.4
-body.append(f'<rect x="106" y="43" width="26" height="26" fill="white" stroke="{INK}" stroke-width="0.35" stroke-dasharray="1.2 0.9"/>'
-            + txt(119, 57.2, "QR", 3.6, "middle", 700, "#888")
-            + txt(119, 73.5, "Watch with sound on YouTube", 2.6, "middle") + txt(119, 77.3, PLAYLIST, 2.6, "middle", 700))
 
 body.append(txt(10, 95, "Program the clock", 7, weight=700))
 body.append(qr(10, 100, 27))
