@@ -27,7 +27,7 @@ ALIAS_YEARS = 2
 # first there. In the order of the ring: by offset from UTC in winter, west to east.
 LIST = [
     ("PAGOPAGO", "Pacific/Pago_Pago", 1),
-    ("HAWAII", "Pacific/Honolulu", 1),
+    ("HOnOLULU", "Pacific/Honolulu", 1),
     ("ALASKA", "America/Anchorage", 1),
     ("PACIFIC", "America/Los_Angeles", 1),
     ("MOUntAIn", "America/Denver", 1),
@@ -44,7 +44,7 @@ LIST = [
     ("LOndOn", "Europe/London", 0),
     ("PArIS", "Europe/Paris", 0),
     ("AtHEnS", "Europe/Athens", 0),
-    ("MOSCOW", "Europe/Moscow", 0),
+    ("IStAnbUL", "Europe/Istanbul", 0),
     ("dUbAI", "Asia/Dubai", 0),
     ("KArACHI", "Asia/Karachi", 0),
     ("dELHI", "Asia/Kolkata", 0),

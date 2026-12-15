@@ -173,11 +173,11 @@ UTC in winter:
 | | | | |
 |---|---|---|---|
 | −11 `PAGOPAGO` | −4 `AtLAntIC` (Halifax) | 0 `UtC` | +5:30 `dELHI` |
-| −10 `HAWAII` | −4 `CArACAS` | 0 `ICELAnd` | +6 `dHAKA` |
+| −10 `HOnOLULU` | −4 `CArACAS` | 0 `ICELAnd` | +6 `dHAKA` |
 | −9 `ALASKA` | −3:30 `St JOHnS` | 0 `LOndOn` | +7 `bAnGKOK` |
 | −8 `PACIFIC` | −3 `rIO` | +1 `PArIS` | +8 `bEIJInG` |
 | −7 `MOUntAIn` | −2 `GrEEnLAnd` | +2 `AtHEnS` | +9 `tOKYO` |
-| −6 `CEntrAL` | −1 `AZOrES` | +3 `MOSCOW` | +9:30 `AdELAIdE` |
+| −6 `CEntrAL` | −1 `AZOrES` | +3 `IStAnbUL` | +9:30 `AdELAIdE` |
 | −5 `EAStErn` | | +4 `dUbAI` | +10 `SYdnEY` |
 | | | +5 `KArACHI` | +11 `nOUMEA` |
 | | | | +12 `AUCKLAnd` |
