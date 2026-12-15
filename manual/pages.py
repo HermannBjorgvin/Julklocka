@@ -509,7 +509,7 @@ body.append(txt(12, 109, "Time and date", 4.4, weight=700))
 yy = 116.5
 for n, rows in (("1", ["Hold SET for 1 second."]),
                 ("2", ["Use UP or DOWN to adjust each of the 7 settings.", "Press SET to move to the next setting."]),
-                ("3", ["Select a time zone from the 30 cities. UP moves east and DOWN", "moves west. Summer time is automatic. Choose 24 or 12 hours,", "then set the year, month, day, hour and minute."]),
+                ("3", ["Select one of the 30 time zones. UP moves east and DOWN", "moves west. Summer time is automatic. Choose 24 or 12 hours,", "then set the year, month, day, hour and minute."]),
                 ("4", ["While the minutes flash, press SET when the minute changes", "on your phone. Seconds start at 00."])):
     body.append(txt(12, yy, n, 3.3, weight=700) + lines(18, yy, rows, 3.3))
     yy += 4.5 * len(rows) + 0.7
