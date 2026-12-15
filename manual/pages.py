@@ -169,7 +169,7 @@ def seg(a, b, color=INK, sw=0.3, extra=""):
 # ================================================================ 1 cover =====================================
 D = drawing("cover", box=(6, 64, 136, 92))
 tip = D.P((TUBES[7][0], TUBES[7][1], Z_GLASS + GLASS_TOP + 0.3))
-body = [txt(12, 34, "JULKLOCKA", 15, weight=700), txt(12, 43, "VFD-klocka med 8 IV-3A-rör", 4.2),
+body = [txt(12, 34, "JULKLOCKA", 15, weight=700), txt(12, 43, "VFD clock with 8 IV-3A tubes", 4.2),
         snowflake(128, 30, 7, 0.5), snowflake(112, 46, 3.2, 0.35, "#aaa"),
         D.svg(**LW),
         digits(D, [(x, y, Z_GLASS, 0, "24122026"[i], i in (1, 3), True) for i, (x, y) in enumerate(TUBES)]),
@@ -180,7 +180,7 @@ body = [txt(12, 34, "JULKLOCKA", 15, weight=700), txt(12, 43, "VFD-klocka med 8 
 pages.append(page(0, "".join(body), footer=False))
 
 # ================================================================ 2 parts ======================================
-body = [txt(10, 22, "Parts", 7, weight=700), elf(134, 26, 0.42)]
+body = [txt(10, 22, "Kit contents", 7, weight=700), elf(134, 26, 0.42)]
 
 
 def pcell(x, y, w, h, lab, n, name, view, pad=(4, 9, 4, 7), extra=None, ns=2.6):
@@ -200,9 +200,9 @@ def red_lead(Dc, when):
     return leads(Dc, 0, 0, 0, "free", 30, sw=0.16)
 
 
-body.append(pcell(10, 30, 62, 44, "A", 1, "assembled board with battery", "pA"))
-body.append(pcell(76, 30, 62, 44, "B", 1, "top plate (2 small holes)", "pB"))
-body.append(pcell(10, 78, 62, 44, "C", 1, "bottom plate (also the tube guide)", "pC"))
+body.append(pcell(10, 30, 62, 44, "A", 1, "circuit board with battery fitted", "pA"))
+body.append(pcell(76, 30, 62, 44, "B", 1, "top plate with 2 small holes", "pB"))
+body.append(pcell(10, 78, 62, 44, "C", 1, "bottom plate (tube guide)", "pC"))
 body.append(cell(76, 78, 62, 44, "D", 8, "IV-3A tube"))
 Dt = drawing("pD", scale=0.78, anchor=(0, 0, 0), at=(0, 0))
 body.append(f'<g transform="translate(107,101) rotate(-90) translate(0,2)">' + Dt.svg(w_outline=0.36, w_sharp=0.2)
@@ -212,12 +212,13 @@ for i, (lab, n, name, view, pad, ex) in enumerate((
         ("G", 4, "15 mm standoff", "pJ", (5, 10, 5, 7), None), ("H", 8, "6 mm screw", "pG", (4, 18, 4, 14), None),
         ("I", 4, "20 mm screw", "pK", (4, 11, 4, 7), None), ("J", 8, "washer", "pW", (3, 20, 3, 16), None))):
     body.append(pcell(10 + i * 21.6, 126, 20, 52, lab, n, name, view, pad=pad, extra=ex, ns=2.3))
-body.append(lines(10, 187, ["G and H are for soldering only.", "You’ll need your own USB-C charger (5 V, 1 A)."], 3.0))
+body.append(lines(10, 187, ["Use G and H only for the soldering jig.", "USB-C charger (5 V, 1 A) not included."], 3.0))
 pages.append(page(2, "".join(body)))
 
-# ================================================================ 3 before you start ==========================
-body = [txt(10, 22, "Before you start", 7, weight=700)]
-tools = [("iron", "Soldering iron, 1 mm tip, set to 330 °C"), ("solder", "1 m of 0.6 mm leaded rosin-core solder (in the bag)"), ("cut", "Flush cutters")]
+# ================================================================ 3 tools and soldering ======================
+body = [txt(10, 22, "Tools and solder", 7, weight=700)]
+tools = [("iron", "Soldering iron with a 1 mm tip. Set to 330 °C."),
+         ("solder", "1 m of 0.6 mm leaded rosin-core solder (supplied)"), ("cut", "Flush cutters")]
 y = 38
 for kind, lab in tools:
     if kind == "iron":
@@ -249,29 +250,29 @@ def joint(x, y, stage, s=1.18):
     else:
         g.append(iron(25.5, 12.5, -32, 0.3) + arrow([(22.5, 17.5), (25.2, 14.3)], 0.35))
     return f'<g transform="translate({x},{y}) scale({s})">' + "".join(g) + "</g>"
-body.append(txt(12, 92, "Soldering", 4.4, weight=700))
-for k, (rows, bold) in enumerate(((["Heat the pad and lead", "together. Count to 3."], "1"),
-                                  (["Feed solder where they", "meet until it flows", "around the lead."], "2"),
-                                  (["Pull the solder away", "first, then the iron."], "3"))):
+body.append(txt(12, 92, "Soldering a lead", 4.4, weight=700))
+for k, (rows, bold) in enumerate(((["Heat the lead and", "pad together for", "a count of 3."], "1"),
+                                  (["Feed solder into the", "joint until it flows", "around the lead."], "2"),
+                                  (["Withdraw the solder", "wire, then the iron."], "3"))):
     x = 12 + k * 44
     body.append(joint(x, 95, k + 1) + txt(x, 127, bold, 4.2, weight=700) + lines(x + 5, 127, rows, 2.9))
-body.append(ok(15, 148, 2.6) + lines(20, 147.2, ["A small, shiny cone around the lead."], 3.0)
-            + no(80, 148, 2.6) + lines(85, 147.2, ["Dull blob? Reheat the joint."], 3.0))
+body.append(ok(15, 148, 2.6) + lines(20, 147.2, ["Small, shiny cone of solder"], 3.0)
+            + no(80, 148, 2.6) + lines(85, 147.2, ["Reheat a dull, lumpy joint."], 3.0))
 yb = 186
 body += [man(20, yb, 0.62, hat=False, mood="sad"), txt(26, yb - 19, "?", 6, weight=700),
          arrow([(30, yb - 8), (40, yb - 8)], 0.5),
          f'<rect x="43" y="{yb-15}" width="7" height="12" rx="1.2" fill="white" stroke="{INK}" stroke-width="0.5"/><circle cx="46.5" cy="{yb-5}" r="0.7" fill="{INK}"/>',
-         txt(41, yb + 4, "Hermann", 2.8, weight=700), arrow([(53, yb - 8), (63, yb - 8)], 0.5),
+         txt(46.5, yb + 4, "Call Hermann", 2.8, "middle", 700), arrow([(53, yb - 8), (63, yb - 8)], 0.5),
          man(72, yb, 0.62, hat=True, mood="happy"),
          man(96, yb, 0.62, hat=True, mood="happy"), txt(106, yb - 9, "+", 6, "middle", 700), elf(116, yb, 0.5),
-         txt(86, yb + 6, "1 person + 1 elf", 2.8, weight=700)]
+         txt(96, yb + 6, "1x", 2.8, "middle", 700), txt(116, yb + 6, "1x", 2.8, "middle", 700)]
 pages.append(page(3, "".join(body)))
 
 # ================================================================ 4 step 1 ==============================
 D = drawing("s3a", scale=2.1, anchor=(0, 0, 0), at=(30, 98))
 body = [stepnum(1), D.svg(**LW), leads(D, 0, 0, 0, "free", 26, sw=0.24)]
 a = D.P((2.65 * lead_dir(12)[0], 2.65 * lead_dir(12)[1], -5))
-body.append(arrow([(a[0] + 16, a[1] + 8), (a[0] + 2.2, a[1] + 0.8)], 0.55) + lines(a[0] + 17, a[1] + 9, ["Find the", "short lead."], 3.6, weight=700))
+body.append(arrow([(a[0] + 16, a[1] + 8), (a[0] + 2.2, a[1] + 0.8)], 0.55) + txt(a[0] + 17, a[1] + 9, "Short lead", 3.6, weight=700))
 R = drawing("s3b", scale=3.4, anchor=(TUBES[0][0], TUBES[0][1], 1.6), at=(0, 0))
 tx, ty = TUBES[0]
 ring = [R.svg(w_outline=0.35, w_sharp=0.25)]
@@ -284,23 +285,23 @@ ring.append(f'<circle cx="{sl[0]:.2f}" cy="{sl[1]:.2f}" r="1.0" fill="{RED}"/>')
 sq = R.P((tx + 5 * dx, ty + 5 * dy, 1.6))
 ring.append(arrow([(sl[0] + 1.3, sl[1]), (sq[0] - 3.0, sq[1])], 0.45))
 fr = R.P((tx, ty - 8.0, 1.6))
-ring.append(txt(fr[0], fr[1] + 1, "front", 3.0, "middle", 700))
+ring.append(txt(fr[0], fr[1] + 1, "Front", 3.0, "middle", 700))
 body.append(f'<g transform="translate(106,62)">{clipcircle(0, 0, 30, "".join(ring))}</g>')
-body.append(txt(106, 28.5, "Top view", 2.8, "middle", fill="#555"))
-body.append(lines(80, 100, ["Point the digit forward.", "Line up the short lead with", "the hole in the square."], 3.2, weight=700))
+body.append(txt(106, 28.5, "View from above", 2.8, "middle", fill="#555"))
+body.append(lines(80, 100, ["With the digit facing forwards,", "align the short lead with the", "hole marked by a square."], 3.2, weight=700))
 for i, (name, mark, mode) in enumerate((("s3c_bad", no, "bent"), ("s3c_ok", ok, "free"))):
     x0 = 66 + i * 38
     Dd = drawing(name, scale=1.45, anchor=(0, 0, 0), at=(x0 + 16, 140))
     body.append(cliprect(x0, 126, 34, 46, Dd.svg(w_outline=0.36, w_sharp=0.22) + leads(Dd, 0, 0, 0, mode, 30, short_red=False, sw=0.2)))
     body.append(mark(x0 + 17, 180, 4))
-body.append(lines(12, 192, ["Gently straighten the leads.", "Avoid sharp bends at the glass."], 3.2))
+body.append(lines(12, 192, ["Straighten the leads gently without bending them sharply at the glass."], 3.2))
 pages.append(page(4, "".join(body)))
 
 # ================================================================ 5 tip: leads cut to a staircase ==============================
 STAIR_FULL, STAIR_STEP, STAIR_SPLAY = 34.0, 2.0, 9.0   # as drawn: lead length, step from lead to lead, spread at the tips
 Dt = drawing("tip", scale=2.0, anchor=(0, 0, 0), at=(40, 98))
 up = lambda q: (q[0], -q[1], -q[2])                    # the tube is held leads up
-body = [txt(10, 22, "Tip", 7, weight=700), txt(25, 22, "One lead at a time", 4.4, weight=700), elf(134, 26, 0.42)]
+body = [txt(10, 22, "Stagger the leads", 7, weight=700), txt(76, 22, "(optional)", 4.4, weight=700), elf(134, 26, 0.42)]
 tipd = [Dt.svg(**LW)]
 cut_at = {}
 for k in sorted(range(1, 13), key=lambda k: -lead_dir(k)[1]):     # the far leads first
@@ -316,18 +317,18 @@ for k in sorted(range(1, 13), key=lambda k: -lead_dir(k)[1]):     # the far lead
     tipd.append(seg(at(f), at(1), "#aaa", 0.25, 'stroke-dasharray="0.9 0.7"') + seg(at(0), at(f), INK, 0.42))
 body.append(cliprect(4, 26, 74, 112, "".join(tipd)))        # the glass runs out of the bottom of the picture
 body.append(cutters(cut_at[9][0] + 0.4, cut_at[9][1], -12, 0.8))
-body.append(lines(80, 46, ["Fan out the eleven long leads", "a little. Leave the one next to", "the short lead at full length."], 3.4))
-body.append(lines(80, 66, ["Work around the circle,", "cutting each lead 1–2 mm", "shorter than the previous one."], 3.4, weight=700))
-body.append(lines(80, 89, ["Keep the shortest of the eleven", "at least 15 mm long."], 3.0))
+body.append(lines(80, 46, ["Spread the 11 long leads slightly.", "Start beside the short lead.", "Leave this first long lead uncut."], 3.4))
+body.append(lines(80, 66, ["Work around the tube. Cut", "each lead 1–2 mm shorter", "than the one before it."], 3.4, weight=700))
+body.append(lines(80, 89, ["Leave at least 15 mm on the last lead."], 3.0))
 x0, yb, k = 26, 154, 0.85
 body.append(seg((x0 - 6, yb), (x0 + 11 * 9 + 6, yb), INK, 1.0))
-body.append(seg((x0, yb), (x0, yb + 7 * k), RED, 0.9) + txt(x0, yb + 7 * k + 4, "short lead", 2.6, "middle", 700, RED))
+body.append(seg((x0, yb), (x0, yb + 7 * k), RED, 0.9) + txt(x0, yb + 7 * k + 4, "Short lead", 2.6, "middle", 700, RED))
 for i in range(1, 12):
     x, L = x0 + 9 * i, (STAIR_FULL - STAIR_STEP * (i - 1)) * k
     body.append(seg((x, yb + L), (x, yb + STAIR_FULL * k), "#aaa", 0.25, 'stroke-dasharray="0.9 0.7"') + seg((x, yb), (x, yb + L), INK, 0.55))
-body.append(arrow([(x0 + 9, yb - 4), (x0 + 99, yb - 4)], 0.45) + txt(x0 + 54, yb - 6, "around the tube", 2.8, "middle"))
-body.append(txt(x0 + 9, yb + STAIR_FULL * k + 4.5, "longest", 2.6, "middle") + txt(x0 + 99, yb + STAIR_FULL * k + 4.5, "shortest", 2.6, "middle"))
-body.append(lines(12, 197, ["Thread the leads one at a time, longest first."], 3.4, weight=700))
+body.append(arrow([(x0 + 9, yb - 4), (x0 + 99, yb - 4)], 0.45) + txt(x0 + 54, yb - 6, "Cutting order", 2.8, "middle"))
+body.append(txt(x0 + 9, yb + STAIR_FULL * k + 4.5, "Full length", 2.6, "middle") + txt(x0 + 99, yb + STAIR_FULL * k + 4.5, "15 mm min.", 2.6, "middle"))
+body.append(lines(12, 197, ["Insert the longest lead first, then the rest in order."], 3.4, weight=700))
 pages.append(page(5, "".join(body)))
 
 # ================================================================ 6 steps 2-3 ==============================
@@ -335,15 +336,15 @@ D = drawing("s3in", box=(6, 30, 98, 76))
 tx, ty = TUBES[0]
 body = [stepnum(2), D.svg(w_outline=0.36, w_sharp=0.2), leads(D, tx, ty, T3_Z, "free", 36, short_red=False, sw=0.14, stair=1.6)]
 body.append(arrow([D.P((tx - 9, ty, T3_Z + 12)), D.P((tx - 9, ty, T_BOARD + 16))], 0.55))
-body.append(lines(108, 40, ["Start on", "the left."], 3.8, weight=700)
-            + lines(108, 54, ["Thread the leads", "through the ring", "of holes. Short lead", "in the square,", "digit facing front."], 3.2)
-            + lines(108, 82, ["Fit all 8 tubes."], 3.6, weight=700))
+body.append(lines(108, 40, ["Start at the", "left end."], 3.8, weight=700)
+            + lines(108, 54, ["With the digit", "facing forwards,", "fit the leads into", "the ring of holes.", "Put the short lead", "in the square."], 3.2)
+            + lines(108, 86, ["Fit all 8 tubes."], 3.6, weight=700))
 body.append(stepnum(3, 10, 128))
 K = drawing("s4k", scale=2.0, anchor=flip_pt((tx, ty, 0)), at=(0, 0))
 body.append(f'<g transform="translate(40,164)">{clipcircle(0, 0, 27, K.svg(w_outline=0.4, w_sharp=0.22))}</g>' + ok(64, 188, 4))
-body.append(lines(76, 140, ["Check underneath."], 3.8, weight=700) + lines(76, 146.5, ["12 leads, 12 holes per tube."], 3.6, weight=700)
-            + lines(76, 157, ["Empty hole or two leads in one?", "Lift the tube out and try again."], 3.2)
-            + lines(76, 171, ["The short lead should stick out", "3–4 mm below the square.", "Check for folded leads on top", "of the board."], 3.2))
+body.append(lines(76, 140, ["Check the underside."], 3.8, weight=700) + lines(76, 146.5, ["Each tube has 12 leads in 12 holes."], 3.6, weight=700)
+            + lines(76, 157, ["Remove and refit the tube if any hole", "is empty or contains 2 leads."], 3.2)
+            + lines(76, 171, ["The short lead should protrude 3–4 mm", "below the board at the square.", "Check for folded leads between the", "tube and the board."], 3.2))
 pages.append(page(6, "".join(body)))
 
 # ================================================================ 7 step 4 =====================================
@@ -359,7 +360,7 @@ body.append(txt(pe[0] - 4.5, pe[1] + 1.8, "E", 5, "end", 700) + txt(pe[0] - 9.5,
 for lab, z in (("F", -F_DROP - STAND_BOT / 2), ("H", -STAND_BOT - FS_DROP + 1.5)):
     q = D.P((HOLES[2][0], HOLES[2][1], z))
     body.append(txt(q[0] - 5, q[1] + 1.8, lab, 5, "end", 700) + txt(q[0] - 10, q[1] + 1.8, "4x", 4.4, "end", 700))
-body.append(lines(12, 184, ["At each corner, fit E above the board and F below.", "Thread H up through F and the board into E. Leave it finger-tight."], 3.3, weight=700))
+body.append(lines(12, 182, ["At each corner, place standoff E on the board and nut F underneath.", "Pass screw H up through F and the board. Screw it into E finger-tight."], 3.3, weight=700))
 pages.append(page(7, "".join(body)))
 
 # ================================================================ 8 step 5 =====================================
@@ -375,8 +376,8 @@ for lab, n, z in (("H", "4x", Z_GTT + SCREW_LIFT), ("C", "", Z_GT + GUIDE_LIFT +
                   ("B", "", Z_PT + PLATE_LIFT + 1.5)):
     q = D.P((0, 46, z))   # left of the rear-left corner, the leftmost point of the drawing
     body.append(txt(q[0] - 3, q[1] + 1.8, lab, 5, "end", 700) + (txt(q[0] - 8, q[1] + 1.8, n, 4.4, "end", 700) if n else ""))
-body.append(lines(12, 182, ["Lower plate B (2 small holes) over the tubes.", "Screw in the 4 long standoffs G."], 3.3, weight=700))
-body.append(lines(12, 193, ["Fasten C on top with 4 screws H to hold the tubes upright.", "C goes underneath after soldering."], 3.3))
+body.append(lines(12, 182, ["Slide plate B (2 small holes) over the tubes onto E.", "Fit the 4 long standoffs G through B into E."], 3.3, weight=700))
+body.append(lines(12, 193, ["Fix C to G with 4 screws H. Plate C holds the tubes upright", "for soldering. It fits under the board in step 13."], 3.3))
 pages.append(page(8, "".join(body)))
 
 # ================================================================ 9 step 6 ==============================
@@ -386,8 +387,8 @@ body.append(digits(D, [(x, y, Z_GLASS, 0, "8", True, False) for x, y in TUBES], 
 zb = Z_GLASS + DIGIT_Z0      # the bottoms of the digits
 body.append(seg(D.P((TUBES[0][0] - 5, TUBES[0][1] - 1.3, zb)), D.P((TUBES[7][0] + 5, TUBES[7][1] - 1.3, zb)), RED, 0.3,
                 'stroke-dasharray="1 0.8"'))
-body.append(lines(56, 20, ["Line up the bottoms of the digits."], 3.4, weight=700)
-            + lines(56, 25.5, ["Slide each tube up or down to set the height.", "Turn it until the digit faces straight ahead."], 3.0))
+body.append(lines(56, 20, ["Level the digits."], 3.4, weight=700)
+            + lines(56, 25.5, ["Adjust the tubes so the digits sit on the dashed line.", "Turn each tube until the digit faces forwards."], 3.0))
 for row, (name, mark, bad) in enumerate((("s8_ok", ok, None), ("s8_high", no, "high"), ("s8_turn", no, "turn"))):
     y0 = 116 + row * 28
     Dr = drawing(name, box=(8, y0, 118, 26))
@@ -401,7 +402,7 @@ for row, (name, mark, bad) in enumerate((("s8_ok", ok, None), ("s8_high", no, "h
     body.append(Dr.svg(w_outline=0.34, w_sharp=0.2) + digits(Dr, specs, clip_y=cy, unlit_w=0.12, hide=[guide_hull(Dr, 1, 117)])
                 + f'<line x1="10" y1="{yl:.2f}" x2="126" y2="{yl:.2f}" stroke="{RED}" stroke-width="0.3" stroke-dasharray="1 0.8"/>'
                 + mark(134, y0 + 13, 4))
-body.append(txt(12, 204, "Use the digits as your guide. The glass varies from tube to tube.", 3.0, weight=700))
+body.append(txt(12, 204, "The glass tips may be at different heights.", 3.0, weight=700))
 pages.append(page(9, "".join(body), footer=False))
 
 # ================================================================ 10 step 7 ====================================
@@ -412,8 +413,8 @@ for x, y in TUBES:
     body.append(tube_cover(D, x, y, Z_GLASS, tf=tf6))
 body.append(D.svg(**LW))
 body.append(digits(D, [(x, y, Z_GLASS, 0, "8", False, False) for x, y in TUBES], tf=tf6, unlit="#aaa"))
-body.append(arrow([(52, 56), (70, 46), (88, 56)], 0.7, curve=True) + txt(70, 42, "Leads up", 3.6, "middle", 700))
-body.append(lines(12, 158, ["Turn the clock over."], 3.6, weight=700))
+body.append(arrow([(52, 56), (70, 46), (88, 56)], 0.7, curve=True) + txt(70, 42, "Underside of board", 3.6, "middle", 700))
+body.append(lines(12, 158, ["Turn the clock over so the leads point up."], 3.6, weight=700))
 pages.append(page(10, "".join(body)))
 
 # ================================================================ 11 step 8 ==============================
@@ -423,10 +424,10 @@ B = drawing("s6b", scale=3.3, anchor=flip_pt((tx, ty, 0)), at=(0, 0))
 fx, fy = B.P(flip_pt((tx + 5 * lead_dir(3)[0], ty + 5 * lead_dir(3)[1], -0.6)))
 inner = B.svg(w_outline=0.5, w_sharp=0.28) + iron(fx + 0.9, fy - 0.6, -32, 1.3)
 body.append(f'<g transform="translate(78,86)">{clipcircle(0, 0, 43, inner)}</g>')
-body.append(lines(12, 146, ["1. Solder one long lead per tube."], 3.6, weight=700)
-            + lines(12, 151.5, ["Turn the clock over. Check the alignment (step 6)", "while each tube still has just one joint."], 3.0)
-            + lines(12, 168, ["2. Solder the other 10 long leads per tube."], 3.6, weight=700)
-            + lines(12, 173.5, ["Leave the short lead unsoldered. Its hole has no pad."], 3.0))
+body.append(lines(12, 146, ["1. Solder one long lead on each tube."], 3.6, weight=700)
+            + lines(12, 152, ["Turn the clock upright. Check the digit alignment as in step 6."], 3.0)
+            + lines(12, 168, ["2. Solder the remaining 10 long leads on each tube."], 3.6, weight=700)
+            + lines(12, 174, ["The short lead has no pad. Leave it unsoldered."], 3.0))
 pages.append(page(11, "".join(body)))
 
 # ================================================================ 12 step 9 ==============================
@@ -441,15 +442,15 @@ cp = S7.P(flip_pt((tx + 5 * dx, ty + 5 * dy, -2.2)))
 inner += seg((cp[0] - 9, cp[1]), (cp[0] + 9, cp[1]), RED, 0.5, 'stroke-dasharray="1.4 0.9"')
 inner += cutters(cp[0] + 0.6, cp[1], 180 + 8, 1.15)
 body.append(cliprect(8, 30, 132, 104, inner))
-body.append(lines(12, 146, ["Trim each long lead about 1 mm above the solder."], 3.6, weight=700)
-            + lines(12, 152.5, ["Trim the short lead about 1 mm above the board."], 3.2))
-body.append(gift(112, 196, 14, 12, 5) + lines(12, 186, ["Collect the offcuts. Check the board too."], 3.2))
+body.append(lines(12, 146, ["Cut the long leads about 1 mm above each solder joint."], 3.6, weight=700)
+            + lines(12, 152.5, ["Cut the short lead about 1 mm above the board."], 3.2))
+body.append(gift(112, 196, 14, 12, 5) + lines(12, 186, ["Collect the offcuts, including any on the board."], 3.2))
 pages.append(page(12, "".join(body)))
 
 # ================================================================ 13 steps 10-11 ==============================
 body = [stepnum(10)]
-body.append(arrow([(20, 58), (38, 46), (56, 58)], 0.7, curve=True) + txt(38, 42, "Tubes up", 3.6, "middle", 700))
-body.append(lines(66, 48, ["All 8 tubes soldered and trimmed?", "Turn the clock upright."], 3.2))
+body.append(arrow([(20, 58), (38, 46), (56, 58)], 0.7, curve=True) + txt(38, 42, "Tube side", 3.6, "middle", 700))
+body.append(lines(66, 46, ["Once all 8 tubes are soldered and", "trimmed, turn the clock upright."], 3.2))
 body.append(stepnum(11, 10, 100))
 D10 = drawing("s10", box=(24, 86, 118, 100))
 body.append(D10.svg(w_outline=0.36, w_sharp=0.2))
@@ -458,12 +459,12 @@ for x, y in HOLES:
     body.append(arrow([D10.P((x, y, Z_GTT + OFF_GUIDE + 0.6)), D10.P((x, y, Z_GTT + OFF_SCREW - 6.6))], 0.45))   # screws up
     body.append(arrow([D10.P((x, y, Z_GT + OFF_G + 0.6)), D10.P((x, y, Z_GT + OFF_GUIDE - 0.6))], 0.45))          # plate C up
     body.append(arrow([D10.P((x, y, Z_PTT + 0.6)), D10.P((x, y, Z_PTT + OFF_G - 6.6))], 0.45))                    # standoffs up
-body.append(lines(12, 194, ["Remove the 4 screws and lift plate C off the tubes.", "Unscrew the 4 long standoffs G."], 3.3, weight=700))
+body.append(lines(12, 192, ["Undo the 4 screws H on top. Lift off plate C.", "Remove the 4 long standoffs G."], 3.3, weight=700))
 pages.append(page(13, "".join(body)))
 
 # ================================================================ 14 steps 12-13 ==============================
 body = [stepnum(12)]
-body.append(lines(44, 15, ["Lift B off the tubes. Undo the 4 screws H", "underneath, then remove E and F."], 3.3))
+body.append(lines(44, 15, ["Lift off plate B. Undo the 4 screws H under", "the board. Remove standoffs E and nuts F."], 3.3))
 body.append(stepnum(13, 10, 48))
 D13 = drawing("s13", box=(28, 30, 114, 136))
 body.append(D13.svg(w_outline=0.34, w_sharp=0.18))
@@ -484,13 +485,13 @@ for lab, n, z in (("I", "4x", Z_FTT + X_I - 9.0), ("B", "", Z_FT + 1.5 + X_B), (
     q = D13.P((0, 46, z))
     body.append(txt(q[0] - 3, q[1] + 1.6, lab, 4.4, "end", 700) + (txt(q[0] - 7.5, q[1] + 1.6, n, 3.8, "end", 700) if n else ""))
 yy = 169.5
-for n, rows in (("1", ["Insert screw I from above at each corner of B. Underneath,", "add washer J and tighten nut F against it."]),
-                ("2", ["Place a washer J over each corner hole on the board."]),
-                ("3", ["Lower B over the tubes, guiding the 4 screws through the board."]),
-                ("4", ["Fit a nut F under the board on each screw. Add plate C with the", "large holes at the back. Screw on the feet E."])):
+for n, rows in (("1", ["Push screw I down through each corner of B. Fit washer J from", "below and tighten nut F against the washer."]),
+                ("2", ["Centre a washer J over each corner hole in the board."]),
+                ("3", ["Lower B over the tubes. Guide the 4 screws through J and the board."]),
+                ("4", ["Fit a nut F to each screw under the board. Position C with the", "large holes at the back. Screw on the feet E."])):
     body.append(txt(12, yy, n, 3.3, weight=700) + lines(18, yy, rows, 3.3))
     yy += 4.6 * len(rows) + 0.8
-body.append(txt(12, 204, "4 long standoffs G and 8 screws H should be left over.", 3.0, fill="#555"))
+body.append(txt(12, 204, "The 4 long standoffs G and 8 screws H are left over.", 3.0, fill="#555"))
 pages.append(page(14, "".join(body)))
 
 # ================================================================ 15 step 14 ==============================
@@ -500,29 +501,29 @@ for j, name in enumerate(["SET", "UP", "DOWN"]):
     x, y = BUTTONS[name]
     a = D.P((118.3, y, T_BOARD + 1.0))
     body.append(leader(a, (120, 44 + j * 7), name, 3.0))
-body.append(txt(12, 34, "Right end, rear view", 2.8, fill="#555"))
+body.append(txt(12, 34, "Right end viewed from behind", 2.8, fill="#555"))
 u = D.P((USB[0], BOARD_D + 7.0, T_BOARD + 1.6))
-body.append(leader(u, (u[0] - 22, 98), "USB-C, 5 V 1 A", 3.0, "end"))
-body.append(lines(44, 14.5, ["Plug the clock into a USB-C phone charger."], 3.4, weight=700))
-body.append(txt(12, 109, "Set the time and date", 4.4, weight=700))
+body.append(leader(u, (u[0] - 22, 98), "USB-C (5 V, 1 A)", 3.0, "end"))
+body.append(lines(44, 14.5, ["Connect a USB-C phone charger to the clock."], 3.4, weight=700))
+body.append(txt(12, 109, "Time and date", 4.4, weight=700))
 yy = 116.5
-for n, rows in (("1", ["Hold SET for one second."]),
-                ("2", ["Work through the seven settings in order.", "Time zone, 24 or 12 hours, year, month, day, hour, minute."]),
-                ("3", ["UP and DOWN change the value. SET moves to the next.", "For the time zone, UP goes east and DOWN west through 30 cities.", "Summer time follows the zone on its own."]),
-                ("4", ["With the minutes flashing, press SET as the minute changes", "on your phone. The clock starts at 00 seconds."])):
+for n, rows in (("1", ["Hold SET for 1 second."]),
+                ("2", ["Use UP or DOWN to adjust each of the 7 settings.", "Press SET to move to the next setting."]),
+                ("3", ["Select a time zone from the 30 cities. UP moves east and DOWN", "moves west. Summer time is automatic. Choose 24 or 12 hours,", "then set the year, month, day, hour and minute."]),
+                ("4", ["While the minutes flash, press SET when the minute changes", "on your phone. Seconds start at 00."])):
     body.append(txt(12, yy, n, 3.3, weight=700) + lines(18, yy, rows, 3.3))
     yy += 4.5 * len(rows) + 0.7
-body.append(txt(18, yy + 0.4, "After 30 seconds without a button press, the clock exits without saving.", 2.9, fill="#555"))
-body.append(txt(12, 162, "Tap SET for the next page", 4.4, weight=700))
-body.append(lines(12, 169, ["Time → time and date → seconds until Christmas → SEt tIME",
-                            "→ six effects → two stories (next page) → fire",
-                            "UP and DOWN work on most pages."], 3.3))
-body.append(lines(12, 186.5, ["With the time showing, tap UP to add a second or DOWN to subtract one.",
-                              "If all eight tubes blink, the clock has lost the time. Set it again.",
-                              "The CR2032 coin cell keeps time with the clock unplugged."], 3.0))
+body.append(txt(18, yy + 0.4, "If no button is pressed for 30 seconds, the menu closes without saving.", 2.9, fill="#555"))
+body.append(txt(12, 162, "Display pages", 4.4, weight=700))
+body.append(lines(12, 169, ["Tap SET to change pages. UP and DOWN work on most pages.",
+                            "Time → time and date → seconds until Christmas → SEt tIME",
+                            "→ 6 effects → CHr.CArOL → MAtCH.GrL → HEArtH (fire)"], 3.3))
+body.append(lines(12, 186.5, ["On the time display, UP adds 1 second and DOWN subtracts 1 second.",
+                              "The CR2032 battery keeps time while the clock is unplugged.",
+                              "If all 8 tubes blink, set the time again."], 3.0))
 pages.append(page(15, "".join(body)))
 
-# ================================================================ 16 the stories; changing the firmware ========
+# ================================================================ 16 playback and firmware ====================
 REPO = "github.com/HermannBjorgvin/Julklocka"
 
 
@@ -547,23 +548,25 @@ def qr(x, y, size, name="qr_github.txt"):
     return "".join(o)
 
 
-body = [txt(10, 22, "Two stories", 7, weight=700), elf(134, 26, 0.42)]
-body.append(lines(12, 33, ["Tap SET until you see one of these titles. The story starts on its own.", "Skip ten seconds forward with UP or back with DOWN."], 3.3))
+body = [txt(10, 22, "Stories", 7, weight=700), elf(134, 26, 0.42)]
+body.append(lines(12, 33, ["Tap SET until the title appears. Playback starts automatically.", "Tap UP to skip ahead 10 seconds or DOWN to go back 10 seconds."], 3.3))
 yy = 49
 for name, title, mins in (("CHr.CArOL", "A Christmas Carol", "18 min"), ("MAtCH.GrL", "The Little Match Girl", "10 min")):
     body.append(txt(12, yy, name, 3.5, weight=700) + txt(38, yy, title, 3.5) + txt(96, yy, mins, 3.1, "end", fill="#555"))
     body.append(f'<line x1="12" y1="{yy + 2.2:.1f}" x2="96" y2="{yy + 2.2:.1f}" stroke="#bbb" stroke-width="0.2"/>')
     yy += 6.4
 
-body.append(txt(10, 95, "Program the clock", 7, weight=700))
+body.append(txt(10, 95, "Firmware", 7, weight=700))
 body.append(qr(10, 100, 27))
-body.append(lines(40, 110, ["Schematic, board layout and firmware"], 3.2) + txt(40, 117, REPO, 3.6, weight=700))
-body.append(lines(12, 135, ["The ESP32-C3 has Wi-Fi and Bluetooth. The clock uses neither."], 3.2))
-body.append(lines(12, 146, ["Plug the clock into a computer. To have a coding agent do the work,", "give it the link and tell it what you’d like to change."], 3.2))
+body.append(lines(40, 110, ["Firmware, schematic and board layout"], 3.2) + txt(40, 117, REPO, 3.6, weight=700))
+body.append(lines(12, 135, ["The firmware does not use the ESP32-C3’s Wi-Fi or Bluetooth."], 3.2))
+body.append(lines(12, 145, ["Connect the clock to a computer. If using a coding agent, include", "the link in your instructions."], 3.2))
 body.append(f'<rect x="12" y="155.5" width="124" height="13.5" rx="2" fill="#f2f2f2" stroke="{INK}" stroke-width="0.3"/>')
-body.append(lines(16, 161, ['“Read github.com/HermannBjorgvin/Julklocka. Make the clock set its own', 'time over Wi-Fi, then flash it.”'], 3.0))
-body.append(lines(12, 176, ["You could add a kitchen timer, show the outdoor temperature", "or pick the colours from your phone."], 3.2))
-body.append(lines(12, 188, ["If the computer can’t find the clock, use a paper clip in the two small holes.", "Hold BOOT (left), tap RESET (right), release BOOT. Flash the firmware, then tap RESET."], 2.6))
+body.append(lines(16, 161, ['“Use the code at github.com/HermannBjorgvin/Julklocka. Add automatic', 'time sync over Wi-Fi and flash the firmware to the clock.”'], 3.0))
+body.append(lines(12, 176, ["You can also add a kitchen timer or an outdoor temperature display.", "Another option is to set the light colours from a phone."], 3.2))
+body.append(lines(12, 188, ["If the computer does not detect the clock, use a paper clip through the 2 small holes.",
+                              "Hold BOOT (left) while you press RESET (right). Release BOOT.",
+                              "Flash the firmware and press RESET again."], 2.6))
 body.append(man(128, 198, 0.72, hat=True, mood="happy", mug=True))
 body.append(txt(12, 204, "God Jul!", 7, weight=700))
 pages.append(page(16, "".join(body), footer=False))
@@ -579,8 +582,8 @@ body = [txt(12, 34, "JULKLOCKA", 15, weight=700), txt(12, 43, "VFD-klocka med 8 
         digits(D, [(x, y, Z_GLASS, 0, "24122026"[i], i in (1, 3), True) for i, (x, y) in enumerate(TUBES)]),
         star(tip[0], tip[1] - 2.2, 3.4),
         qr(9, 133, 50, "qr_manual.txt"),
-        txt(64, 146, "Build your clock", 5.6, weight=700),
-        lines(64, 154, ["Scan or follow the link for the", "16-page illustrated guide."], 3.3),
+        txt(64, 146, "Assembly instructions", 5.6, weight=700),
+        lines(64, 154, ["Scan the QR code or use the link below", "for the 16-page illustrated booklet."], 3.3),
         lines(64, 165.5, [REPO, "/raw/main/manual/julklocka-assembly.pdf"], 2.7, weight=700),
         man(126, 199, 0.8, hat=True, mood="happy", arm="up"),
         txt(12, 193, "Christmas 2026", 4.4, weight=700), txt(12, 199.5, "From Hermann", 4.4, weight=700),
