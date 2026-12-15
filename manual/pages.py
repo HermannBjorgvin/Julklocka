@@ -525,9 +525,10 @@ body.append(txt(18, yy + 0.4, "If no button is pressed for 30 seconds, the menu 
 body.append(txt(12, 162, "Display pages", 4.4, weight=700))
 body.append(lines(12, 169, ["Tap SET to change pages.",
                             "Time → time and date → seconds until Christmas → SEt tIME",
-                            "→ 6 effects → CHr.CArOL → MAtCH.GrL → HEArtH (fire)"], 3.3))
-body.append(lines(12, 186.5, ["On the time display, UP adds 1 second and DOWN subtracts 1 second.",
-                              "In CHr.CArOL and MAtCH.GrL, UP and DOWN skip 10 seconds.",
+                            "→ 6 light effects → CHr.CArOL → MAtCH.GrL → HEArtH (fire)"], 3.3))
+body.append(lines(12, 184, ["CHr.CArOL and MAtCH.GrL tell A Christmas Carol (18 min) and",
+                              "The Little Match Girl (10 min) on the tubes. UP and DOWN skip 10 seconds."], 3.0))
+body.append(lines(12, 194.5, ["On the time display, UP adds 1 second and DOWN subtracts 1 second.",
                               "The CR2032 battery keeps time while the clock is unplugged.",
                               "If all 8 tubes blink, set the time again."], 3.0))
 pages.append(page(15, "".join(body)))
