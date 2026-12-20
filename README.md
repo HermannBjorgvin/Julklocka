@@ -1,4 +1,5 @@
 # IV-3A eight-tube VFD clock
+<img width="1600" height="840" alt="image" src="https://github.com/user-attachments/assets/309857a7-d89b-45f8-b176-d368aeeaaf19" />
 
 2-layer board, 118 × 46 mm, every part on the top side. Bottom silkscreen: a snowflake with "Christmas 2026" /
 "From: Hermann" under it (behind the coin cell), "Designed for IV-3A VFD tubes" and "Power: USB-C 5V 1A". Top
